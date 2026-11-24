@@ -27,3 +27,12 @@ third-party/upstream/** -text -whitespace
 third-party/native-search/licenses/** -text -whitespace
 third-party/runtime/*.txt -text -whitespace
 third-party/inventory.json linguist-generated=true
+
+# design 内置插件（上游 v4 移植 C1）：第三方设计资源保持上游原字节（许可登记按原文哈希校验）；
+# SessionStart hook 是 sh/cmd 双写法脚本，CRLF 会让 sh 解析失败，固定 LF。
+# 技能正文与生成产物（catalog.md 等）被 build-catalog 逐字节对照测试钉住，统一 LF。
+apps/acode-cli/packages/design-plugin/skills/design/design-resources/** -text -whitespace linguist-vendored=true
+apps/acode-cli/packages/design-plugin/hooks/design-rules text eol=lf
+apps/acode-cli/packages/design-plugin/hooks/run-hook.cmd text eol=lf
+apps/acode-cli/packages/design-plugin/skills/design/**/*.md text eol=lf
+apps/acode-cli/packages/design-plugin/test/** text eol=lf

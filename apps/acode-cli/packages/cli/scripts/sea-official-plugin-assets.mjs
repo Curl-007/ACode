@@ -64,6 +64,42 @@ export const officialSeaPlugins = [
     rootPath: join("packages", "agent-teams-plugin"),
     version: "0.6.0",
   },
+  {
+    // design：纯内容型（技能 + 设计资源 + SessionStart hook），requiresRuntime:false。
+    // requiredSeedPaths 与 official-plugin-shared.ts 的 OFFICIAL_DESIGN_REQUIRED_SEED_PATHS 一致；
+    // 版本与 package.json / plugin.json / definitions 同步 bump。
+    // 移植自 zai-org/ZCode v4.0.0（specs/design-plugin-port.md）。
+    marketplace: "acode-plugins-official",
+    name: "design",
+    packageName: "@acode/design-plugin",
+    requiresRuntime: false,
+    requiredSeedPaths: [
+      "skills/design/SKILL.md",
+      "skills/design/references/app.md",
+      "skills/design/references/catalog.md",
+      "skills/design/references/check.md",
+      "skills/design/references/create.md",
+      "skills/design/references/deck.md",
+      "skills/design/references/design-system.md",
+      "skills/design/references/image.md",
+      "skills/design/references/interact.md",
+      "skills/design/references/motion.md",
+      "skills/design/references/page.md",
+      "skills/design/references/redesign.md",
+      "skills/design/scripts/adapt-canvas.mjs",
+      "skills/design/scripts/audit-page.js",
+      "skills/design/scripts/audit.mjs",
+      "skills/design/scripts/design-lint.mjs",
+      "skills/design/scripts/design-tokens.mjs",
+      "skills/design/scripts/import-design-system.mjs",
+      "skills/design/scripts/probe.js",
+      "hooks/hooks.json",
+      "hooks/run-hook.cmd",
+      "hooks/design-rules",
+    ],
+    rootPath: join("packages", "design-plugin"),
+    version: "0.8.0",
+  },
 ];
 
 export const collectSeaOfficialPluginAssets = async ({

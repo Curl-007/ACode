@@ -3,6 +3,7 @@ import { BIGMODEL_SKILLS_OFFICIAL_PLUGIN_DEFINITIONS } from "./official-plugin-b
 import {
   DOCUMENT_STYLE_OFFICIAL_PLUGIN_DEFINITIONS,
   OFFICIAL_ACODE_GUIDE_REQUIRED_SEED_PATHS,
+  OFFICIAL_DESIGN_REQUIRED_SEED_PATHS,
   OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS,
   OFFICIAL_CUA_REQUIRED_SEED_PATHS,
   OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS,
@@ -243,6 +244,33 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       "../../../acode-guide-plugin",
     ],
     version: "0.3.0",
+  },
+  {
+    // 设计工作流（HTML 设计稿、交互原型、HTML 演示稿）。纯内容型，默认关闭；用户可启用、可停用、不可卸载。
+    // 移植自 zai-org/ZCode v4.0.0 design-plugin（specs/design-plugin-port.md）；
+    // 版本与 package.json / 两份 plugin.json / sea-official-plugin-assets.mjs 同步 bump。
+    listing: {
+      author: ZAI_AUTHOR,
+      category: "productivity",
+      displayName: "Design",
+      displayName_i18n: { "zh-CN": "设计" },
+      description_i18n: {
+        "zh-CN": "做网页设计稿、原型和演示稿；桌面端本地工作区可在内置浏览器里点选修改。",
+      },
+      examplePrompts: ["Design a landing page for a budgeting app", "Build an 8-page HTML deck"],
+      examplePrompts_i18n: {
+        "zh-CN": ["给记账 App 设计一个落地页", "做一份 8 页的 HTML 演示稿"],
+      },
+    },
+    name: "design",
+    requiredSeedPaths: OFFICIAL_DESIGN_REQUIRED_SEED_PATHS,
+    rootCandidates: [
+      "packages/design-plugin",
+      "../design-plugin",
+      "../../design-plugin",
+      "../../../design-plugin",
+    ],
+    version: "0.8.0",
   },
   {
     // 产品决策：电脑控制回退为默认关闭，需用户在设置页显式开启。

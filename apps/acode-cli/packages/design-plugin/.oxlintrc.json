@@ -1,0 +1,19 @@
+{
+  // design 内置插件（上游 v4 移植 C1，specs/design-plugin-port.md）：
+  // 技能脚本与设计资源是随包 vendor 资产（第三方骨架 deck-stage.js、审查脚本等），
+  // 按上游字节保留并登记在 third-party/copied-components.json，只作为技能读取或复制给
+  // 用户的模板，不被任何产品代码 import。max-lines 的 400 行上限是给第一方业务代码的
+  // 可维护性约束，对逐字移植的资产会造成误报（拆分会偏离上游、阻碍后续同步）。
+  // 仅关闭 max-lines，其余规则照常生效；test/ 是第一方测试，不豁免。
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../../../.oxlintrc.json"],
+  "ignorePatterns": [],
+  "overrides": [
+    {
+      "files": ["skills/**"],
+      "rules": {
+        "max-lines": "off"
+      }
+    }
+  ]
+}

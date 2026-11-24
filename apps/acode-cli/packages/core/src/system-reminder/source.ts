@@ -47,6 +47,9 @@ export const SYSTEM_REMINDER_PERSISTED_SOURCES = [
 
 export const SYSTEM_REMINDER_PER_REQUEST_SOURCES = [
   "incoming_message",
+  // Dream 整理的一次性更新提醒（specs/memory-dream.md）：取出即消费，只对当轮请求有效；
+  // 冷恢复后下一 turn 重新评估，不持久化（per-request 档，不进 contracts 枚举）。
+  "memory_update",
   "hook_context",
   "runtime_mode",
   "plan_mode_exit",
@@ -102,6 +105,7 @@ const NON_MID_CONVERSATION_SYSTEM_SOURCES = new Set<SystemReminderSource>([
 
 const SYSTEM_REMINDER_DESCRIPTORS: Record<SystemReminderSource, DescriptorShape> = {
   incoming_message: descriptor("mid_turn_event", "mid_turn_event", true, "sr.incoming_message"),
+  memory_update: descriptor("current_turn", "per_current_turn", true, "sr.memory_update"),
   context_prefix: descriptor("request_prefix", "request_prefix", true, "sr.context_prefix"),
   skills_listing: descriptor("request_prefix", "request_prefix", true, "sr.skills_listing"),
   hook_context: descriptor("current_turn", "per_current_turn", true, "sr.hook_context"),

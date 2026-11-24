@@ -26,10 +26,15 @@
  *   计数必须在 Promise 启动的同一同步片增加、只在 finally 释放（原注释语义不变）。
  */
 import type { ProjectMemoryExtractionScheduler } from "./helpers/project-memory-extraction.js";
+import type { ProjectMemoryUpdate } from "./helpers/project-memory-dream.js";
 import type { MemorySemanticRecallChannel } from "./helpers/memory-semantic-recall.js";
 
 export interface RuntimeSidecarView {
   readonly memoryExtractionScheduler?: ProjectMemoryExtractionScheduler;
+  /** Dream 上次扫描时刻（specs/memory-dream.md）：扫描节流 gate 的唯一事实源。 */
+  readonly memoryDreamLastScanAtMs: number;
+  /** Dream 产出的一次性记忆更新；turn-loop 取出即消费（takePendingMemoryUpdate）。 */
+  readonly pendingMemoryUpdate?: ProjectMemoryUpdate;
   /**
    * K1 会话级语义召回通道（specs/memory-semantic-recall.md R6/R9）：injector（含四层
    * 去重账本）+ 检索管线 + 度量账本。会话唯一所有者（非模块级全局），首轮检索时惰性
@@ -56,6 +61,12 @@ export interface RuntimeSidecarPort {
   getOrCreateSemanticRecallChannel(
     factory: () => MemorySemanticRecallChannel,
   ): MemorySemanticRecallChannel;
+  /** Dream 扫描时刻提交（specs/memory-dream.md）：时机 gate 通过后记录。 */
+  markDreamScanned(nowMs: number): void;
+  /** Dream 更新提交；同 turn 已有更新时保留新的（覆盖）。 */
+  setPendingMemoryUpdate(update: ProjectMemoryUpdate): void;
+  /** 取出即消费：返回并清空 pendingMemoryUpdate。 */
+  takePendingMemoryUpdate(): ProjectMemoryUpdate | undefined;
   /**
    * residency 阻塞计数 +1（原 `this.residencyBlockingWorkCount += 1`）——
    * 必须在 Promise 启动的同一同步片调用。
@@ -71,7 +82,17 @@ export interface RuntimeSidecarPort {
 class RuntimeSidecarOwner {
   #memoryExtractionScheduler?: ProjectMemoryExtractionScheduler;
   #memorySemanticRecallChannel?: MemorySemanticRecallChannel;
+  #memoryDreamLastScanAtMs = 0;
+  #pendingMemoryUpdate?: ProjectMemoryUpdate;
   #residencyBlockingWorkCount = 0;
+
+  get memoryDreamLastScanAtMs(): number {
+    return this.#memoryDreamLastScanAtMs;
+  }
+
+  get pendingMemoryUpdate(): ProjectMemoryUpdate | undefined {
+    return this.#pendingMemoryUpdate;
+  }
 
   get memoryExtractionScheduler(): ProjectMemoryExtractionScheduler | undefined {
     return this.#memoryExtractionScheduler;
@@ -97,6 +118,17 @@ class RuntimeSidecarOwner {
     ): MemorySemanticRecallChannel => {
       this.#memorySemanticRecallChannel ??= factory();
       return this.#memorySemanticRecallChannel;
+    },
+    markDreamScanned: (nowMs: number): void => {
+      this.#memoryDreamLastScanAtMs = nowMs;
+    },
+    setPendingMemoryUpdate: (update: ProjectMemoryUpdate): void => {
+      this.#pendingMemoryUpdate = update;
+    },
+    takePendingMemoryUpdate: (): ProjectMemoryUpdate | undefined => {
+      const update = this.#pendingMemoryUpdate;
+      this.#pendingMemoryUpdate = undefined;
+      return update;
     },
     beginBlockingWork: (): void => {
       this.#residencyBlockingWorkCount += 1;
@@ -127,6 +159,16 @@ export function initializeRuntimeSidecar(runtime: object): void {
       configurable: false,
       enumerable: true,
       get: () => owner.memorySemanticRecallChannel,
+    },
+    memoryDreamLastScanAtMs: {
+      configurable: false,
+      enumerable: true,
+      get: () => owner.memoryDreamLastScanAtMs,
+    },
+    pendingMemoryUpdate: {
+      configurable: false,
+      enumerable: true,
+      get: () => owner.pendingMemoryUpdate,
     },
     residencyBlockingWorkCount: {
       configurable: false,

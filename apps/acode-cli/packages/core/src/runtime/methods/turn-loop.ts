@@ -22,6 +22,7 @@ import {
   throwIfTurnAborted,
   shouldBuildTodoReminder,
 } from "../helpers/index.js";
+import { consumePendingProjectMemoryUpdate } from "../helpers/project-memory-dream.js";
 import {
   systemReminderAttachmentEntry,
   todoReminderRuntimeMetadata,
@@ -258,6 +259,12 @@ export async function runRegularTurnLoop(
       commitTurnRequestEntries(this, state.turnRequestState, [
         systemReminderAttachmentEntry("output_style", outputStyleReminderBody),
       ]);
+    }
+    // Dream 一次性记忆更新（specs/memory-dream.md）：Dream 可能在同一 turn 的首个模型
+    // 请求期间完成，每次收集都检查，把更新放进紧随其后的请求；取出即消费。
+    const memoryUpdate = consumePendingProjectMemoryUpdate(this);
+    if (memoryUpdate) {
+      commitTurnRequestEntries(this, state.turnRequestState, [memoryUpdate]);
     }
     // ===== 工具按需检索请求准备单点（specs/tool-search.md R8/R9）=====
     // 公告先 commit（持久化轨迹的一部分），再快照 entries 做投影；off 路径两个函数

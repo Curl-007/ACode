@@ -98,6 +98,11 @@ function mapQuerySourceToModelApiOperation(querySource: string | undefined): {
         operation: ModelApiOperation.ProjectMemoryExtract,
         actorKind: ModelApiActorKind.System,
       };
+    case "project_memory_dream":
+      return {
+        operation: ModelApiOperation.ProjectMemoryDream,
+        actorKind: ModelApiActorKind.System,
+      };
     default:
       return {
         operation: ModelApiOperation.ToolInternalModelCall,

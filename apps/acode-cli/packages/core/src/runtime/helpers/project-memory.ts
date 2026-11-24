@@ -16,7 +16,8 @@ export function resolveEnabledProjectMemoryRoot(
   });
 }
 
-function isMainMemoryTaskType(taskType: AgentRuntimeConfig["taskType"]): boolean {
+// 导出供 dream 会话选择复用（specs/memory-dream.md）：Main 等价判定单一事实源。
+export function isMainMemoryTaskType(taskType: AgentRuntimeConfig["taskType"]): boolean {
   return (
     taskType === undefined ||
     taskType === "interactive" ||

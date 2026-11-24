@@ -93,7 +93,9 @@ function buildInstructionContent(instructions: ResolvedUserInstructions): string
   return sections.length > 0 ? sections.join("\n\n") : null;
 }
 
-function normalizedInstructionSources(
+// 导出供 context 组成分类器的指令条目明细复用（specs/context-composition-classifier.md §3.4）：
+// 归一逻辑单一事实源，不另抄一份。
+export function normalizedInstructionSources(
   instructions: ResolvedUserInstructions,
 ): ResolvedUserInstructionSource[] {
   if (instructions.sources && instructions.sources.length > 0) {

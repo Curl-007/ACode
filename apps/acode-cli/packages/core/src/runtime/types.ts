@@ -982,6 +982,8 @@ export interface RunModelTextRequestOptions {
   messages: ModelInputMessage[];
   /** 与 messages 按索引对应的 canonical 来源，仅用于本地用量统计。 */
   sourceEntries?: readonly (RuntimeMessageEntry | undefined)[];
+  /** 与 messages 同索引的全部来源条目（MCS 合并提醒的归因）；context 组成分类优先使用。 */
+  originEntries?: readonly (readonly RuntimeMessageEntry[])[];
   model: Model;
   onStreamSnapshot?: (snapshot: RuntimeModelStreamSnapshot) => void;
   onStreamReasoningDelta?: (text: string) => void;

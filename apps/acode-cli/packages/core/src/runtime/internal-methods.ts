@@ -305,7 +305,9 @@ export interface AgentRuntimeCoreMethods {
     messages: ModelInputMessage[],
     limit?: unknown,
   ): Array<Record<string, unknown>>;
-  buildContextUsageSnapshot(options: RunModelTextRequestOptions): Record<string, unknown>;
+  buildContextUsageSnapshot(
+    options: RunModelTextRequestOptions,
+  ): import("./methods/context-usage.js").ContextUsageSnapshot;
   buildContextUsageBreakdownFromSnapshot(
     snapshot: Record<string, unknown>,
   ): ContextUsageBreakdownItem[];

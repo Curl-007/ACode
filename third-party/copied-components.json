@@ -315,5 +315,28 @@
       "apps/acode-cli/packages/core/src/runtime/helpers/conversation-quotes.ts",
       "apps/acode-cli/packages/core/tests/conversation-quotes.test.ts"
     ]
+  },
+  {
+    "id": "ZCode context composition classifier",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-24 from zai-org/ZCode v4.0.0 (main a4b44451). Fine-category classifier, ring projection and instruction/skill item collection ported (A2a only); deferred detection adapted to an explicit name set from isDeferredTool (no native deferLoading contract field in ACode); tool serialization reuses the ACode P5 single-source serializer; constants live in core (no v4 wire contract in this batch); tests rewritten from vitest to node:test. Upstream v4 query/preview/revision-tracker (A2b) not ported. Spec: apps/acode-cli/specs/context-composition-classifier.md.",
+    "roots": [
+      "apps/acode-cli/packages/core/src/runtime/context-composition",
+      "apps/acode-cli/packages/core/tests/context-composition-classifier.test.ts",
+      "apps/acode-cli/tests/context-composition-snapshot.test.mjs"
+    ],
+    "scope": "Context composition classifier, category constants/projection, item collection and their tests only. Wiring edits in context-usage.ts, provider-request-messages.ts, turn-loop/turn-model-step, types and log-compact are ACode integration seams following the upstream mechanism.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "apps/acode-cli/packages/core/src/runtime/context-composition/categories.ts",
+      "apps/acode-cli/packages/core/src/runtime/context-composition/classifier.ts",
+      "apps/acode-cli/packages/core/src/runtime/context-composition/items.ts",
+      "apps/acode-cli/packages/core/src/runtime/context-composition/index.ts",
+      "apps/acode-cli/packages/core/tests/context-composition-classifier.test.ts"
+    ]
   }
 ]

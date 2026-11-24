@@ -29,6 +29,8 @@ export interface ProviderRequestMessageProjectionResult {
   messages: ModelInputMessage[];
   /** 仅用于内部归属；runtime metadata 不会进入 `messages`。 */
   sourceEntries: Array<RuntimeMessageEntry | undefined>;
+  /** 与 messages 同索引的全部来源条目；context 组成分类按各来源分摊大小。 */
+  originEntries: Array<readonly RuntimeMessageEntry[]>;
   diagnostics: {
     bubbledAttachmentEntryCount: number;
     latestRealUserMessageIndex?: number;
@@ -70,9 +72,14 @@ export function buildProviderRequestMessages(input: {
     : skipAdjacentUserMessageMerge(renderedMessages);
   const messages = mergeResult.messages;
   const sourceEntries: Array<RuntimeMessageEntry | undefined> = [];
+  const originEntries: Array<readonly RuntimeMessageEntry[]> = Array.from(
+    { length: messages.length },
+    () => [],
+  );
   for (const [projectedIndex, mergedIndex] of mergeResult.indexMap.entries()) {
-    if (sourceEntries[mergedIndex] !== undefined) continue;
     const entry = projectedEntries[projectedIndex];
+    if (entry) originEntries[mergedIndex] = [...originEntries[mergedIndex]!, ...origins.get(entry)];
+    if (sourceEntries[mergedIndex] !== undefined) continue;
     if (entry) sourceEntries[mergedIndex] = origins.representative(entry);
   }
   const finalLatestRealUserMessageIndex =
@@ -87,6 +94,7 @@ export function buildProviderRequestMessages(input: {
   return {
     messages,
     sourceEntries,
+    originEntries,
     diagnostics: {
       bubbledAttachmentEntryCount: reorderResult.bubbledAttachmentEntryCount,
       // 新标记能证明“没有真实用户”；省略索引会让媒体预算按 user role 重新猜来源。

@@ -1,5 +1,8 @@
 import { Lexer } from "marked";
 
+/** 记忆索引文件名（单一事实源；dedupe 的索引豁免与 context 组成条目明细共用）。 */
+export const MEMORY_INDEX_FILE_NAME = "MEMORY.md";
+
 const MEMORY_INDEX_LINE_LIMIT = 200;
 const MEMORY_INDEX_CHARACTER_LIMIT = 25_000;
 const LEADING_FRONTMATTER_PATTERN = /^---\s*\n[\s\S]*?---\s*\n?/u;

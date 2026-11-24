@@ -103,6 +103,7 @@ export async function runModelBackedTurnStep(
     latestRealUserMessageIndex?: number;
     messages: RunModelTextRequestOptions["messages"];
     sourceEntries: readonly (RuntimeMessageEntry | undefined)[];
+    originEntries?: readonly (readonly RuntimeMessageEntry[])[];
     recordedMessages: RunModelTextRequestOptions["messages"];
     requestEntries: readonly RuntimeMessageEntry[];
     tools: ModelToolContract[];
@@ -148,6 +149,7 @@ async function runModelBackedTurnStepImpl(
     latestRealUserMessageIndex?: number;
     messages: RunModelTextRequestOptions["messages"];
     sourceEntries: readonly (RuntimeMessageEntry | undefined)[];
+    originEntries?: readonly (readonly RuntimeMessageEntry[])[];
     recordedMessages: RunModelTextRequestOptions["messages"];
     requestEntries: readonly RuntimeMessageEntry[];
     tools: ModelToolContract[];
@@ -259,6 +261,7 @@ async function runModelBackedTurnStepImpl(
       latestRealUserMessageIndex: options.latestRealUserMessageIndex,
       messages: options.messages,
       sourceEntries: options.sourceEntries,
+      originEntries: options.originEntries,
       model,
       onStreamSnapshot: (snapshot) => {
         latestStreamSnapshot = snapshot;

@@ -47,6 +47,11 @@ export const hostCapabilitiesSchema = z.object({
   interactionAnswerRoster: z.boolean().optional(),
   /** 本 CLI 会发权限检查慢进度信号（permission-check-status.ts，spec R4）；缺席 = 不发。 */
   permissionCheckStatus: z.boolean().optional(),
+  /**
+   * 本 Host 开启并转发 `v4/conversation/inputPrediction`（specs/remote-input-prediction.md）。
+   * 旧 Host 缺失等价于 false，客户端必须用 === true 判断后才发起预测。
+   */
+  inputPrediction: z.boolean().optional(),
 });
 export type HostCapabilities = z.infer<typeof hostCapabilitiesSchema>;
 
@@ -384,6 +389,9 @@ export const V4_METHODS = {
   conversationRowsRange: "v4/conversation/rowsRange",
   // 当前有效分支的终态 ExitPlanMode 目录；只读、无状态、超时重发安全。
   conversationPlans: "v4/conversation/plans",
+  // 手机远控输入预测（ghost hint）：只读、无状态；同会话新请求替代旧请求。
+  // schema 在 input-prediction/contract.ts；规格 apps/acode-cli/specs/remote-input-prediction.md。
+  conversationInputPrediction: "v4/conversation/inputPrediction",
   conversationFileChanges: "v4/conversation/fileChanges",
   backgroundBashOutput: "v4/conversation/backgroundBashOutput",
   conversationFileRewindPreview: "v4/conversation/fileRewindPreview",

@@ -23,6 +23,7 @@ import type {
   ACodeAgentRuntimePolicy,
   ACodeAgentWorkspaceTarget,
 } from "./acodeAgent.js";
+import { isRemoteInputPredictionEnabled } from "./inputPredictionSwitch.js";
 
 export type ACodeAgentV4ClientMode = "desktop-continuous" | "web-remote-replayable";
 
@@ -234,6 +235,9 @@ function createHello(context: ACodeAgentV4ConnectionContext): HelloMessage {
       // permissionCheckStatus 位**不在此声明**：该位的语义是「本 CLI 会发权限检查慢
       // 进度信号」（spec R4/W3），发出面（sidecar 4s timer + 事实投影）随 W3 批次落地，
       // 能力位必须与发出面同批注入——先行声明会造成「声明了但永远收不到信号」的假能力。
+      // 手机远控输入预测：受 Host 开关控制；缺席/false 时客户端不得发起 inputPrediction。
+      // 与 conversationInputPredictionV4 的转发门禁共用同一判定（spec remote-input-prediction.md §4）。
+      inputPrediction: isRemoteInputPredictionEnabled(),
     },
     auth: {},
   };

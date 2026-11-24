@@ -9,7 +9,7 @@ import { ServiceChannels } from "@acode/shared";
 import type { AppUsageRange, AppUsageSnapshot, ACodeTaskTokenUsageResult } from "@acode/shared";
 import type { ACodeAutomation, ACodeAutomationRun } from "@acode/shared";
 import type { ACodeStorageStartupState, ACodeDeliveryKind, ACodeAgentMcpServer, ACodeBackgroundTurnAttribution, TraceId, ACodeSessionCompactResult, ACodeSessionGoalAction, ACodeSessionGoalResult, ACodeMessageWithParts, ModelSelection, ACodeSessionImportHistory, AgentLaneResourceSample, ACodeMcpTelemetryEvent, ACodeMcpResourceSample, ACodeToolExecResource, ACodePluginsCancelOperationResult, ACodePluginOperationProgressNotification, ACodeSessionEvent, ACodeSessionInfo, ACodeSessionMode, ACodeSessionSendResult, ACodeSessionRequestRuntimePreferencesParams, ACodeSessionRuntimePreferencesResult, ACodeSessionStateSnapshot, ACodeSessionSubagentsResult, ACodeStateUpdatedNotification, ACodeTaskClientMode, ACodeBrowserAmbientContext, ACodeAutomationBotDeliveryTarget } from "@acode/shared";
-import { type V4InteractionRequestPermissionParams, type V4ProcessChildProcess, type V4McpListResult, type V4PluginsListResult, type V4PluginsOverviewResult, type V4PluginsMarketplaceMutationResult, type V4PluginsInstallResult, type V4PluginsReferenceCatalogResult, type V4SkillsReferenceCatalogResult, type V4WorkflowsDeleteResult, type V4WorkflowsGetResult, type V4WorkflowsListResult, type V4WorkflowsMoveResult, type V4WorkflowsRunsResult, type V4WorkflowsUpdateMetaResult, type V4PluginsUninstallResult, type V4PluginsRestoreBuiltinResult, type V4PluginsConfigureResult, type V4PluginsDescribeResult, type V4PluginsValidateResult, type V4PluginsSetEnabledResult, type V4ProviderTestModelConnectivityParams, type V4ProviderTestModelConnectivityResult, type V4InteractionRequestUserInputParams, type V4UserInputResponse, type V4SessionPersistence, type V4WorkspacePresentation, type V4WorkspaceGenerateTextResult, type V4WorkspaceGenerateTextParams, type V4WorkspaceHookTrustGrantResult, type ClientHello, type CommandAck, type CommandEnvelope, type CommandKey, type CommandsQueryResult, type ConversationTopicWireCandidate, type ConversationTelemetryFact, type CuaPermissionObservation, type ConversationRowTarget, type HelloMessage, type SessionsIndexTopicWireCandidate, type V4AttachmentBeginResult, type V4AttachmentChunkResult, type V4AttachmentCommitResult, type V4AttachmentPreviewSourceResult, type V4AttachmentReadResult, type V4ConversationAttachmentReadResult, type V4ConversationAttachmentStatResult, type V4ConnectionFlowState, type V4ConversationFileChangesResult, type V4ConversationFileRewindPreviewResult, type V4ConversationPlansResult, type V4ConversationWorkflowRunEventsResult, type V4ConversationWorkflowRunArtifactDataResult, type V4ConversationWorkflowRunArtifactReadResult, type V4ConversationVisualizationReadResult, type V4ConversationWorkflowRunArtifactsResult, type V4ConversationWorkflowRunNodeResultResult, type V4ConversationWorkflowRunWorkspaceResult, type V4ConversationWorkflowRunsResult, type V4ConversationRowsRangeResult, type V4ConversationResyncResult, type V4ConversationSubscribeResult, type V4NetworkCaptureRecordsNotification, type V4OvernightCompletionNotification, type V4SessionsIndexSubscribeResult, type V4SessionHeaderMetaResult, type V4WorkspaceConfigSubscribeResult, type WorkspaceConfigTopicWireCandidate } from "@acode/shared/acode-protocol-v4";
+import { type V4InteractionRequestPermissionParams, type V4ProcessChildProcess, type V4McpListResult, type V4PluginsListResult, type V4PluginsOverviewResult, type V4PluginsMarketplaceMutationResult, type V4PluginsInstallResult, type V4PluginsReferenceCatalogResult, type V4SkillsReferenceCatalogResult, type V4WorkflowsDeleteResult, type V4WorkflowsGetResult, type V4WorkflowsListResult, type V4WorkflowsMoveResult, type V4WorkflowsRunsResult, type V4WorkflowsUpdateMetaResult, type V4PluginsUninstallResult, type V4PluginsRestoreBuiltinResult, type V4PluginsConfigureResult, type V4PluginsDescribeResult, type V4PluginsValidateResult, type V4PluginsSetEnabledResult, type V4ProviderTestModelConnectivityParams, type V4ProviderTestModelConnectivityResult, type V4InteractionRequestUserInputParams, type V4UserInputResponse, type V4SessionPersistence, type V4WorkspacePresentation, type V4WorkspaceGenerateTextResult, type V4WorkspaceGenerateTextParams, type V4WorkspaceHookTrustGrantResult, type ClientHello, type CommandAck, type CommandEnvelope, type CommandKey, type CommandsQueryResult, type ConversationTopicWireCandidate, type ConversationTelemetryFact, type CuaPermissionObservation, type ConversationRowTarget, type HelloMessage, type SessionsIndexTopicWireCandidate, type V4AttachmentBeginResult, type V4AttachmentChunkResult, type V4AttachmentCommitResult, type V4AttachmentPreviewSourceResult, type V4AttachmentReadResult, type V4ConversationAttachmentReadResult, type V4ConversationAttachmentStatResult, type V4ConnectionFlowState, type V4ConversationFileChangesResult, type V4ConversationFileRewindPreviewResult, type V4ConversationPlansResult, type V4ConversationInputPredictionResult, type V4ConversationWorkflowRunEventsResult, type V4ConversationWorkflowRunArtifactDataResult, type V4ConversationWorkflowRunArtifactReadResult, type V4ConversationVisualizationReadResult, type V4ConversationWorkflowRunArtifactsResult, type V4ConversationWorkflowRunNodeResultResult, type V4ConversationWorkflowRunWorkspaceResult, type V4ConversationWorkflowRunsResult, type V4ConversationRowsRangeResult, type V4ConversationResyncResult, type V4ConversationSubscribeResult, type V4NetworkCaptureRecordsNotification, type V4OvernightCompletionNotification, type V4SessionsIndexSubscribeResult, type V4SessionHeaderMetaResult, type V4WorkspaceConfigSubscribeResult, type WorkspaceConfigTopicWireCandidate } from "@acode/shared/acode-protocol-v4";
 
 import { createServiceDescriptor } from "../descriptors.js";
 
@@ -322,6 +322,16 @@ export interface ACodeAgentConversationRowsRangeParams extends ACodeAgentSession
 
 /** 当前有效分支里的终态 ExitPlanMode 目录。 */
 export type ACodeAgentConversationPlansParams = ACodeAgentSessionTarget;
+
+/** 手机远控输入预测（ghost hint）；线格式见 apps/acode-cli/specs/remote-input-prediction.md。 */
+export interface ACodeAgentConversationInputPredictionParams extends ACodeAgentSessionTarget {
+  /** 客户端当前看到的会话 revision；参与 CLI 侧缓存键，回包据此丢弃过期结果。 */
+  revision: number;
+  /** 当前草稿；缺省/空 = 预测下一条输入，非空 = 续写草稿。 */
+  draft?: string;
+  /** 客户端请求 id，原样回声，用于丢弃过期回包。 */
+  requestId?: string;
+}
 
 /** workflow run 的事件日志分页（详情页审计面）；cursor = journal sequence。 */
 export interface ACodeAgentConversationWorkflowRunEventsParams extends ACodeAgentSessionTarget {
@@ -715,6 +725,10 @@ export interface IACodeAgentService {
   conversationPlansV4(
     params: ACodeAgentConversationPlansParams,
   ): Promise<V4ConversationPlansResult>;
+  /** 输入预测：只读、无状态；Host 开关关闭 / 无运行时 / 失败一律回空结果，不抛错。 */
+  conversationInputPredictionV4(
+    params: ACodeAgentConversationInputPredictionParams,
+  ): Promise<V4ConversationInputPredictionResult>;
   /** workflow run 事件日志分页；与 plans 同族（只读、无状态、超时重发安全）。 */
   conversationWorkflowRunEventsV4(
     params: ACodeAgentConversationWorkflowRunEventsParams,
@@ -931,6 +945,7 @@ export const IACodeAgentService = createServiceDescriptor<IACodeAgentService>(
       "unsubscribeConversationV4",
       "conversationRowsRangeV4",
       "conversationPlansV4",
+      "conversationInputPredictionV4",
       "conversationWorkflowRunEventsV4",
       "conversationWorkflowRunsV4",
       "conversationWorkflowRunArtifactsV4",
@@ -1067,6 +1082,7 @@ export const IACodeAgentService = createServiceDescriptor<IACodeAgentService>(
       unsubscribeConversationV4: requireSingleParamsObject,
       conversationRowsRangeV4: requireSingleParamsObject,
       conversationPlansV4: requireSingleParamsObject,
+      conversationInputPredictionV4: requireSingleParamsObject,
       conversationWorkflowRunEventsV4: requireSingleParamsObject,
       conversationWorkflowRunsV4: requireSingleParamsObject,
       conversationWorkflowRunArtifactsV4: requireSingleParamsObject,

@@ -110,6 +110,9 @@ export * from "./permission-rule-where.js";
 // 回合收尾载荷（apps/acode-cli/specs/turn-wrap-up.md）：工具名/上限的单一事实源 +
 // 客户端解析面。承载通道是 toolCall row 的 input（无 schema 透传），本文件不加 row kind。
 export * from "./turn-wrap-up.js";
+// 手机远控输入预测线格式（apps/acode-cli/specs/remote-input-prediction.md）：
+// schema 与纯函数，实体在 input-prediction/ 子目录。
+export * from "./input-prediction/contract.js";
 
 export {
   executionOutputPreviewSchema,

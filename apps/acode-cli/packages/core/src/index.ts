@@ -168,6 +168,19 @@ export * from "./ambient/session-kind.js";
 // （「fork 全部父 messages 于当下」）必须复用 session-fork 的分支语义，不能手写第二份。
 export { forkSourceMessagesForSession } from "./runtime/methods/session-fork.js";
 
+// 手机远控输入预测（specs/remote-input-prediction.md）：bootstrap 的 v4 处理器消费这些纯函数。
+export {
+  decideInputPrediction,
+  generateInputPredictionCandidates,
+  normalizeInputPredictionDraft,
+  inputPredictionMinTurns,
+  INPUT_PREDICTION_QUERY_SOURCE,
+  type InputPredictionCandidate,
+  type InputPredictionModelCall,
+  type InputPredictionOutcome,
+  type InputPredictionTurnContext,
+} from "./runtime/methods/input-prediction-sidecar.js";
+
 // 对话内 Swarm 任务图（K2，specs/swarm-task-graph.md）：端口/存储/runner/投影/提醒与
 // 2b 接线辅助从包入口导出（bootstrap 装配与宿主经 @acode/core 公开入口消费，overnight
 // 同款纪律）；graph/* 纯函数引擎留给测试深路径，不进公开面。

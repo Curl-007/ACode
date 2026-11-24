@@ -262,5 +262,35 @@
     "roots": ["apps/acode-cli/packages/acode-cua-plugin"],
     "scope": "Upstream-derived SDK modules under scripts/ only; locally adapted — the upstream 1208-line monolithic SDK was split into five modules and brand/wiring identifiers were renamed from zcode to acode forms to match this repository's node-repl host. skills/ and docs/ were rewritten for this repository. Details in apps/acode-cli/packages/acode-cua-plugin/NOTICE.md.",
     "license": "MIT"
+  },
+  {
+    "id": "ZCode remote input prediction",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-24 from zai-org/ZCode v4.0.0 (main a4b44451). Wire contract, Host switch, CLI handler and core sidecar ported with brand identifiers renamed zcode→acode; model prompts rewritten in English per apps/acode-cli/specs/prompt-language-policy.md R1 (upstream Chinese prompts not copied); tests rewritten from vitest to node:test. Spec: apps/acode-cli/specs/remote-input-prediction.md.",
+    "roots": [
+      "packages/shared/src/acode-protocol-v4/input-prediction",
+      "packages/shared/test/inputPredictionContract.test.ts",
+      "packages/services/src/acode-agent/inputPredictionSwitch.ts",
+      "packages/services/test/inputPredictionSwitch.test.ts",
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/input-prediction-handler.ts",
+      "apps/acode-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts",
+      "apps/acode-cli/packages/core/tests/input-prediction-sidecar.test.ts",
+      "apps/acode-cli/tests/input-prediction-handler.test.mjs"
+    ],
+    "scope": "Input-prediction (ghost hint) feature files only: v4 wire schema, Host env switch, CLI query handler and core sidecar pure functions, plus their tests. Wiring edits in transport.ts / index.ts / acodeAgent*.ts / server.ts are small ACode integration seams, not upstream copies. Upstream mobile (KMP) consumer not ported.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/acode-protocol-v4/input-prediction/contract.ts",
+      "packages/services/src/acode-agent/inputPredictionSwitch.ts",
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/input-prediction-handler.ts",
+      "apps/acode-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts",
+      "apps/acode-cli/packages/core/tests/input-prediction-sidecar.test.ts",
+      "apps/acode-cli/tests/input-prediction-handler.test.mjs",
+      "packages/services/test/inputPredictionSwitch.test.ts"
+    ]
   }
 ]

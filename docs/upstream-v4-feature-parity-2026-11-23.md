@@ -1,0 +1,95 @@
+# 上游 ZCode v4.0.0 特性对照清单（2026-11-23）
+
+> **状态**：调查报告，未立项。本文只做「上游有 ↔ ACode 现状 ↔ 移植评估」的对照，供路线 A（选择性移植）挑选立项项；任何一项实施前按 AGENTS.md spec-first 约定另立 spec。
+> **对照基线**：上游 `zai-org/ZCode` v3.14.3（fork 基线，2026-09-24）→ v4.0.0（main `a4b44451`，2026-11-23）；ACode 本仓 HEAD `8a621735`（v1.1.0 后）。
+> **上游快照**：`ACode/.claude/upstream-mirror/zcode-main`（v4.0.0）与 `zcode-v3.14.3`（基线），均为浅克隆，仅供对照，不入库。
+> **方法**：git diff --diff-filter=A 聚类新增文件到特性域 + 逐域在 ACode 检出中按名字归一（zcode→acode）核对存在性 + 读上游 contract/头注释确认定位。行数为实测 `wc -l` 口径（TS/TSX/MJS，不含测试）。
+
+## 0. 总量与结论摘要
+
+- 上游两个月发 13 版（v3.14.3 → v3.15.x → v3.16.x → v3.17.x → v3.18.x → v4.0.0）。
+- 上游新增源码文件（去测试/契约示例）：services/desktop/shared 侧 539 个，ACode 已有仅 3 个；CLI core/bootstrap/adapters 侧 268 个，ACode 已有 11 个（tool-search 族等 ACode 自研先行）。**绝大多数新特性 ACode 没有**。
+- 双方都改过的存量文件中，实质冲突约 620 个（另 ~920 个只是 ACode 品牌重命名）——直接 merge 不可行，结论见上一轮调查。
+- **上游仍带整套 ARMS 遥测且新增了更多**（19 个 desktop/main 遥测文件）、marketing-touch / cloud-content-dialog 运营组件、官方账号/付费面（highspeed、manual-claim-plan）。移植任何一项都必须过本仓 no-telemetry / no-official-platform 回归测试。
+- 许可：上游 Apache-2.0（Copyright 2026 Z.AI Co., Ltd），复制须署名 + 登记 `third-party/copied-components.json` + 过 licenses-notices 闸门；先例见 U14 CUA 移植。
+
+## 1. 对照表（按移植价值排序）
+
+价值/成本均为相对评估（人日按单人 + AI 会话协作、含 spec 与测试）。
+
+### A 组：ACode 明确缺失、独立性好、建议优先立项
+
+| #   | 特性                                                      | 上游落点与规模                                                                                                                                                                   | ACode 现状                                                                                   | 移植评估                                                                                                                                                                   |
+| --- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | **受管 worktree 任务**（managed-worktree-tasks）          | `services/src/managed-worktree-tasks`（9 文件 1.1k 行）+ `ui/src/managed-worktrees`（17 文件 0.9k 行）+ `docs/git/worktree.md`（808 行 spec）                                    | 只有 CLI 侧 `enter-session-worktree`/`reap-session-worktrees` 工具，无 Host 服务与 UI 管理面 | **价值高/成本中（3–5 天）**。与 ACode 已有 session worktree 工具互补；上游 spec 完整，服务+UI 两层清晰。依赖 git 服务既有面                                                |
+| A2  | **上下文组成分析**（context-composition）                 | core `runtime/context-composition`（6 文件）+ `services/zcode-agent/contextCompositionClient` + UI usage 面板；spec `apps/zcode-cli/docs/design/v2/model/context-composition.md` | 无（UI 只有 usage 总量，无按来源分类的 context breakdown）                                   | **价值高/成本中（3–4 天）**。对长程任务调试极有用；纯投影链路，不碰权限/执行面。跨 core→services→ui 三层但每层薄                                                           |
+| A3  | **对话引用上下文**（conversation-quote-context）          | core `runtime/conversation-quote-context`（4 文件）+ helpers/conversation-quotes + UI 引用交互                                                                                   | 无                                                                                           | **价值中高/成本小（2–3 天）**。选中历史消息引用进 composer；独立特性，协议加一个 payload 字段族                                                                            |
+| A4  | **记忆整理 dream**（project-memory-dream/recall 增强）    | core `runtime/helpers/project-memory-dream.ts` + `project-memory-recall.ts`（后台记忆整理：锁、时机评估、dream prompt）                                                          | ACode 有 memory 域（K1 语义召回已做）但无 dream 后台整理                                     | **价值中/成本小（2–3 天）**。挂在已有 memory 生命周期上；需核对与 K1 实现的语义重叠，先做机制对照再决定移植或自研                                                          |
+| A5  | **手机输入预测**（input-prediction-sidecar）              | core `runtime/methods/input-prediction-sidecar.ts` + v4 只读查询 `v4/conversation/inputPrediction` + `docs/web-remote-control/mobile-input-prediction.md`（135 行 spec）         | 无                                                                                           | **价值中/成本小（2–3 天）**。手机远控 ghost hint；纯只读查询 + 注入模型执行面，不碰命令 admission。依赖 ACode 手机链路（replayable）已就绪                                 |
+| A6  | **guarded 命令解析器**（cmd-readonly / guarded wrappers） | core `tool/cmd-readonly`（4 文件）+ `tool/handlers/guarded/*`（8 文件：env/time/sudo 等 wrapper 穿透、option table、windows-delete）                                             | ACode 有 bash-readonly-policy 族（40+ 文件）但无 cmd/guarded 这层 wrapper 穿透               | **价值中/成本中（3–5 天）**。**先做机制对照**：ACode 的 argv 策略族可能已覆盖部分场景；只移补缺口（wrapper 穿透、Windows delete 守卫），不整包搬。安全面改动需负向测试钉死 |
+
+### B 组：大特性，价值高但工程量大，需单独立项排期
+
+| #   | 特性                                                                                     | 上游落点与规模                                                                                                                                                                                                                                                       | ACode 现状                                                                                | 移植评估                                                                                                                                                                                                                                     |
+| --- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | **Extension Host 扩展进程**（P1–P4 已实现）                                              | `services/src/extensions`（31 文件 5.2k 行）+ `desktop/src/extension-host`（12 文件）+ `ui/src/extension-slots`（32 文件 3.8k 行）+ `ui/src/plugin-ui`（73 文件 7.5k 行）+ `packages/plugin-api`（npm 类型包）+ `docs/plugins/extension-host.md`（**1722 行 spec**） | 无（ACode 插件只能会话内 MCP 形态）                                                       | **价值最高/成本最高（2–4 周）**。VS Code 式插槽/能力/扩展视图/插件操作会话，是上游 v4 最大架构增量。牵涉 desktop 进程模型、权限授权（P3 写审计）、UI 壳层插槽。建议拆 P1（进程+插槽）→P2（视图+导航）→P3（会话操作+授权）三批，每批独立 spec |
+| B2  | **项目侧栏 / 项目模型**（project-sidebar + project-storage + project + remote-projects） | `ui/src/project-sidebar`（96 文件 16.6k 行）+ `services/project-storage`（18 文件 2.1k）+ `services/project`（10 文件 1.2k）+ `services/remote-projects`（8 文件 0.8k）                                                                                              | 无项目层（ACode 以 workspace 为顶级组织单元）                                             | **价值高/成本高（1.5–3 周）**。多 workspace 归组为项目、跨远程源聚合。动 ACode 的 workspaceIdentity/任务列表组织模型，与 windowHostController 投影交织，需先做产品裁决（ACode 是否要项目层）                                                 |
+| B3  | **session-control 独立包**（会话操作 CLI/App 双 facade）                                 | `packages/session-control`（17 文件 2.6k 行，managed 模块）+ bootstrap `cli-session-control` + desktop `app-control`（11 文件 2.2k）+ `app-control-navigation`（13 文件）                                                                                            | ACode 有同名协议叶（goal 控制回执）但**语义不同**；无独立 session-control 包与 App 控制面 | **价值中高/成本高（1–2 周）**。上游把会话操作抽成带授权 fence 的独立域（模型不可提供身份/requestId）。与 B1 的 P3 强耦合（插件操作会话走此面），建议随 B1 一起裁决                                                                           |
+| B4  | **bots 群聊/话题体系**（group/topic）                                                    | `services/bots` 新增 21 文件（groupSessions/groupReply/topicHistory/topicResource 等）+ core `channel-reply` 工具 + `services/zcode-agent` topic 桥                                                                                                                  | ACode bots 有 6 个 provider（含飞书）但**无群聊/话题会话模型**                            | **价值中/成本中高（1–2 周）**。群内多会话、话题历史附件、@提及解析。依赖 bots 既有面 + 飞书群 API；ACode 用户场景待确认                                                                                                                      |
+| B5  | **Gen UI / MCP Apps 沙箱**（gen-ui + pluginSandbox + visualize-plugin）                  | `services/gen-ui`（10 文件 0.4k）+ `desktop/host/pluginSandbox` + `shared/mcp-apps` + `visualize-plugin`（26 文件 skill）+ core helpers/gen-ui-output                                                                                                                | ACode 有 VisualizationArtifactRow/PreviewPane 但无 MCP Apps 沙箱与 widget 状态协议        | **价值中/成本中高（1–2 周）**。模型生成 UI 在沙箱渲染 + 双向状态。ACode 已有 genui-card e2e，先对照现有 visualization 面再定增量                                                                                                             |
+
+### C 组：内容/插件类，按需搬运（多为 skill 资产，工程量小）
+
+| #   | 特性                                              | 上游落点与规模                                                                                                                                                             | ACode 现状                                                | 移植评估                                                                                           |
+| --- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| C1  | **design-plugin**（HTML 设计稿/原型/deck 工作流） | `apps/zcode-cli/packages/design-plugin`（466 文件但仅 5k 行代码，主体是 design-skeletons 资产）                                                                            | 无                                                        | **成本小（1–2 天）**。skill+资产搬运，登记台账即可；与 ACode 已有 slides/design 技能面重叠需先对照 |
+| C2  | **office-runtime 共享查看器**                     | `apps/zcode-cli/packages/office-runtime`（92 文件 11.5k 行，documents/spreadsheets/presentations/pdf 四插件的共享底座）                                                    | ACode 四插件各自带查看器（fork 基线形态），无共享 runtime | **成本中（3–5 天）**。重构型收益：四插件查看器收敛单一实现。纯内部重构，可独立做                   |
+| C3  | **ai-elements 组件增量**                          | `ui/components/ai-elements` 62 个 vs ACode 48 个：新增 audio-player/speech-input/transcription/voice-selector（语音族）、jsx-preview/web-preview、inline-citation 等 14 个 | 已有 48 个                                                | **成本小（每个 0.5–1 天）**。按 UI 需求逐个搬；语音族依赖麦克风权限面，需平台适配                  |
+| C4  | **stream-animate / design-runtime**               | 两个独立包（1.8k / 2.1k 行），流式动画与设计运行时                                                                                                                         | 无                                                        | **成本低但价值待评估**。先弄清消费方（design-plugin / gen-ui 依赖），随宿主特性一起搬，不单独搬    |
+
+### D 组：不建议移植（与 ACode 产品边界冲突）
+
+| #   | 特性                                                                                  | 上游落点                                                         | 不移植理由                                                                                                      |
+| --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| D1  | ARMS 遥测增强（19 个新文件）                                                          | desktop/main appTelemetryRuntime 等                              | 本仓核心卖点是无遥测，no-telemetry 回归钉死                                                                     |
+| D2  | highspeed（GLM 高速档付费面）                                                         | `ui/highspeed`（17 文件 2.1k 行）+ 协议 modelExecution           | 厂商付费运营面，ACode 厂商服务默认关闭；且与 official-glm-model-id 纠缠                                         |
+| D3  | zcode-site-plugin（ZCode Sites 发布站）                                               | 53 文件 7.7k 行                                                  | 依赖 Z.ai 官方托管服务，ACode 无对应后端                                                                        |
+| D4  | web-share / share-manage / cloud-content-dialog / marketing-touch / manual-claim-plan | web/share-manage、ui 运营组件                                    | 官方账号/分享云/运营弹窗，全部踩 no-official-platform 边界                                                      |
+| D5  | Relay V2 配对 + 手机事件推送                                                          | `docs/web-remote-control/relay-v2-pairing.md`、mobile-event-push | 依赖仓外 Go server（zcode-server）与官方推送服务（agent-im/Nacos）；ACode 无此外部件。若未来自建 relay 可再评估 |
+| D6  | Android 客户端壳                                                                      | `packages/android`（9 个 Kotlin 文件 + gradle）                  | 壳工程依赖官方 App 登录/推送体系；ACode 手机走浏览器 replayable 已覆盖                                          |
+| D7  | telemetry CLI 包                                                                      | `apps/zcode-cli/packages/telemetry`                              | 同 D1，ACode 已整包删除                                                                                         |
+
+### E 组：ACode 已领先或等价，无需动作
+
+- **tool-search / deferred 工具族**：ACode 已有（11 个同名文件核对命中），且 ACode 的 dynamic-workflow/cli-workflow 拆包比上游更进一步。
+- **agent-teams / bigmodel-skills 系列**：ACode 独有，上游没有。
+- **协议收敛**：ACode legacy 已退役（M1–M4a），上游 legacy 面还在——此项 ACode 领先，不要被上游 diff 反向拖回。
+- **治理体系**：双方都有 architecture ratchet（上游也有 acceptedUpstreamCommits 机制），但模块划分已分叉，各自维护。
+
+## 2. 存量域演进（非新特性，但上游改了很多——按需 cherry-pick）
+
+| 域               | 上游变化量                                                        | 值得关注的点                                                                                                                                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cli/core runtime | +35k 行                                                           | `context-refresh.ts`（新 697 行）、message-history 重写（+564/−85）、subagent 大改（+546/−363）、session-fork-commit 新模块（~1k 行）、mcp 大改（+479/−113）。**fork/rewind 与 subagent 是 ACode 核心卖点，上游演进值得逐块对照**，但都落在双改实质冲突区，只能机制级吸收 |
+| cli/core agent   | turn.ts +435/−97、session-history-hydrator +476/−169              | 长程 loop 与历史水合的上游修复，按 bug 清单 cherry-pick                                                                                                                                                                                                                   |
+| shared v4 协议   | 58 文件 +2.3k 行                                                  | 新命令/事件词（inputPrediction、highspeed、gen-ui、group 等）随宿主特性走，不单独搬                                                                                                                                                                                       |
+| desktop          | +38k 行                                                           | 除 extension-host 外：database-startup 域、hostNetworkCapture 增强、botGroupTaskScope。database-startup 与遥测纠缠，谨慎                                                                                                                                                  |
+| e2e 基建         | desktop/test/e2e 大量新夹具 + `packages/e2e-report` + vitest 引入 | ACode 用 node --test，上游转向 vitest + conversation-session e2e 夹具库。**测试基建路线分叉**，夹具思想可借鉴，框架不跟                                                                                                                                                   |
+
+## 3. 建议立项顺序（供裁决）
+
+1. **第一批（小快灵，共约 2 周）**：A2 context-composition → A3 conversation-quote → A5 input-prediction → A1 managed-worktree。每项独立 spec + 台账登记 + 回归测试。
+2. **第二批（机制对照后决定，约 1 周）**：A4 memory-dream、A6 guarded 解析器——先写对照报告确认 ACode 已有实现覆盖度，只补缺口。
+3. **第三批（大特性裁决）**：B1 Extension Host 是否要、要到什么深度（P1 插槽 vs 全量 P3）；B2 项目层是产品决策。裁决前不动工。
+4. **随时可做**：C1 design-plugin、C3 组件增量（按需）。
+5. **持续**：第 2 节存量域的 bug 级 cherry-pick，随发现随登记。
+
+## 4. 移植通用闸门（每项都过）
+
+1. spec-first：先立 `packages/*/specs/` 或 `apps/acode-cli/specs/` 对应 spec。
+2. 品牌归一：zcode→acode 全量重命名（含 env 前缀、socket 名、协议词），不得残留。
+3. 遥测剥离：删除移植代码中的 telemetry/ARMS 挂点，过 no-telemetry 回归。
+4. 官方面剥离：账号/付费/云服务挂点默认关闭或删除，过 no-official-platform 回归。
+5. 台账登记：`third-party/copied-components.json` 字段齐备（referenceRevision=v4.0.0 `a4b44451`），过 licenses-notices 闸门。
+6. 架构门禁：新文件落 managed 模块或登记例外；400 行上限；`pnpm architecture:check --changed` 绿。
+7. 验证：`pnpm typecheck` + `pnpm lint` + 对应包测试 + 全量 `pnpm test`，如实报告。

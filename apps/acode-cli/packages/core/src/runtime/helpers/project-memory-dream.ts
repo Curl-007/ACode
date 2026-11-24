@@ -22,6 +22,7 @@ import {
   restoreDreamLockAfterFailure,
 } from "../../memory/dream.js";
 import { runMemoryAgentLoop } from "../../memory/memory-agent-loop.js";
+import { getSessionShellSelectionFromConfig } from "../methods/session-shell-environment.js";
 import { createReadFileStateKey, findLatestReadFileState } from "../../tool/read-file-state.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import { getRuntimeSidecarPort } from "../runtime-sidecar.js";
@@ -165,6 +166,8 @@ async function executeProjectMemoryDream(
       };
 
       await runMemoryAgentLoop({
+        // 实际 shell 选择与 executor 同源（specs/bash-cmd-readonly-policy.md）。
+        bashShellSelection: getSessionShellSelectionFromConfig(runtime.config),
         executeTool: async (toolCall, options) => {
           collectDreamTouchedPaths(touchedPaths, {
             rootDir: context.memoryRoot,

@@ -10,6 +10,7 @@ import {
   type MemoryExtractionSnapshot,
 } from "../../memory/extraction.js";
 import { runMemoryAgentLoop } from "../../memory/memory-agent-loop.js";
+import { getSessionShellSelectionFromConfig } from "../methods/session-shell-environment.js";
 import { createMemoryRecallInjector, resolveMemoryIdentityKey } from "../../memory/recall/index.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import { getRuntimeSidecarPort } from "../runtime-sidecar.js";
@@ -250,6 +251,8 @@ async function executeProjectMemoryExtraction(
 
       const loop = await runMemoryAgentLoop({
         abortSignal: input.abortSignal,
+        // 实际 shell 选择与 executor 同源（specs/bash-cmd-readonly-policy.md）。
+        bashShellSelection: getSessionShellSelectionFromConfig(runtime.config),
         executeTool: (toolCall, options) =>
           executor.execute(toolCall, {
             signal: options.abortSignal,

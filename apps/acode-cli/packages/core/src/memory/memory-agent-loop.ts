@@ -1,6 +1,7 @@
 import { isAbsolute } from "node:path";
 
 import type {
+  ExecutionShellSelection,
   FileSystemPort,
   Logger,
   ModelInputMessage,
@@ -19,6 +20,10 @@ import {
   isBashCommandPermissionSafe,
 } from "../tool/handlers/bash-command-parser.js";
 import { isRuntimeReadOnlyBashCommand } from "../tool/handlers/bash-semantics.js";
+import {
+  isCmdShellReadOnlyCommand,
+  mayExecuteThroughCmd,
+} from "../tool/handlers/bash-cmd-readonly-policy.js";
 import type { ExecutableToolCall, ToolExecutionResult } from "../tool/types.js";
 import { NO_SUCH_TOOL_MODEL_RESPONSE } from "../permission/auto-deny-reasons.js";
 import { enforceMemoryAgentLoopLifecycle } from "./dedupe.js";
@@ -52,6 +57,7 @@ interface MemoryAgentLoopResult {
 }
 
 interface MemoryAgentToolPolicyInput {
+  bashShellSelection?: ExecutionShellSelection;
   rootDir: string;
   toolCall: ModelToolCall;
   tools: readonly ModelToolContract[];
@@ -65,6 +71,8 @@ const MEMORY_AGENT_READ_ONLY_TOOLS = new Set(["Read", "Grep", "Glob"]);
 
 export async function runMemoryAgentLoop(input: {
   abortSignal?: AbortSignal;
+  /** 实际 shell 选择（specs/bash-cmd-readonly-policy.md）：cmd.exe 下 Bash AST 不能证明只读。 */
+  bashShellSelection?: ExecutionShellSelection;
   executeTool: (
     toolCall: ExecutableToolCall,
     options: { abortSignal?: AbortSignal },
@@ -137,6 +145,7 @@ export async function runMemoryAgentLoop(input: {
     const toolMessages = await Promise.all(
       toolCalls.map(async (toolCall): Promise<ModelInputMessage> => {
         const decision = evaluateMemoryAgentToolPolicy({
+          bashShellSelection: input.bashShellSelection,
           rootDir: input.rootDir,
           toolCall,
           tools: input.tools,
@@ -221,13 +230,10 @@ function evaluateMemoryAgentToolPolicy(
   if (input.toolCall.name === "Bash") {
     const command = stringProperty(input.toolCall.input, "command");
     // Memory Agent 直接复用既有只读分类器，避免在此处二次收窄安全 env、redirect 和后台执行。
+    // cmd.exe 下 Bash AST 不能代表 CMD 语法，改按 CMD 保守判定（specs/bash-cmd-readonly-policy.md）。
     if (
       command &&
-      (isRuntimeReadOnlyBashCommand(command, {
-        workingDirectory: input.workingDirectory,
-        workspaceRoot: input.workspaceRoot,
-      }) ||
-        isContainedMarkdownBashRemoval(command, input))
+      (isReadOnlyMemoryBash(command, input) || isContainedMarkdownBashRemoval(command, input))
     ) {
       return { allowed: true };
     }
@@ -258,10 +264,24 @@ function isContainedMarkdownMutation(input: MemoryAgentToolPolicyInput): boolean
   }
 }
 
+function isReadOnlyMemoryBash(command: string, input: MemoryAgentToolPolicyInput): boolean {
+  const context = {
+    bashShellSelection: input.bashShellSelection,
+    workingDirectory: input.workingDirectory,
+    workspaceRoot: input.workspaceRoot,
+  };
+  return mayExecuteThroughCmd(input.bashShellSelection)
+    ? isCmdShellReadOnlyCommand(command, context)
+    : isRuntimeReadOnlyBashCommand(command, context);
+}
+
 function isContainedMarkdownBashRemoval(
   command: string,
   input: MemoryAgentToolPolicyInput,
 ): boolean {
+  // Bash AST 证明不了 cmd.exe 下的 rm 单命令（`rm a.md # & python x.py` 只解析出 rm，
+  // 却会执行 & 后面的命令），经 cmd 执行时不放行（specs/bash-cmd-readonly-policy.md）。
+  if (mayExecuteThroughCmd(input.bashShellSelection)) return false;
   const analysis = analyzeBashCommand(command);
   if (!isBashCommandPermissionSafe(analysis) || analysis.commands.length !== 1) return false;
   const invocation = analysis.commands[0];

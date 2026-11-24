@@ -360,5 +360,25 @@
       "apps/acode-cli/packages/core/src/runtime/helpers/project-memory-dream.ts",
       "apps/acode-cli/packages/core/tests/memory-dream.test.ts"
     ]
+  },
+  {
+    "id": "ZCode bash cmd readonly policy",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-24 from zai-org/ZCode v4.0.0 (main a4b44451). bash-cmd-readonly-policy.ts ported whole-file with brand identifiers renamed; wired into ACode bash.ts capability resolution (bashShellSelection added to the capability context) and memory-agent-loop (cmd-dialect readonly branch + rm-under-cmd rejection). Fixes a real ACode gap: Bash AST cannot prove CMD syntax read-only. The upstream guarded collaboration mode and guarded/ matchers are NOT ported (product decision, registered in the spec). Tests rewritten from vitest to node:test. Spec: apps/acode-cli/specs/bash-cmd-readonly-policy.md.",
+    "roots": [
+      "apps/acode-cli/packages/core/src/tool/handlers/bash-cmd-readonly-policy.ts",
+      "apps/acode-cli/packages/core/tests/bash-cmd-readonly-policy.test.ts",
+      "apps/acode-cli/tests/memory-cmd-readonly.test.mjs"
+    ],
+    "scope": "cmd.exe read-only adjudication policy and its tests only. Wiring edits in tool/types.ts, permission-capability.ts, bash.ts, memory-agent-loop.ts, project-memory-extraction.ts and project-memory-dream.ts are ACode integration seams following the upstream mechanism.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "apps/acode-cli/packages/core/src/tool/handlers/bash-cmd-readonly-policy.ts",
+      "apps/acode-cli/packages/core/tests/bash-cmd-readonly-policy.test.ts"
+    ]
   }
 ]

@@ -56,6 +56,7 @@ import {
 import { createBashProviderDescription } from "./bash-prompt.js";
 import { applyBashReadFileStateEffects } from "./bash-read-file-state.js";
 import { isRuntimeReadOnlyBashCommand } from "./bash-semantics.js";
+import { isCmdShellReadOnlyCommand } from "./bash-cmd-readonly-policy.js";
 import { collectBashPackageScriptSources } from "./bash-package-script-context.js";
 import {
   assessBashCommandTargetRisk,
@@ -97,6 +98,15 @@ function resolveBashPermissionCapability(
   const command = readStringProperty(input, "command");
   if (!command) return undefined;
 
+  // cmd.exe / Windows legacy-shell：Bash AST 不能代表 CMD 语法（`type # & python x.py`
+  // 在 Bash 里只剩 type），改按 CMD 语法保守判定；判不了不给只读，交回审批/Plan 拒绝
+  // （specs/bash-cmd-readonly-policy.md）。前台对所有 legacy-shell 都不给只读，有意更严。
+  const dialect = context?.bashShellSelection?.dialect;
+  if (dialect === "cmd" || dialect === "legacy-shell") {
+    if (!isCmdShellReadOnlyCommand(command, context)) return undefined;
+    return bashReadOnlyCapability();
+  }
+
   const assessment = assessBashCommandTargetRisk(command, bashTargetRiskContext(context));
   if (assessment.level === "confirm" || assessment.level === "catastrophic") {
     return {
@@ -115,6 +125,10 @@ function resolveBashPermissionCapability(
   if (assessment.level === "low") return undefined;
 
   if (!isRuntimeReadOnlyBashCommand(command, context)) return undefined;
+  return bashReadOnlyCapability();
+}
+
+function bashReadOnlyCapability(): ToolRuntimePermissionCapability {
   return {
     destructive: false,
     needsApproval: false,

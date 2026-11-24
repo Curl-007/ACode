@@ -464,6 +464,11 @@ export interface ToolRuntimePermissionCapability {
 
 export interface ToolRuntimePermissionCapabilityContext {
   runtimeScope?: ToolRuntimeScope;
+  /**
+   * 实际 shell 选择（specs/bash-cmd-readonly-policy.md）：能力判定必须用它——
+   * 经 cmd.exe 执行的命令不能用 Bash AST 证明只读，否则审批过的 CMD 命令被重新标只读。
+   */
+  bashShellSelection?: ExecutionShellSelection;
   workingDirectory?: string;
   workspaceRoot?: string;
   /**

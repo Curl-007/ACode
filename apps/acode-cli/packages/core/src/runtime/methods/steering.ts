@@ -26,6 +26,7 @@ import type {
   QueryId,
   SessionEvent,
   TraceContext,
+  TurnInputIntentMetadata,
   TurnSteerInput,
   TurnSteerRejectReason,
   TurnSteerResult,
@@ -33,6 +34,7 @@ import type {
   TurnId,
 } from "../deps.js";
 import { cloneModelSelection } from "../model-selection.js";
+import { withConversationQuotes } from "../helpers/conversation-quotes.js";
 import { createRuntimeModel } from "./runtime-model.js";
 import {
   buildUserContentFromTurn,
@@ -53,8 +55,13 @@ import {
 } from "../../agent/message-history.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 
-function hasSteerInput(request: Pick<TurnSteerInput, "attachments" | "input">): boolean {
-  return request.input.trim().length > 0 || Boolean(request.attachments?.length);
+function hasSteerInput(request: Pick<TurnSteerInput, "attachments" | "input" | "intent">): boolean {
+  return (
+    request.input.trim().length > 0 ||
+    Boolean(request.attachments?.length) ||
+    // 引用-only 输入合法（specs/conversation-quote-context.md §3）：正文空但有结构化选区。
+    Boolean(request.intent?.conversationQuotes?.length)
+  );
 }
 
 export async function steerTurn(
@@ -846,6 +853,8 @@ export async function editPendingInputById(
   options: {
     pendingInputId: string;
     newText: string;
+    /** 结构化引用编辑（specs/conversation-quote-context.md §4）：缺省保留原值；[] 清空。 */
+    conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
     traceContext: TraceContext;
   },
 ): Promise<boolean> {
@@ -859,6 +868,7 @@ export async function editPendingInputById(
       (item) => item.pendingInputId === options.pendingInputId,
     );
     if (!held) return false;
+    const heldIntent = editedConversationQuotesIntent(held.intent, options.conversationQuotes);
     await persistSessionInputUpdates(this, [{ id: held.pendingInputId, text: options.newText }]);
     const event = createSessionEvent(
       SessionEventType.TurnSteerQueued,
@@ -869,7 +879,7 @@ export async function editPendingInputById(
         inputPreview: previewInput(options.newText),
         inputSize: measureUtf8Bytes(options.newText),
         ...(held.commandKind ? { commandKind: held.commandKind } : {}),
-        ...(held.intent ? { intent: held.intent } : {}),
+        ...(heldIntent ? { intent: heldIntent } : {}),
         ...(held.toolDisallowlist ? { toolDisallowlist: held.toolDisallowlist } : {}),
         queueLength: projection.pendingSteerInputs.length,
         targetTurnId: held.targetTurnId,
@@ -884,6 +894,12 @@ export async function editPendingInputById(
   }
   await persistSessionInputUpdates(this, [{ id: pendingInput.id, text: options.newText }]);
   pendingInput.input = options.newText;
+  if (options.conversationQuotes !== undefined) {
+    pendingInput.intent = editedConversationQuotesIntent(
+      pendingInput.intent,
+      options.conversationQuotes,
+    );
+  }
   const event = createSessionEvent(
     SessionEventType.TurnSteerQueued,
     this.sessionId,
@@ -910,6 +926,15 @@ export async function editPendingInputById(
   );
   await this.appendEvent(event, options.traceContext);
   return true;
+}
+
+/** 引用编辑合成新 intent；缺省（undefined）保留原值，[] 显式清空。 */
+function editedConversationQuotesIntent(
+  intent: TurnInputIntentMetadata | undefined,
+  quotes: TurnInputIntentMetadata["conversationQuotes"],
+): TurnInputIntentMetadata | undefined {
+  if (!intent || quotes === undefined) return intent;
+  return { ...intent, conversationQuotes: quotes };
 }
 
 /**
@@ -1213,7 +1238,11 @@ async function drainPendingInputUnlocked(
         ? parseRuntimeInputPresentation(pendingInput.inputPresentation)
         : undefined;
     const runtimeEntry = createRuntimeUserEntry(
-      buildUserContentFromTurn(pendingInput.input, resolvedAttachments),
+      // 结构化引用只在模型边界转材料（specs/conversation-quote-context.md §3）。
+      buildUserContentFromTurn(
+        withConversationQuotes(pendingInput.input, pendingInput.intent?.conversationQuotes),
+        resolvedAttachments,
+      ),
       runtimeInputMetadata(inputPresentation) ?? realUserRuntimeMetadata(),
     );
     this.messageHistory.addEntries([runtimeEntry]);

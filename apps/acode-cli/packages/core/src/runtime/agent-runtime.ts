@@ -622,10 +622,12 @@ export interface AgentRuntime {
     reservationId: string;
     traceContext?: TraceContext;
   }): Promise<boolean>;
-  /** v4 queue 单项编辑：按 pendingInputId 替换排队输入文本（保位）。 */
+  /** v4 queue 单项编辑：按 pendingInputId 替换排队输入文本（保位）。
+   * conversationQuotes 缺省保留原引用、[] 清空（specs/conversation-quote-context.md §4）。 */
   editPendingInputById(options: {
     pendingInputId: string;
     newText: string;
+    conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
     traceContext?: TraceContext;
   }): Promise<boolean>;
   /** v4 queue 重排：移动 pendingInputId 到 beforePendingInputId 之前（null=队尾）。 */

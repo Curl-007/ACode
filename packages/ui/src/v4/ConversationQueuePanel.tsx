@@ -23,6 +23,7 @@ import {
 import type { QueueState } from "@acode/shared/acode-protocol-v4";
 import { ArrowUpFromLine, GripVertical, PencilIcon, Trash2Icon } from "lucide-react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
+import { parsePromptConversationSelections } from "@/lib/conversationSelectionReference.js";
 import { Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
@@ -133,6 +134,11 @@ const QueueRow = memo(function QueueRow({
   const dispatchLocked = item.dispatch.state !== "queued";
   const rowLocked = dispatchLocked || editPending;
   const isCompact = item.kind === "compact";
+  // 结构化引用（specs/conversation-quote-context.md §5）：item.text 已是 canonical 正文；
+  // 旧快照的 userselect 尾块仍剥掉再显示，避免裸 markup 出现在队列行。
+  const visibleQueueText = item.conversationQuotes
+    ? item.text
+    : parsePromptConversationSelections(item.text).visibleContent;
   // 引导内联失败回退队列的可见标注（specs/queue-guide-fellback-notice.md）：
   // 投影层已产出 steer.state="fellBack" + reasonCode，UI 是唯一消费者。
   // steer 是 QueueItem 必填字段，可选链只为容忍旧快照/畸形投影，不额外造第二套状态判断；
@@ -211,9 +217,9 @@ const QueueRow = memo(function QueueRow({
             "flex min-w-0 items-center gap-2 truncate text-ui-base text-foreground",
             isCompact ? "font-mono" : null,
           )}
-          title={item.text}
+          title={visibleQueueText}
         >
-          <span className="truncate">{isCompact ? "/compact" : item.text}</span>
+          <span className="truncate">{isCompact ? "/compact" : visibleQueueText}</span>
         </span>
         {/* 引导回退提示：弱元数据排版（text-ui-xs + subtlest，DESIGN.md）；允许换行以完整可读，
             不 truncate。仅 fellBack 项在场，其余 queue 项渲染零变化。 */}

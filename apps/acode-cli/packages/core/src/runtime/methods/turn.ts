@@ -47,6 +47,7 @@ import {
   dispatchSwarmPlanReadyNodes,
 } from "../helpers/index.js";
 import { systemReminderAttachmentEntry } from "../../agent/message-history.js";
+import { withConversationQuotes } from "../helpers/conversation-quotes.js";
 import { commitTurnRequestEntries } from "./turn-output-token-continuation.js";
 import type { ActiveTurnSteeringState, ExecuteTurnOptions, TurnResult } from "../types.js";
 import type { ActiveTurnStartReservation } from "../types.js";
@@ -526,9 +527,15 @@ export async function executeTurnCommand(
           });
         } else if (options?.skipInputRecord !== true) {
           this.messageHistory.addEntries(
-            buildRuntimeUserEntriesFromTurn(input, resolvedAttachments, {
-              browserAmbientContext: options?.browserAmbientContext,
-            }).map((entry) => {
+            buildRuntimeUserEntriesFromTurn(
+              // 结构化引用只在模型边界转材料（specs/conversation-quote-context.md §3）；
+              // canonical 正文（persistUserPrompt 的 displayInput）不被污染。
+              withConversationQuotes(input, options?.intent?.conversationQuotes),
+              resolvedAttachments,
+              {
+                browserAmbientContext: options?.browserAmbientContext,
+              },
+            ).map((entry) => {
               const metadata = runtimeInputMetadata(options?.inputPresentation);
               return entry.kind !== "attachment" && metadata ? { ...entry, metadata } : entry;
             }),

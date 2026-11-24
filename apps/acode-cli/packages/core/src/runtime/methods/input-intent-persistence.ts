@@ -21,6 +21,8 @@ export function buildPersistedConversationInputIntent(
       : { state: "notRequested" };
 
   return {
+    // 结构化引用随 canonical intent 持久化（specs/conversation-quote-context.md §4），冷热同形。
+    ...(intent.conversationQuotes ? { conversationQuotes: intent.conversationQuotes } : {}),
     sourceCommandId: intent.sourceCommandId,
     queueItemId: intent.queueItemId,
     clientId: intent.clientId,

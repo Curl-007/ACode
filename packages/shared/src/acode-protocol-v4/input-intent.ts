@@ -4,6 +4,7 @@ import { z } from "zod";
 import { timestampSchema } from "./core.js";
 import { attachmentRefSchema } from "./attachment-ref.js";
 import { modelSelectionSchema } from "../model-selection.js";
+import { conversationQuotesSchema } from "../conversationSelection.js";
 import { submissionModeSchema } from "./submission.js";
 
 export const conversationInputDeliverySchema = z
@@ -37,6 +38,8 @@ export const conversationInputDispatchSchema = z
 
 export const conversationInputIntentSchema = z
   .object({
+    // 结构化对话引用（specs/conversation-quote-context.md）：admission 固定，贯穿冷热两路。
+    conversationQuotes: conversationQuotesSchema.optional(),
     sourceCommandId: z.string().min(1),
     queueItemId: z.string().min(1),
     clientId: z.string().min(1),

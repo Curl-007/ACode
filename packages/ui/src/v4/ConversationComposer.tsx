@@ -167,6 +167,8 @@ const MODEL_SELECTION_LOADING_STATE: ModelSelectionState = { status: "loading" }
 export interface ConversationComposerSendOptions {
   /** 点击发送时复制的配置；null 表示未完成选择，Host 不得从 Session 补齐。 */
   submission?: ComposerSubmissionConfig | null;
+  /** 结构化对话引用（specs/conversation-quote-context.md）：选区材料随命令携带，不进正文尾块。 */
+  conversationQuotes?: import("@acode/shared").ConversationQuote[];
   heldQueueDisposition?: "clearQueueAndSend" | "keepQueueAndSend";
   /** 发送确认框打开时看到的暂停队列 ID；CLI 用它拦截跨端增删竞态。 */
   expectedHeldQueueItemIds?: readonly string[];
@@ -1261,11 +1263,13 @@ function ConversationComposerImpl({
         if (readyAttachmentRefs === null) {
           return;
         }
-        // 外部上下文不走协议附件；按 selection -> code comment -> web -> PPTX 的固定尾块顺序
-        // 序列化，历史 user row 才能按相反顺序无损解析并隐藏内部 prompt block。
+        // 外部上下文不走协议附件；按 code comment -> web -> PPTX 的固定尾块顺序序列化，
+        // 历史 user row 才能按相反顺序无损解析并隐藏内部 prompt block。
+        // 对话引用改走结构化 conversationQuotes（specs/conversation-quote-context.md）：
+        // 不再产 userselect 尾块，canonical 正文保持用户真实输入。
         const promptText = serializeComposerPromptContexts(trimmed, {
           codeComments: currentCodeCommentContexts,
-          conversationSelections: currentConversationSelections,
+          conversationSelections: [],
           webElements: currentWebElementContexts,
           pptxElements: currentPptxElementReferences,
         });
@@ -1300,6 +1304,16 @@ function ConversationComposerImpl({
         }
         const sendResult = await onSendText(promptText, {
           submission,
+          // 结构化引用随命令携带（specs/conversation-quote-context.md §5）。
+          // ACode 选区参考只有 text/path（sender/comment/agent 等字段随批注 UI 另立项）。
+          ...(currentConversationSelections.length
+            ? {
+                conversationQuotes: currentConversationSelections.map(({ text, path }) => ({
+                  text,
+                  ...(path ? { path } : {}),
+                })),
+              }
+            : {}),
           ...(requestedDelivery ? { requestedDelivery } : {}),
           ...(heldQueueDisposition ? { heldQueueDisposition } : {}),
           ...(expectedHeldQueueItemIds ? { expectedHeldQueueItemIds } : {}),

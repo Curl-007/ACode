@@ -188,7 +188,8 @@ async function sendText(
   const payload = envelope.payload as CommandPayloadMap["sendText"];
   const record = requireRecord(host, envelope.sessionId);
   // 旧校验只看正文，UI 已允许的 attachment-only query 会在 CLI 被误判为空。
-  if (!hasPromptInput(payload.text, payload.attachments)) {
+  // 引用-only 输入同样合法（specs/conversation-quote-context.md §7）。
+  if (!hasPromptInput(payload.text, payload.attachments) && !payload.conversationQuotes?.length) {
     throw new V4InputAdmissionRejectedError("proto.invalidPayload", "input must not be empty");
   }
   const attachments = await mapAttachmentRefsToTurnAttachments(record.app, payload.attachments);
@@ -253,6 +254,7 @@ async function sendText(
   try {
     const intent = submissionIntent({
       text: payload.text,
+      conversationQuotes: payload.conversationQuotes,
       requestedDelivery:
         payload.requestedDelivery ??
         (routingMode === "guide" ? "guide" : routingMode === "enqueue" ? "queue" : "startNow"),

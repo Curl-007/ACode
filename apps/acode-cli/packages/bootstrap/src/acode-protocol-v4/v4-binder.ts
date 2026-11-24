@@ -305,6 +305,8 @@ async function previewConversationFileRewind(
 interface InputCommandForAdmission {
   kind: ConversationInputIntent["kind"];
   text: string;
+  /** 结构化对话引用（specs/conversation-quote-context.md）：随 canonical intent 持久化。 */
+  conversationQuotes?: ConversationInputIntent["conversationQuotes"];
   attachments: readonly AttachmentRef[];
   requestedDelivery?: ConversationInputIntent["delivery"]["requested"];
   admittedDelivery?: ConversationInputIntent["delivery"]["admitted"];
@@ -381,11 +383,13 @@ function resolveInputCommandForAdmission(
     const payload = envelope.payload as {
       text: string;
       attachments?: AttachmentRef[];
+      conversationQuotes?: ConversationInputIntent["conversationQuotes"];
     };
     return {
       kind: envelope.type,
       text: payload.text,
       attachments: payload.attachments ?? [],
+      ...(payload.conversationQuotes ? { conversationQuotes: payload.conversationQuotes } : {}),
     };
   }
   if (envelope.type === "compact") {
@@ -397,6 +401,7 @@ function resolveInputCommandForAdmission(
     target: { rowId: number; entityId: string };
     newText?: string;
     attachments?: AttachmentRef[];
+    conversationQuotes?: ConversationInputIntent["conversationQuotes"];
   };
   const resolution = resolveRowTarget(envelope.sessionId, payload.target, envelope.type);
   if (!resolution?.ok || !resolution.editTarget) return null;
@@ -415,6 +420,13 @@ function resolveInputCommandForAdmission(
       envelope.type === "editUserQuery" && payload.attachments
         ? payload.attachments
         : admissionAttachmentRefs(canonical.intent.attachments),
+    // 引用缺省保留原 intent、显式覆盖（specs/conversation-quote-context.md §4）。
+    // 空数组不登记：下游「缺省保留」语义下 [] 与缺省等价（无引用）。
+    ...((envelope.type === "editUserQuery" ? payload.conversationQuotes : undefined)?.length
+      ? { conversationQuotes: payload.conversationQuotes }
+      : canonical.intent.conversationQuotes?.length
+        ? { conversationQuotes: canonical.intent.conversationQuotes }
+        : {}),
     ...(canonical.intent.requestedDelivery
       ? { requestedDelivery: canonical.intent.requestedDelivery }
       : {}),
@@ -463,6 +475,7 @@ function buildForkInitialInput(
     clientId: envelope.clientId || "cli",
     kind: input.kind,
     text: input.text,
+    ...(input.conversationQuotes ? { conversationQuotes: input.conversationQuotes } : {}),
     attachments: input.attachments,
     delivery: {
       requested,

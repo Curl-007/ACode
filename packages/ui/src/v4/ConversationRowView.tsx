@@ -208,6 +208,8 @@ type UserInputEditHandler = (
   newText: string,
   attachments?: readonly AttachmentRef[],
   workspaceMode?: "preserve" | "rewind",
+  // 结构化引用（specs/conversation-quote-context.md）：缺省保留原值、[] 清空。
+  conversationQuotes?: import("@acode/shared").ConversationQuote[],
 ) => Promise<CommandAck | boolean | void> | CommandAck | boolean | void;
 
 type AssistantMessageFeedback = "like" | "dislike";
@@ -866,12 +868,16 @@ const UserInputRowView = memo(function UserInputRowView({
   // messageTimeLabel 的相对日判定，是 row.createdAt 的只读派生，不新增 renderer 状态。
   const timeLabel = formatMessageTimeLabel(row.createdAt, locale, intl);
   const parsedPrompt = useMemo(
-    () =>
-      parseComposerPromptContexts(bodyText, {
+    () => ({
+      ...parseComposerPromptContexts(bodyText, {
         workspacePath: context.workspacePath,
         workspaceIdentity: context.workspaceIdentity,
       }),
-    [bodyText, context.workspaceIdentity, context.workspacePath],
+      // 结构化引用优先（specs/conversation-quote-context.md §5）；旧消息的 userselect
+      // 尾块仍由上面的解析兜底。
+      ...(row.conversationQuotes ? { conversationSelections: row.conversationQuotes } : {}),
+    }),
+    [context.workspaceIdentity, context.workspacePath, bodyText, row.conversationQuotes],
   );
   const [editing, setEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -991,11 +997,20 @@ const UserInputRowView = memo(function UserInputRowView({
       try {
         const result = await onEdit(
           { rowId: row.rowId, entityId: row.entityId! },
-          serializeComposerPromptContexts(nextText, editPromptContexts),
+          // 结构化引用不进正文尾块（specs/conversation-quote-context.md §5）：
+          // 编辑态展示的是完整引用列表，随第五参显式提交（[] = 用户移除了全部）。
+          serializeComposerPromptContexts(nextText, {
+            ...editPromptContexts,
+            conversationSelections: [],
+          }),
           // 省略空数组会让 CLI 按 attachments 缺省语义恢复 canonical 原附件，
           // 因此 edit 必须始终提交当前完整列表，显式 [] 才能表达“删除全部”。
           editAttachments,
           workspaceMode,
+          editPromptContexts.conversationSelections.map(({ text, path }) => ({
+            text,
+            ...(path ? { path } : {}),
+          })),
         );
         if (
           typeof result === "object" &&

@@ -2,6 +2,7 @@
 // 三条结构性规则：row 自包含（渲染任一行不需看别的行）；
 // 结构变化换整行（row.upserted），文本增长用 append（row.delta）；turn 是 row 上的标签不是容器。
 import { z } from "zod";
+import { conversationQuotesSchema } from "../conversationSelection.js";
 import { executionOutputPreviewSchema } from "../execution-output-preview.js";
 import { timestampSchema } from "./core.js";
 import { customCommandInvocationMetaSchema } from "./custom-command-row-meta.js";
@@ -142,6 +143,9 @@ export const userInputRowSchema = z.object({
   ...rowBaseFields,
   kind: z.literal("userInput"),
   text: z.string(),
+  // 结构化对话引用（specs/conversation-quote-context.md）：text 恒为 canonical 正文，
+  // 引用独立成字段；旧消息的 userselect 尾块仍由 UI 解析兜底。
+  conversationQuotes: conversationQuotesSchema.optional(),
   // text 从此下标起是引擎附加文本（dwf ask 尾注 /
   // nudge），GUI 把它折进默认收起的披露；0 = 整条都是；缺席 = 无（老转录、非工作流会话）。
   epilogueStart: z.number().int().nonnegative().optional(),

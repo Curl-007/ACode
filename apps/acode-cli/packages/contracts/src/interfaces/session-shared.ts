@@ -97,6 +97,23 @@ export type SyntheticUserMessageSource = (typeof SYNTHETIC_USER_MESSAGE_SOURCES)
 /** 协议无关的输入 intent metadata；bootstrap v4 在事件边界组装为 ConversationInputIntent。 */
 export interface TurnInputIntentMetadata {
   planEnabled?: boolean;
+  /**
+   * 结构化对话引用（specs/conversation-quote-context.md）：admission 固定的选区材料，
+   * 只在模型边界转 <conversation_quote>，不污染 canonical 正文。形状与 shared
+   * conversationQuoteSchema 一致（contracts 不引 v4 面，此处结构化重复字段为协议无关声明）。
+   */
+  conversationQuotes?: Array<{
+    text: string;
+    path?: string;
+    senderName?: string;
+    senderId?: string;
+    messageId?: string;
+    sentAt?: string;
+    /** 用户对该选区的批注，随引用一起作为模型材料。 */
+    comment?: string;
+    /** 选区来自子 agent 输出时的 agent 类型。 */
+    agent?: string;
+  }>;
   sourceCommandId: string;
   queueItemId: string;
   clientId: string;

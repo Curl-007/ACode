@@ -292,5 +292,28 @@
       "apps/acode-cli/tests/input-prediction-handler.test.mjs",
       "packages/services/test/inputPredictionSwitch.test.ts"
     ]
+  },
+  {
+    "id": "ZCode conversation quote context",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-24 from zai-org/ZCode v4.0.0 (main a4b44451). Quotes schema/constants and the model-boundary withConversationQuotes transform ported; upstream botGroupSource branches not copied (ACode has no group-chat source model); tests rewritten from vitest to node:test. Wiring edits across command/intent/rows schemas, admission handlers, projection and UI are ACode integration seams following the upstream mechanism. Spec: apps/acode-cli/specs/conversation-quote-context.md.",
+    "roots": [
+      "packages/shared/src/conversationSelection.ts",
+      "packages/shared/test/conversationQuotesContract.test.ts",
+      "apps/acode-cli/packages/core/src/runtime/helpers/conversation-quotes.ts",
+      "apps/acode-cli/packages/core/tests/conversation-quotes.test.ts",
+      "apps/acode-cli/tests/conversation-quotes-edit.test.mjs"
+    ],
+    "scope": "Structured conversation quotes: wire schema + limits, the model-boundary quote transform, and their tests. The legacy userselect prompt-block parser remains ACode UI code for old-row rendering and is not attributed to upstream.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/conversationSelection.ts",
+      "apps/acode-cli/packages/core/src/runtime/helpers/conversation-quotes.ts",
+      "apps/acode-cli/packages/core/tests/conversation-quotes.test.ts"
+    ]
   }
 ]

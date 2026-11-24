@@ -1888,8 +1888,11 @@ export class ProductProjection {
       const row: UserInputRow = {
         ...rowBase,
         kind: "userInput",
-        text: fact.input,
+        // 结构化引用在场时 text 用 canonical 正文（intentText），模型材料不落 row
+        // （specs/conversation-quote-context.md §6）。
+        text: fact.conversationQuotes ? fact.intentText : fact.input,
         origin: fact.origin,
+        ...(fact.conversationQuotes ? { conversationQuotes: fact.conversationQuotes } : {}),
         ...(fact.sourceCommandId ? { sourceCommandId: fact.sourceCommandId } : {}),
         ...(rootSourceCommandId ? { rootSourceCommandId } : {}),
         ...(fact.clientId ? { clientId: fact.clientId } : {}),
@@ -1915,6 +1918,7 @@ export class ProductProjection {
               intent: {
                 kind: fact.intentKind,
                 text: fact.intentText,
+                ...(fact.conversationQuotes ? { conversationQuotes: fact.conversationQuotes } : {}),
                 ...(fact.sourceCommandId ? { sourceCommandId: fact.sourceCommandId } : {}),
                 ...(fact.clientId ? { clientId: fact.clientId } : {}),
                 ...(fact.attachments ? { attachments: fact.attachments } : {}),

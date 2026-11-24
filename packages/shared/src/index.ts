@@ -270,6 +270,8 @@ export * from "./new-task-defaults.js";
 export * from "./model-selection-types.js";
 export * from "./model-selection-key.js";
 export * from "./model-selection.js";
+// 结构化对话引用线格式（apps/acode-cli/specs/conversation-quote-context.md）。
+export * from "./conversationSelection.js";
 export * from "./legacy-model-provider-identity.js";
 export * from "./official-glm-model-id.js";
 export * from "./skills-types.js";

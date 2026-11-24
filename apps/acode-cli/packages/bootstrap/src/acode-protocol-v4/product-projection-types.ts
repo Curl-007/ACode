@@ -89,6 +89,8 @@ export interface ConversationEditTarget {
   intent: {
     kind: "sendText" | "sendGoalCommand";
     text: string;
+    /** 结构化对话引用（specs/conversation-quote-context.md）：编辑/重试回读。 */
+    conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
     sourceCommandId?: string;
     clientId?: string;
     attachments?: CanonicalUserIntentFact["attachments"];

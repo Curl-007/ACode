@@ -101,7 +101,12 @@ async function editQueueItem(
     throw new V4QueueItemNotEditableError(payload.queueItemId);
   }
   // core reducer 同 id 原地更新（保位）；未命中 = noop + warn（同 delete 的竞态语义）。
-  const edited = await record.app.editQueueItem(payload.queueItemId, payload.newText);
+  // 引用缺省保留、[] 清空（specs/conversation-quote-context.md §4）。
+  const edited = await record.app.editQueueItem(payload.queueItemId, payload.newText, {
+    ...(payload.conversationQuotes !== undefined
+      ? { conversationQuotes: payload.conversationQuotes }
+      : {}),
+  });
   if (!edited) {
     host.logger?.warn?.("v4 editQueueItem missed", {
       queueItemId: payload.queueItemId,

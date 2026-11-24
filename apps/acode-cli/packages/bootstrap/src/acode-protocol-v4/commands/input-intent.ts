@@ -7,6 +7,8 @@ import { commandAdmissionOf } from "./executor.js";
 interface CanonicalCommandIntent {
   kind: "sendText" | "sendGoalCommand";
   text: string;
+  /** 结构化对话引用（specs/conversation-quote-context.md）：edit/retry 重建时保留或覆盖。 */
+  conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
   modelSelection?: ModelSelection;
   mode?: SubmissionMode;
   planEnabled?: boolean;
@@ -28,6 +30,7 @@ export function inputIntentMetadata(
     admittedDelivery?: TurnInputIntentMetadata["admittedDelivery"];
     fallbackReasonCode?: string;
     attachmentRefs?: readonly AttachmentRef[];
+    conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
     modelSelection?: ModelSelection;
     mode?: SubmissionMode;
     planEnabled?: boolean;
@@ -62,6 +65,7 @@ export function inputIntentMetadata(
           : "startNow"),
     ...(options.fallbackReasonCode ? { fallbackReasonCode: options.fallbackReasonCode } : {}),
     ...(options.attachmentRefs ? { attachmentRefs: [...options.attachmentRefs] } : {}),
+    ...(options.conversationQuotes ? { conversationQuotes: options.conversationQuotes } : {}),
   };
 }
 
@@ -89,6 +93,7 @@ export function inputIntentMetadataFromCanonical(
     admittedDelivery: canonical.admittedDelivery ?? "startNow",
     ...(canonical.fallbackReasonCode ? { fallbackReasonCode: canonical.fallbackReasonCode } : {}),
     ...(canonical.attachmentRefs ? { attachmentRefs: [...canonical.attachmentRefs] } : {}),
+    ...(canonical.conversationQuotes ? { conversationQuotes: canonical.conversationQuotes } : {}),
     ...(originalSourceCommandId
       ? {
           provenance: canonical.provenance ?? {
@@ -124,6 +129,7 @@ export function inputIntentMetadataFromQueueItem(
       ? { fallbackReasonCode: item.delivery.fallbackReasonCode }
       : {}),
     attachmentRefs: item.attachments,
+    ...(item.conversationQuotes ? { conversationQuotes: item.conversationQuotes } : {}),
     // 提升只改变调度状态；重试／编辑原始输入的来源关联不能在此丢失。
     ...(item.provenance ? { provenance: { ...item.provenance } } : {}),
   };

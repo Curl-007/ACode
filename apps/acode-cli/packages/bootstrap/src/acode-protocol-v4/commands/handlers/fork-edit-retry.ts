@@ -135,7 +135,11 @@ async function editUserQuery(
   const attachmentRefs = payload.attachments ?? stableAttachmentRefs(editTarget);
   // attachments 缺省与 [] 语义不同；必须基于 effective refs 校验，
   // 才能同时允许 attachment-only edit，并在正文和附件都被清空时于 rewind 前拒绝。
-  if (!hasPromptInput(payload.newText, attachmentRefs)) {
+  // 引用缺省保留原 intent 引用、[] 清空（specs/conversation-quote-context.md §4）。
+  if (
+    !hasPromptInput(payload.newText, attachmentRefs) &&
+    !(payload.conversationQuotes ?? editTarget.intent.conversationQuotes)?.length
+  ) {
     throw new V4InputAdmissionRejectedError("proto.invalidPayload", "input must not be empty");
   }
   // 附件映射在 rewind 前完成：引用失效要在截断历史之前暴露，避免半程失败。
@@ -347,6 +351,12 @@ async function startCanonicalIntent(
     envelope,
     {
       kind: editTarget.intent.kind,
+      // editUserQuery 显式携带（含 []）时覆盖；缺省保留原 intent 引用。retryTurn 恒保留。
+      conversationQuotes:
+        envelope.type === "editUserQuery"
+          ? ((envelope.payload as CommandPayloadMap["editUserQuery"]).conversationQuotes ??
+            editTarget.intent.conversationQuotes)
+          : editTarget.intent.conversationQuotes,
       text: editTarget.intent.text,
       sourceCommandId: editTarget.intent.sourceCommandId,
       clientId: editTarget.intent.clientId,

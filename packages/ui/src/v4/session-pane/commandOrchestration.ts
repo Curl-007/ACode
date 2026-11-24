@@ -97,9 +97,15 @@ export function resolveEditUserQueryPayload(params: {
   newText: string;
   attachments?: readonly AttachmentRef[];
   workspaceMode: "preserve" | "rewind";
+  /** 结构化引用（specs/conversation-quote-context.md）：缺省保留原值、[] 清空。 */
+  conversationQuotes?: import("@acode/shared").ConversationQuote[];
 }): EditUserQueryPlan {
-  const { target, newText, attachments, workspaceMode } = params;
-  if (!newText.trim() && (!attachments || attachments.length === 0)) {
+  const { target, newText, attachments, workspaceMode, conversationQuotes } = params;
+  if (
+    !newText.trim() &&
+    (!attachments || attachments.length === 0) &&
+    !conversationQuotes?.length
+  ) {
     return { skip: true };
   }
   return {
@@ -108,6 +114,7 @@ export function resolveEditUserQueryPayload(params: {
       target,
       newText,
       workspaceMode,
+      ...(conversationQuotes !== undefined ? { conversationQuotes } : {}),
       ...(attachments ? { attachments: [...attachments] } : {}),
     },
   };

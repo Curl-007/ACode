@@ -411,6 +411,8 @@ function inputIntentOfMessage(message: MessageWithParts): TurnInputIntentMetadat
         ? { fallbackReasonCode: value.delivery.fallbackReasonCode }
         : {}),
       ...(value.attachments.length > 0 ? { attachmentRefs: value.attachments } : {}),
+      // 结构化引用冷热同形（specs/conversation-quote-context.md §4）。
+      ...(value.conversationQuotes ? { conversationQuotes: value.conversationQuotes } : {}),
       ...(value.provenance ? { provenance: value.provenance } : {}),
     };
   }

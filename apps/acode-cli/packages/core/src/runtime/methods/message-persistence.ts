@@ -24,6 +24,7 @@ import {
   buildSyntheticUserNoticeSemantics,
 } from "./synthetic-notice-metadata.js";
 import { buildPersistedConversationInputIntent } from "./input-intent-persistence.js";
+import { withConversationQuotes } from "../helpers/conversation-quotes.js";
 import { buildProjectionAnchor, mapSyntheticSourceToAnchorOrigin } from "./projection-anchor.js";
 import { getRuntimeMessageProjectionPort } from "../runtime-message-projection.js";
 
@@ -126,7 +127,9 @@ export async function persistUserPrompt(
       sessionID: this.sessionId,
       messageID,
       type: "text",
-      text: input,
+      // 结构化引用只在模型边界转材料（specs/conversation-quote-context.md §3）：
+      // 持久 text part 是模型可见全文；canonical conversationInputIntent.text 仍是原始正文。
+      text: withConversationQuotes(input, options?.intent?.conversationQuotes),
       time: {
         start: created,
         end: created,

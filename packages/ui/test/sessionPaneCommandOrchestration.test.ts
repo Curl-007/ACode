@@ -200,6 +200,52 @@ test("resolveEditUserQueryPayload: 保留 canonical 原附件语义（attachment
   assert.deepEqual(payloadAttachments, [attachment]);
 });
 
+// ── resolveEditUserQueryPayload × conversationQuotes（specs/conversation-quote-context.md）──
+
+test("resolveEditUserQueryPayload: 引用-only 编辑合法；缺省不进 payload、显式 [] 进 payload", () => {
+  // 空文本、无附件、但有引用 → 不 skip（引用-only 编辑）。
+  const quotesOnly = resolveEditUserQueryPayload({
+    target: ROW_TARGET,
+    newText: "",
+    workspaceMode: "preserve",
+    conversationQuotes: [{ text: "quoted" }],
+  });
+  assert.equal(quotesOnly.skip, false);
+  if (quotesOnly.skip) throw new Error("unreachable");
+  assert.deepEqual(quotesOnly.payload.conversationQuotes, [{ text: "quoted" }]);
+
+  // 缺省 → payload 不含 conversationQuotes 键（CLI 读作「保留原引用」）。
+  const preserve = resolveEditUserQueryPayload({
+    target: ROW_TARGET,
+    newText: "改一下",
+    workspaceMode: "preserve",
+  });
+  if (preserve.skip) throw new Error("unreachable");
+  assert.equal("conversationQuotes" in preserve.payload, false);
+
+  // 显式 [] → payload.conversationQuotes = []（CLI 读作「用户移除全部引用」）。
+  const cleared = resolveEditUserQueryPayload({
+    target: ROW_TARGET,
+    newText: "改一下",
+    workspaceMode: "preserve",
+    conversationQuotes: [],
+  });
+  if (cleared.skip) throw new Error("unreachable");
+  assert.deepEqual(cleared.payload.conversationQuotes, []);
+
+  // 空文本、空附件、空引用 → 仍 skip。
+  assert.deepEqual(
+    resolveEditUserQueryPayload({
+      target: ROW_TARGET,
+      newText: "",
+      attachments: [],
+      workspaceMode: "preserve",
+      conversationQuotes: [],
+    }),
+    { skip: true },
+  );
+});
+
 // ── resolveSlashCommandDispatch ──
 
 const dispatchBase = {

@@ -375,6 +375,9 @@ export function createInputFacade(deps: CreateInputFacadeDeps): InputFacade {
       return deps.runtime.editPendingInputById({
         pendingInputId,
         newText,
+        ...(options?.conversationQuotes !== undefined
+          ? { conversationQuotes: options.conversationQuotes }
+          : {}),
         traceContext: options?.traceContext ?? deps.traceContext,
       });
     },

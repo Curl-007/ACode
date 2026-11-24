@@ -58,6 +58,8 @@ export interface CanonicalUserIntentFact extends CanonicalConversationFactBase {
     | "workflowLaunch";
   input: string;
   intentText: string;
+  /** 结构化对话引用（specs/conversation-quote-context.md）：投影落 row 与 editTarget。 */
+  conversationQuotes?: import("@acode/contracts").TurnInputIntentMetadata["conversationQuotes"];
   intentKind: "sendText" | "sendGoalCommand";
   turnNumber: number;
   executionKind: "agent" | "controlOnly";
@@ -254,6 +256,9 @@ function normalizeTurnStarted(
     diagnostics,
     input: payload.input,
     intentText: payload.intent?.text ?? payload.input,
+    ...(payload.intent?.conversationQuotes
+      ? { conversationQuotes: payload.intent.conversationQuotes }
+      : {}),
     intentKind: payload.intent?.kind === "sendGoalCommand" ? "sendGoalCommand" : "sendText",
     turnNumber: payload.turnNumber,
     executionKind: payload.executionKind ?? "agent",

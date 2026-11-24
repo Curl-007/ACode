@@ -2073,6 +2073,9 @@ export function SessionPane({
               {
                 text: effectiveText,
                 ...submission,
+                ...(options?.conversationQuotes?.length
+                  ? { conversationQuotes: options.conversationQuotes }
+                  : {}),
                 ...(readyAttachments.length > 0 ? { attachments: readyAttachments } : {}),
               },
               prewarm.sessionId,
@@ -2157,6 +2160,9 @@ export function SessionPane({
             text: effectiveText,
             attachments: readyAttachments,
             ...submission,
+            ...(options?.conversationQuotes?.length
+              ? { conversationQuotes: options.conversationQuotes }
+              : {}),
           },
           newSessionId,
           undefined,
@@ -2174,6 +2180,10 @@ export function SessionPane({
         {
           text: effectiveText,
           ...submission,
+          // 结构化对话引用（specs/conversation-quote-context.md §5）。
+          ...(options?.conversationQuotes?.length
+            ? { conversationQuotes: options.conversationQuotes }
+            : {}),
           ...(readyAttachments.length > 0 ? { attachments: readyAttachments } : {}),
           ...(options?.requestedDelivery
             ? {
@@ -2357,6 +2367,8 @@ export function SessionPane({
       newText: string,
       attachments?: readonly AttachmentRef[],
       workspaceMode: "preserve" | "rewind" = "preserve",
+      // 结构化引用（specs/conversation-quote-context.md）：缺省保留原消息引用、[] 清空。
+      conversationQuotes?: import("@acode/shared").ConversationQuote[],
     ) => {
       const current = snapshotRef.current;
       if (!sessionId || current === null) return false;
@@ -2366,6 +2378,7 @@ export function SessionPane({
         newText,
         attachments,
         workspaceMode,
+        conversationQuotes,
       });
       if (editPlan.skip) {
         logger.warn("[v4-pane] edit 跳过：行内编辑内容为空且无附件");

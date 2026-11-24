@@ -7,6 +7,7 @@ import { conversationRowTargetSchema, timestampSchema } from "./core.js";
 import { attachmentRefSchema } from "./attachment-ref.js";
 import { v4ConversationFileRewindPreviewResultSchema } from "./transport.js";
 import { modelSelectionSchema } from "../model-selection.js";
+import { conversationQuotesSchema } from "../conversationSelection.js";
 import { modelExecutionSchema } from "../model-execution.js";
 import { submissionModeSchema } from "./submission.js";
 import { TOOL_SEARCH_APP_MODES } from "../tool-search-feature.js";
@@ -143,6 +144,9 @@ export const commandPayloadSchemas = {
       offPeakRunType: z.enum(["init", "resume"]).optional(),
       // Bot 来源只由 Host 注入，用于 CronCreate 在当前 turn 内读取并持久化回推地址。
       botDeliveryTarget: acodeAutomationBotDeliveryTargetSchema.optional(),
+      // 结构化对话引用（specs/conversation-quote-context.md）：canonical 正文之外的选区材料，
+      // 只在模型边界转 <conversation_quote>；additive，旧 CLI 静默丢键。
+      conversationQuotes: conversationQuotesSchema.optional(),
       // 定时任务会话的后续用户输入也必须保持 turn-scoped 工具面隔离；不能借用
       // automationId，否则会把普通用户输入误标成一次 automation 派发。
       toolDisallowlist: z.array(z.string().min(1)).optional(),
@@ -196,7 +200,8 @@ export const commandPayloadSchemas = {
   editUserQuery: z.object({
     target: conversationRowTargetSchema,
     newText: z.string(),
-    attachments: z.array(attachmentRefSchema).optional(),
+    // 引用缺省 = 保留原 intent；显式 [] = 清空（specs/conversation-quote-context.md §4）。
+    conversationQuotes: conversationQuotesSchema.optional(), attachments: z.array(attachmentRefSchema).optional(),
     // 缺省 preserve：仅切 conversation branch；rewind 会先安全恢复该轮文件。
     workspaceMode: z.enum(["preserve", "rewind"]).optional(),
   }),
@@ -206,7 +211,8 @@ export const commandPayloadSchemas = {
     feedback: z.enum(["like", "dislike"]).nullable(),
   }),
   sendQueuedNow: z.object({ queueItemId: z.string() }),
-  editQueueItem: z.object({ queueItemId: z.string(), newText: z.string() }),
+  // 引用缺省保留原值；[] = 用户移除全部会话引用（specs/conversation-quote-context.md §4）。
+  editQueueItem: z.object({ queueItemId: z.string(), newText: z.string(), conversationQuotes: conversationQuotesSchema.optional() }),
   // beforeQueueItemId = null → 移到队尾。
   reorderQueueItem: z.object({
     queueItemId: z.string(),

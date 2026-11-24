@@ -796,11 +796,15 @@ export interface ACodeApp {
     reservationId: string,
     options?: { traceContext?: TraceContext },
   ): Promise<boolean>;
-  /** v4 queue 单项编辑：按 pendingInputId 替换排队输入文本（保位）。返回是否命中。 */
+  /** v4 queue 单项编辑：按 pendingInputId 替换排队输入文本（保位）。返回是否命中。
+   * conversationQuotes 缺省保留原引用、[] 清空（specs/conversation-quote-context.md §4）。 */
   editQueueItem(
     pendingInputId: string,
     newText: string,
-    options?: { traceContext?: TraceContext },
+    options?: {
+      traceContext?: TraceContext;
+      conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
+    },
   ): Promise<boolean>;
   /** v4 queue 重排：移动 pendingInputId 到 beforePendingInputId 之前（null=队尾）。 */
   reorderQueueItem(

@@ -1,0 +1,24 @@
+{
+  "name": "@acode/session-control",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#session-control/*": "./src/*.ts"
+  },
+  "exports": {
+    "./contracts": "./src/contract.ts",
+    "./cli": "./src/application/cli/index.ts",
+    "./app": "./src/application/app/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

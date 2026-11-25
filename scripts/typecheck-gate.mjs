@@ -21,6 +21,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // 逐项照搬迁移前 package.json typecheck 的工程清单：本次只改调用方式，不改检查集合。
 const ROOT_PROJECTS = [
   "packages/rpc",
+  "packages/session-control",
   "packages/provider",
   "packages/provider-node",
   "packages/shared",

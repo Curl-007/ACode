@@ -32,6 +32,7 @@
     "@acode/i18n": "workspace:*",
     "@acode/provider": "workspace:*",
     "@acode/provider-node": "workspace:*",
+    "@acode/session-control": "workspace:*",
     "@acode/shared": "workspace:*",
     "@acode/workflow-run-command": "workspace:*",
     "diff": "^9.0.0",

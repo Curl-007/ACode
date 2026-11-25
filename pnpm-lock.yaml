@@ -289,6 +289,9 @@ importers:
       '@acode/provider-node':
         specifier: workspace:*
         version: link:../../../../packages/provider-node
+      '@acode/session-control':
+        specifier: workspace:*
+        version: link:../../../../packages/session-control
       '@acode/shared':
         specifier: workspace:*
         version: link:../../../../packages/shared
@@ -1163,6 +1166,16 @@ importers:
       typescript:
         specifier: ^6.0.2
         version: 6.0.2
+
+  packages/session-control:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
 
   packages/shared:
     dependencies:

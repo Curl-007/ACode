@@ -869,5 +869,28 @@
       "packages/services/src/acode-agent/contextCompositionClient.ts",
       "packages/shared/src/extension-host/workbench.ts"
     ]
+  },
+  {
+    "id": "ZCode session-control contracts + independent CLI owner (B3-a)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B3-a per user ruling 'upstream is authoritative'. session-control contract/application/domain/testing and bootstrap cli-session-control owner ported with brand rename. ACode deviations: physical session deletion means getSession null rather than upstream time.deleted; transcript projection reuses ACode getConversationMessageProjectionPolicy; owner/read/submission/fork split for the 400-line gate without changing Core's command FIFO ownership. App-control Host owner and extension grants remain B3-b/B1-d.",
+    "roots": [
+      "packages/session-control",
+      "apps/acode-cli/packages/bootstrap/src/cli-session-control",
+      "apps/acode-cli/packages/bootstrap/src/active-transcript"
+    ],
+    "scope": "Listed roots and their contracts. server-operations extracts shared active-transcript projection; architecture/typecheck registration and dependency links are ACode integration seams. Tests are ACode-authored or converted from vitest to node:test. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "apps/acode-cli/packages/bootstrap/src/cli-session-control/owner.ts",
+      "apps/acode-cli/packages/bootstrap/src/cli-session-control/sessionReads.ts",
+      "apps/acode-cli/packages/bootstrap/src/cli-session-control/sessionSubmission.ts",
+      "apps/acode-cli/packages/bootstrap/src/cli-session-control/sessionFork.ts",
+      "apps/acode-cli/packages/bootstrap/src/active-transcript/index.ts"
+    ]
   }
 ]

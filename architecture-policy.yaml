@@ -344,6 +344,20 @@ modules:
       - packages/services/src/managed-worktree-tasks/removal-gate.ts
     layers: { app: "." }
     layerOrder: [app]
+  # session-control：会话操作独立包（上游 v4 B3-a，spec: apps/acode-cli/specs/session-control-port.md）。
+  # 纯用例：模型不可提供身份/requestId；层序 contract → domain → application。
+  - id: session-control
+    roots: [packages/session-control/src]
+    managed: true
+    owner: conversation
+    requires: []
+    publicEntrypoints:
+      - packages/session-control/src/contract.ts
+      - packages/session-control/src/application/cli/index.ts
+      - packages/session-control/src/application/app/index.ts
+      - packages/session-control/src/testing/index.ts
+    layers: { contract: "contract", domain: "domain", application: "application" }
+    layerOrder: [contract, domain, application]
   # extension-slots：Renderer 插槽（上游 v4 B1-b）。层序 domain → app → adapters → components。
   - id: extension-slots
     roots: [packages/ui/src/extension-slots]

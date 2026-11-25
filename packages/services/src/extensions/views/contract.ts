@@ -93,6 +93,26 @@ export interface ExtensionDraftAck {
 }
 
 /**
+ * notifications.show：Window Host 已查过详情页开关与限额，请 Renderer 查设置页的系统通知开关
+ * 并经 preload 交给 Main 弹出。Renderer 用 ackNotificationRequest 回执结果。
+ */
+export interface ExtensionNotificationRequest {
+  requestId: string;
+  pluginId: string;
+  /** 插件显示名：Renderer 用它给标题加前缀。 */
+  pluginName: string;
+  title: string;
+  body: string;
+  /** 点击后打开的视图全局 id（已确认属于本插件）。 */
+  viewId?: string;
+}
+
+export interface ExtensionNotificationAck {
+  requestId: string;
+  result: import("@acode/shared/extension-host").NotificationsShowResult;
+}
+
+/**
  * Window Host 的扩展视图门面，也承载请 Renderer 执行的请求（views.open）。
  * 只在桌面本机 Host 注册：不进入远程 workspace RPC 合同、source-settings 与手机白名单。
  */
@@ -109,6 +129,9 @@ export interface IExtensionViewsService {
   /** workbench.startDraft 的请求；没有订阅者时直接返回 host-unavailable，最后一个订阅者退订时在途请求失败。 */
   onDynamicDraftRequests(input?: undefined): Event<ExtensionDraftRequest>;
   ackDraftRequest(ack: ExtensionDraftAck): Promise<void>;
+  /** notifications.show 的请求；没有订阅者时直接返回 host-unavailable。 */
+  onDynamicNotificationRequests(input?: undefined): Event<ExtensionNotificationRequest>;
+  ackNotificationRequest(ack: ExtensionNotificationAck): Promise<void>;
 }
 
 export const IExtensionViewsService = createServiceDescriptor<IExtensionViewsService>(
@@ -123,6 +146,8 @@ export const IExtensionViewsService = createServiceDescriptor<IExtensionViewsSer
       "ackViewOpen",
       "onDynamicDraftRequests",
       "ackDraftRequest",
+      "onDynamicNotificationRequests",
+      "ackNotificationRequest",
     ],
     argumentValidators: {
       prepareView: requireSingleParamsObject,
@@ -133,6 +158,8 @@ export const IExtensionViewsService = createServiceDescriptor<IExtensionViewsSer
       ackViewOpen: requireSingleParamsObject,
       onDynamicDraftRequests: requireOptionalParamsObject,
       ackDraftRequest: requireSingleParamsObject,
+      onDynamicNotificationRequests: requireOptionalParamsObject,
+      ackNotificationRequest: requireSingleParamsObject,
     },
   },
 );

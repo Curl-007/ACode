@@ -23,6 +23,8 @@ import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { WorkbenchState } from "#src/extensions/workbenchState.js";
 import type { EnvState } from "#src/extensions/envState.js";
 import type { ExtensionDraftRelay } from "#src/extensions/draftRelay.js";
+import type { GrantRequestRelay } from "#src/extensions/grantRequestRelay.js";
+import type { NotificationRelay } from "#src/extensions/notificationRelay.js";
 import type { SettingsBackend } from "#src/extensions/settingsBackend.js";
 import type { ExtensionViewRelay } from "#src/extensions/viewRelay.js";
 import type { ContextPump } from "#src/extensions/contextPump.js";
@@ -87,6 +89,10 @@ export interface CapabilityBackends {
   sessions: SessionCapabilityHandlers;
   /** B1-d 剩余批：workbench.startDraft 的 Renderer 中继。 */
   drafts: ExtensionDraftRelay;
+  /** B1-d 剩余批：grants.request 的 Renderer 中继。 */
+  grantRequests: GrantRequestRelay;
+  /** B1-d 剩余批：notifications.show 的 Renderer 中继。 */
+  notifications: NotificationRelay;
 }
 
 export function createCapabilityHandlers(backends: CapabilityBackends): CapabilityHandlerMap {
@@ -121,17 +127,14 @@ export function createCapabilityHandlers(backends: CapabilityBackends): Capabili
     ...backends.sessions,
     "settings.get": (_input, call) => backends.settings.get(call.pluginId),
     "settings.onDidChange": (_input, call) => backends.settings.onDidChange(call.pluginId),
-    // settings.update / grants.request / notifications.show 的中继（Renderer 侧对话框与
-    // 系统通知）随 B1-d UI 段接入；本批明确 unavailable，不静默吞掉调用。
+    // settings.update 仍明确 unavailable（要 Renderer 侧设置写入面与用户配置校验链）。
     "settings.update": async () => {
       throw new ExtensionError("unavailable", "settings updates are not available in this build");
     },
-    "grants.request": async () => {
-      throw new ExtensionError("unavailable", "grant requests are not available in this build");
-    },
-    "notifications.show": async () => {
-      throw new ExtensionError("unavailable", "notifications are not available in this build");
-    },
+    // 只问调用方自己的插件：插件 id 来自网关，入参里没有。
+    "grants.request": (_input, call) => backends.grantRequests.request(call.pluginId),
+    // 网关已查 notifications 档位；插件 id 来自网关。
+    "notifications.show": (input, call) => backends.notifications.show(call.pluginId, input),
     "views.open": (input, call) => backends.views.requestOpen(call.pluginId, input),
   } satisfies CapabilityHandlerMap;
 }

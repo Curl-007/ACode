@@ -7,6 +7,7 @@ import {
   extensionGrantSchema,
   type ExtensionActivationHold,
   type ExtensionGrant,
+  type ExtensionGrantState,
   type ExtensionGrantsSnapshot,
   type ExtensionStaticTable,
 } from "@acode/shared/extension-host";
@@ -60,6 +61,8 @@ export interface GrantsStore {
   /** 整份授权状态的变化（rev 递增）。 */
   readonly onDidChange: Event<ExtensionGrantsSnapshot>;
   snapshot(): ExtensionGrantsSnapshot;
+  /** 单插件授权状态；插件既没声明档位也没记录时为 undefined。 */
+  state(pluginId: string): ExtensionGrantState | undefined;
   /** 当前是否授予了覆盖该档位的权限（记录 ⊕ 最近一份静态表）。 */
   covers(pluginId: string, grant: ExtensionGrant): boolean;
   /**

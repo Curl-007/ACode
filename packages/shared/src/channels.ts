@@ -84,6 +84,8 @@ export const ServiceChannels = {
   ExtensionViews: "extension-views",
   /** Gen UI 服务（上游 v4 B5-b）：文档读取、widget 状态与沙箱准备。 */
   GenUi: "gen-ui",
+  /** 扩展授权门面（上游 v4 B1-d 剩余批）：授予、撤销、启用确认与最近操作。 */
+  ExtensionGrants: "extension-grants",
   MediaPreview: "media-preview",
   System: "system",
   Terminal: "terminal",

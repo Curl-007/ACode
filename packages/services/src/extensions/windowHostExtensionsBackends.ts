@@ -24,6 +24,11 @@ import { createSessionCapabilityHandlers } from "#src/extensions/capabilitySessi
 import { createAuditLog, type AuditLog } from "#src/extensions/auditLog.js";
 import { createGrantsStore, type GrantsStore } from "#src/extensions/grantsStore.js";
 import { createExtensionDraftRelay, type ExtensionDraftRelay } from "#src/extensions/draftRelay.js";
+import {
+  createGrantRequestRelay,
+  type GrantRequestRelay,
+} from "#src/extensions/grantRequestRelay.js";
+import { createNotificationRelay, type NotificationRelay } from "#src/extensions/notificationRelay.js";
 
 export interface ExtensionBackendsDeps {
   pluginManagement: Pick<IPluginManagementService, "listPlugins" | "configurePlugin">;
@@ -52,6 +57,8 @@ export interface ExtensionBackends {
   grants: GrantsStore;
   audit: AuditLog;
   drafts: ExtensionDraftRelay;
+  grantRequests: GrantRequestRelay;
+  notifications: NotificationRelay;
   sessions: SessionsBackend & { abortPluginAll(pluginIds: readonly string[]): void };
   handlers: CapabilityHandlerMap;
 }
@@ -110,6 +117,17 @@ export function createExtensionBackends(
   });
   // workbench.startDraft 的 Renderer 中继（B1-d 剩余批）：没有窗口在听时直接 host-unavailable。
   const drafts = createExtensionDraftRelay({ logger: deps.logger });
+  // grants.request 与 notifications.show 的 Renderer 中继（B1-d 剩余批）：
+  // 授权状态与静态表都现查，中继不缓存第二份。
+  const grantRequests = createGrantRequestRelay({
+    state: (pluginId) => grants.state(pluginId),
+    logger: deps.logger,
+  });
+  const notifications = createNotificationRelay({
+    staticTable: statics.table,
+    grantState: (pluginId) => grants.state(pluginId),
+    logger: deps.logger,
+  });
   const handlers = createCapabilityHandlers({
     workbench,
     env,
@@ -120,6 +138,8 @@ export function createExtensionBackends(
     models,
     sessions: createSessionCapabilityHandlers({ sessions }),
     drafts,
+    grantRequests,
+    notifications,
   });
   return {
     workbench,
@@ -129,6 +149,8 @@ export function createExtensionBackends(
     grants,
     audit,
     drafts,
+    grantRequests,
+    notifications,
     sessions: withAbortAll,
     handlers,
   };

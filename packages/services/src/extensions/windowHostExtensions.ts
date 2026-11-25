@@ -49,6 +49,9 @@ import type { GrantsStore } from "#src/extensions/grantsStore.js";
 import { createExtensionBackends } from "#src/extensions/windowHostExtensionsBackends.js";
 import type { ExtensionsContributionsMessage, IExtensionsService } from "#src/extensions/contract.js";
 import { createExtensionsService } from "#src/extensions/extensionsService.js";
+import { createExtensionGrantsService } from "#src/extensions/grants/service.js";
+import { createWindowHostViewsService } from "#src/extensions/windowHostViewsService.js";
+import type { IExtensionGrantsService } from "#src/extensions/grants/contract.js";
 import type { IExtensionViewsService } from "#src/extensions/views/contract.js";
 import type { AppControlServiceHandle } from "#src/app-control/contract.js";
 import type { IACodeAgentService } from "#src/acode-agent/acodeAgent.js";
@@ -79,6 +82,8 @@ export interface WindowHostExtensions {
   readonly viewsService: IExtensionViewsService;
   /** 授权记录门面（B1-d）：授权对话框、启用确认与审计界面经它读写。 */
   readonly grants: GrantsStore;
+  /** 授权服务门面（B1-d 剩余批）：授予/撤销/启用确认/最近操作/通知开关/grants.request 回执。 */
+  readonly grantsService: IExtensionGrantsService;
   /** Window Host 服务已就绪：读静态表，并请 Main 牵线。 */
   announceReady(): void;
   /** Main 的 L0 消息：pair 带一个已包装的端口。 */
@@ -141,7 +146,7 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
         connection ? { gen: connection.gen, host: connection.host } : null,
     },
   );
-  const { workbench, env, views, settings, grants, drafts, handlers } = backends;
+  const { workbench, env, views, settings, grants, drafts, grantRequests, notifications, handlers } = backends;
 
   const detach = (reason: string) => {
     const current = connection;
@@ -294,26 +299,28 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     logger,
   });
 
-  const viewsService: IExtensionViewsService = {
-    prepareView: (input) =>
-      views.prepareView({ ...input, scope: resolvedScopeSchema.parse(input.scope) }),
-    viewRequest: (input) => views.viewRequest(viewRequestInputSchema.parse(input)),
-    closeView: (input) => views.closeView(input.instanceId),
-    onDynamicViewNotifications: (input) => views.onViewNotifications(input.instanceId),
-    onDynamicViewOpenRequests: () => views.onOpenRequests,
-    async ackViewOpen(ack) {
-      views.ackOpen(ack);
+  const viewsService = createWindowHostViewsService({ views, drafts, notifications });
+
+  const grantsService = createExtensionGrantsService({
+    grants,
+    audit: backends.audit,
+    sessions: backends.sessions,
+    grantRequests,
+    notifications,
+    pluginManagement: deps.pluginManagement,
+    inventoryWorkspacePath: deps.inventoryWorkspacePath,
+    currentGen: () => (connection ? connection.gen : null),
+    republishStatic: async (reason) => {
+      refreshStatic(reason);
     },
-    onDynamicDraftRequests: () => drafts.onRequests,
-    async ackDraftRequest(ack) {
-      drafts.ack(ack);
-    },
-  };
+    logger,
+  });
 
   return {
     service,
     viewsService,
     grants,
+    grantsService,
     announceReady() {
       refreshStatic("startup");
       deps.postToMain({ type: "extension-host/window-ready" });
@@ -361,6 +368,8 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
       detach("window host disposed");
       views.dispose();
       drafts.dispose();
+      grantRequests.dispose();
+      notifications.dispose();
       workbench.dispose();
       env.dispose();
       settings.dispose();

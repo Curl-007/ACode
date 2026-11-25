@@ -188,6 +188,8 @@ export function createGrantsStore(deps: GrantsStoreDeps): GrantsStore {
     ready,
     onDidChange: changes.event,
     snapshot: () => current,
+    /** 单插件授权状态（grants.request 与 notifications.show 的中继按它判断要不要问/能不能弹）。 */
+    state: (pluginId) => stateOf(pluginId) ?? undefined,
     covers: (pluginId, grant) => grantsCover(effective(pluginId), grant),
     reconcile(table) {
       const before = new Map(

@@ -1,6 +1,6 @@
 # 上游 ZCode v4.0.0 特性对照清单（2026-11-23）
 
-> **状态**：调查报告，未立项。本文只做「上游有 ↔ ACode 现状 ↔ 移植评估」的对照，供路线 A（选择性移植）挑选立项项；任何一项实施前按 AGENTS.md spec-first 约定另立 spec。
+> **状态**：第一批移植已收口（feature/upstream-v4-batch1，2026-11-25）。逐项处置见文末「第一批移植结果」；本文对照表保留调查时原貌。任何后续项实施前按 AGENTS.md spec-first 约定另立 spec。
 > **对照基线**：上游 `zai-org/ZCode` v3.14.3（fork 基线，2026-09-24）→ v4.0.0（main `a4b44451`，2026-11-23）；ACode 本仓 HEAD `8a621735`（v1.1.0 后）。
 > **上游快照**：`ACode/.claude/upstream-mirror/zcode-main`（v4.0.0）与 `zcode-v3.14.3`（基线），均为浅克隆，仅供对照，不入库。
 > **方法**：git diff --diff-filter=A 聚类新增文件到特性域 + 逐域在 ACode 检出中按名字归一（zcode→acode）核对存在性 + 读上游 contract/头注释确认定位。行数为实测 `wc -l` 口径（TS/TSX/MJS，不含测试）。
@@ -93,3 +93,25 @@
 5. 台账登记：`third-party/copied-components.json` 字段齐备（referenceRevision=v4.0.0 `a4b44451`），过 licenses-notices 闸门。
 6. 架构门禁：新文件落 managed 模块或登记例外；400 行上限；`pnpm architecture:check --changed` 绿。
 7. 验证：`pnpm typecheck` + `pnpm lint` + 对应包测试 + 全量 `pnpm test`，如实报告。
+
+## 5. 第一批移植结果（2026-11-25，feature/upstream-v4-batch1）
+
+| 项 | 处置 | 落点 |
+|---|---|---|
+| A5 输入预测 | ✅ 已移植+测试 | 20ec34ef |
+| A3 对话引用 | ✅ 已移植+测试 | 12f3710f |
+| A2a context 分类器 | ✅ 已移植+测试 | 1bb52e81 |
+| A4 记忆 Dream 整理 | ✅ 已移植+测试 | b58036ad |
+| A6a cmd.exe 只读判定 | ✅ 已移植+测试（安全缺口修复） | 8cc0f2bf |
+| C1 design 内置插件 | ✅ 整包移植+测试 | 22b8f894 |
+| C3 ai-elements 增量 | ✅ 16 组件移植（audio-player/jsx-preview/inline-citation 依赖缺席不搬） | e7f89181 |
+| C4 design-runtime + 浏览器设计模式 | ✅ 整包+五层宿主链移植+测试；stream-animate 判定独立基准 app 不搬 | 45203977（spec: packages/ui/specs/browser-design-mode-port.md） |
+| A1 managed-worktree | 📋 裁决登记（project-storage/cwd identity 链阻断，两条路线待产品拍板） | apps/acode-cli/specs/managed-worktree-port-assessment.md |
+| A2b context 查询/预演面 | 📋 裁决登记（依赖 B1 Extension Host contextPump） | apps/acode-cli/specs/context-composition-port-assessment.md |
+| A6b guarded 协作模式 | 📋 裁决登记（新协作档 ~50 文件，产品决策） | apps/acode-cli/specs/bash-cmd-readonly-policy.md |
+| C2 office-runtime | 📋 裁决登记（被 B5+B1 阻断，随两者立项） | apps/acode-cli/specs/office-runtime-port-assessment.md |
+| B1–B5 大特性域 | 📋 未立项（产品级架构增量，需排期裁决；C2/A2b 依赖在此） | 本表 B 组 |
+| D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |
+
+门禁：typecheck 三段 / lint 0 errors / 架构 --changed new 0 / 各包测试全绿
+（services gitPostureGatewayWiring「read 档重写」1 例为既有失败，基线已验证与本批无关）。

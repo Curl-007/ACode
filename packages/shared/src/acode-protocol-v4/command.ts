@@ -5,6 +5,7 @@ import { localTtftContextSchema, localTtftClockSchema } from "../localTtft.js";
 import { z } from "zod";
 import { conversationRowTargetSchema, timestampSchema } from "./core.js";
 import { attachmentRefSchema } from "./attachment-ref.js";
+import { conversationInputSourceSchema } from "./conversation-input-source.js";
 import { v4ConversationFileRewindPreviewResultSchema } from "./transport.js";
 import { modelSelectionSchema } from "../model-selection.js";
 import { conversationQuotesSchema } from "../conversationSelection.js";
@@ -58,7 +59,6 @@ const createSessionRequestedConfigSchema = z.object({
 export * from "./worktree-command.js";
 import { worktreeCreationRecordSchema, forkTargetCwdSchema } from "./worktree-command.js";
 
-
 export const commandPayloadSchemas = {
   // firstInput 缺省 → phase=draft 空会话；携带 → 直接 turnHeader+userInput rows。
   createSession: z.object({
@@ -72,7 +72,9 @@ export const commandPayloadSchemas = {
         text: z.string(),
         attachments: z.array(attachmentRefSchema).optional(),
         modelSelection: modelSelectionSchema.optional(),
-        mode: submissionModeSchema.optional(), planEnabled: z.boolean().optional(),
+        mode: submissionModeSchema.optional(),
+        planEnabled: z.boolean().optional(),
+        source: conversationInputSourceSchema.optional(),
       })
       .optional(),
     config: createSessionRequestedConfigSchema.optional(),
@@ -136,6 +138,7 @@ export const commandPayloadSchemas = {
       requestedDelivery: z.enum(["startNow", "queue", "guide"]).optional(),
       browserAmbientContext: acodeBrowserAmbientContextSchema.optional(),
       heldQueueDisposition: z.enum(["clearQueueAndSend", "keepQueueAndSend"]).optional(),
+      source: conversationInputSourceSchema.optional(),
       // 暂停队列确认框打开时看到的 queueItemId 集合。CLI 在执行 clear/keep 前校验，
       // 防止桌面/手机并发增删后把用户没确认过的新队列一并处置。
       expectedHeldQueueItemIds: z.array(z.string().min(1)).optional(),
@@ -185,7 +188,8 @@ export const commandPayloadSchemas = {
     text: z.string(),
     displayText: z.string().optional(),
     modelSelection: modelSelectionSchema.optional(),
-    mode: submissionModeSchema.optional(), planEnabled: z.boolean().optional(),
+    mode: submissionModeSchema.optional(),
+    planEnabled: z.boolean().optional(),
     heldQueueDisposition: z.enum(["clearQueueAndSend", "keepQueueAndSend"]).optional(),
     expectedHeldQueueItemIds: z.array(z.string().min(1)).optional(),
   }),
@@ -209,15 +213,23 @@ export const commandPayloadSchemas = {
     target: conversationRowTargetSchema,
     newText: z.string(),
     // 引用缺省 = 保留原 intent；显式 [] = 清空（specs/conversation-quote-context.md §4）。
-    conversationQuotes: conversationQuotesSchema.optional(), attachments: z.array(attachmentRefSchema).optional(),
+    conversationQuotes: conversationQuotesSchema.optional(),
+    attachments: z.array(attachmentRefSchema).optional(),
     // 缺省 preserve：仅切 conversation branch；rewind 会先安全恢复该轮文件。
     workspaceMode: z.enum(["preserve", "rewind"]).optional(),
   }),
   retryTurn: z.object({ target: conversationRowTargetSchema }),
-  setAssistantFeedback: z.object({ target: conversationRowTargetSchema, feedback: z.enum(["like", "dislike"]).nullable() }),
+  setAssistantFeedback: z.object({
+    target: conversationRowTargetSchema,
+    feedback: z.enum(["like", "dislike"]).nullable(),
+  }),
   sendQueuedNow: z.object({ queueItemId: z.string() }),
   // 引用缺省保留原值；[] = 用户移除全部会话引用（specs/conversation-quote-context.md §4）。
-  editQueueItem: z.object({ queueItemId: z.string(), newText: z.string(), conversationQuotes: conversationQuotesSchema.optional() }),
+  editQueueItem: z.object({
+    queueItemId: z.string(),
+    newText: z.string(),
+    conversationQuotes: conversationQuotesSchema.optional(),
+  }),
   // beforeQueueItemId = null → 移到队尾。
   reorderQueueItem: z.object({
     queueItemId: z.string(),
@@ -411,7 +423,8 @@ export const commandEnvelopeSchema = z.object({
   clientId: z.string(),
   // createSession 时为 null。
   sessionId: z.string().nullable(),
-  baseRevision: z.number().optional(), baseLogEpoch: z.string().trim().min(1).optional(),
+  baseRevision: z.number().optional(),
+  baseLogEpoch: z.string().trim().min(1).optional(),
   type: commandTypeSchema,
   payload: z.unknown(),
   // 客户端时钟，仅遥测；服务端不用于任何裁决。
@@ -547,44 +560,3 @@ export const commandAckSchema = z.object({
   result: commandResultSchema.optional(),
 });
 export type CommandAck = z.infer<typeof commandAckSchema>;
-
-// ── commands/query ──
-export const commandKeySchema = z
-  .object({
-    // null 只属于全局/createSession 幂等桶；session 命令必须携带 sessionId。
-    sessionId: z.string().nullable(),
-    commandId: z.string().min(1),
-  })
-  .strict();
-export type CommandKey = z.infer<typeof commandKeySchema>;
-
-export const commandsQueryParamsSchema = z
-  .object({
-    commands: z.array(commandKeySchema).min(1).max(64),
-    clock: z.literal(true).optional(),
-  })
-  .strict()
-  .refine(
-    (params) => !params.clock || params.commands.every((key) => key.sessionId === null),
-    "clock probes cannot query session commands",
-  );
-export type CommandsQueryParams = z.infer<typeof commandsQueryParamsSchema>;
-
-export const commandQueryItemSchema = z
-  .object({
-    key: commandKeySchema,
-    result: z.union([commandAckSchema, z.literal("unknown")]),
-  })
-  .strict();
-export type CommandQueryItem = z.infer<typeof commandQueryItemSchema>;
-
-export const commandsQueryResultSchema = z
-  .object({
-    results: z.array(commandQueryItemSchema).min(1).max(64),
-    clock: localTtftClockSchema.optional(),
-  })
-  .strict();
-export type CommandsQueryResult = z.infer<typeof commandsQueryResultSchema>;
-
-/** CLI 读取命令记录失败（非「未执行」）；调用方不得据此做破坏性清理（上游 v4 A1 §3.5）。 */
-export const COMMAND_QUERY_UNAVAILABLE_REASON = "fault.command.queryUnavailable" as const;

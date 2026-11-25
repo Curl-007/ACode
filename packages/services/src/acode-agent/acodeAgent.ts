@@ -575,6 +575,8 @@ export interface IACodeAgentService {
   ): Promise<import("@acode/shared/acode-protocol-v4").V4SessionDataPurgeResult>;
   /** 该 workspace 的 CLI 是否声明 worktreeCwd 能力（上游 v4 A1；只供 Host 进程内调用）。 */
   supportsWorktreeCwd?(target: ACodeAgentWorkspaceTarget): Promise<boolean>;
+  /** CLI 是否认识结构化输入来源（扩展代发，B1-d 使用）。 */
+  supportsExtensionInputSource?(target: ACodeAgentWorkspaceTarget): Promise<boolean>;
   /**
    * 按 commandId 查询 CLI 对一条命令的裁决（上游 v4 A1 §3.5）；Host 内部用于确认失败的
    * 会话命令是否实际执行。CLI 没有记录时返回 "unknown"。

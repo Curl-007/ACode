@@ -89,7 +89,8 @@ export async function checkArchitecture({ cwd = process.cwd(), changedFiles = nu
 
   for (const module of policy.modules.filter((item) => item.managed)) {
     const moduleFiles = files.filter((file) => modulesByFile.get(file)?.id === module.id);
-    const manifest = moduleFiles.find((file) => path.basename(file) === "module.ts");
+    // 根清单才是 requires 权威；子目录局部 module.ts（shared/app-control 等）不能替代根声明。
+    const manifest = module.roots.map((root) => path.join(root, "module.ts")).find((file) => moduleFiles.includes(file)) ?? moduleFiles.find((file) => path.basename(file) === "module.ts");
     if (manifest)
       manifestRequiresByModule.set(
         module.id,

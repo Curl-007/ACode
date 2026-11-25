@@ -892,5 +892,31 @@
       "apps/acode-cli/packages/bootstrap/src/cli-session-control/sessionFork.ts",
       "apps/acode-cli/packages/bootstrap/src/active-transcript/index.ts"
     ]
+  },
+  {
+    "id": "ZCode app-control Host service + input source wire (B3-b host layer)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B3-b host layer per user ruling 'upstream is authoritative'. shared app-control protocol, services app-control owner (bind/bindClient, discovery directory, execution, observation, reverseRpc), V4 conversation input source and extension input-source capability ported with brand rename. ACode deviations: no legacy zcode runtime/capabilities RPC, capability negotiated through v4 capabilitiesQuery; ACode task APIs have no hostId in addresses and no commands/query turn state; transcript live status maps ACode idle; desktop navigation and CLI App tool consumer deferred to B3-c.",
+    "roots": [
+      "packages/shared/src/app-control",
+      "packages/services/src/app-control",
+      "packages/services/src/acode-agent/extensionInputSourceSupport.ts",
+      "packages/shared/src/acode-protocol-v4/conversation-input-source.ts"
+    ],
+    "scope": "Listed roots. Wiring edits in shared capabilities/index, contracts session-shared/session.port, bootstrap capabilities/command/input-intent/event-normalizer/session handlers, core input-intent-persistence, services acodeAgent/acodeAgentService/connectionScope/node are ACode integration seams; tests are ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/services/src/app-control/execution.ts",
+      "packages/services/src/app-control/executionModel.ts",
+      "packages/services/src/app-control/observation.ts",
+      "packages/services/src/app-control/liveSummary.ts",
+      "packages/services/src/app-control/index.ts",
+      "packages/shared/src/acode-protocol-v4/command.ts",
+      "packages/shared/src/acode-protocol-v4/input-intent.ts"
+    ]
   }
 ]

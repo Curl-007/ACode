@@ -9,8 +9,9 @@ B3 = session-control 独立包（契约 + CLI/App facade + 边界/等待用例�
 + services/app-control（Host owner）+ B1-d（extensions sessions 能力 + grants 授权 + plugin-api 类型包）。
 - B3-a（本批）：packages/session-control 整包移植（contract/application/domain/testing），
   纯用例无进程依赖；contract.test.ts 移植。CLI 端口适配（cli-session-control）同批。
-- B3-b：services/app-control（Host owner + discovery + execution + reverseRpc）与
-  desktop app-control-navigation；createLocalServices 的 onAppControlServiceCreated 交接。
+- B3-b（已实现 Host 层）：services/app-control（可信 bind/bindClient、发现目录、执行、观察、
+  reverseRpc）与 createLocalServices 的 onAppControlServiceCreated 交接；扩展来源能力位与
+  V4 source 线格式/持久化同批。desktop app-control-navigation 与 CLI App 工具消费端归 B3-c。
 - B1-d（随 B3-b）：extensions sessionsBackend/sessionReads/sessionControls/grantsStore/
   auditLog/grants UI；plugin-api 类型包（从 extension-host-protocol 导出，不手写第二份）。
 
@@ -34,6 +35,11 @@ B3 = session-control 独立包（契约 + CLI/App facade + 边界/等待用例�
 - CLI 端口拆分：owner 唯一持有 roots、来源代际、幂等回执与 operation 观测；读写投影与执行变更分属独立 adapter。Core 仍是 accepted input 队列唯一 owner。
 - app-control-navigation 的窗口桥：desktop 已有 windowHostProcessMap/窗口生命周期，
   electronBridge 按既有 host 句柄接线，不新建第二份窗口注册表。
+- B3-b 事件顺序：可信 binding → 项目目录授权快照 → 最终同步 fence/来源代际复验 →
+  原 V4 command FIFO admission；观察独立订阅 desktop-continuous，不改手机 replayable 链路。
+- 客户端扩展来源：ACode 尚无 `supportsExtensionInputSource` 能力位时明确 `unavailable`，
+  不发无来源输入；`AppControlServiceHandle` 只在进程内交接，不注册 RPC 频道。
+- 远端创建：ACode Source Server identity resolver 未注入时明确 `unavailable`，不回落本地路径。
 
 ## 4. 验收
 

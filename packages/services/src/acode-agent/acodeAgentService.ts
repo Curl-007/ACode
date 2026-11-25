@@ -3,6 +3,7 @@ import { requestPluginReferenceCatalog } from "#src/acode-agent/pluginReferenceC
 import { randomUUID } from "node:crypto";
 import { ensureIndependentPlanSupport } from "./independentPlanSupport.js";
 import { queryWorktreeCwdSupport } from "./worktreeCwdSupport.js";
+import { queryExtensionInputSourceSupport } from "./extensionInputSourceSupport.js";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { Emitter, Event } from "@acode/rpc";
@@ -4126,6 +4127,11 @@ export function createACodeAgentService(
         commandsQueryResultSchema,
       );
       return result.results[0]?.result ?? "unknown";
+    },
+
+    async supportsExtensionInputSource(target) {
+      const client = await getClient(target);
+      return queryExtensionInputSourceSupport(client);
     },
 
     async supportsWorktreeCwd(target) {

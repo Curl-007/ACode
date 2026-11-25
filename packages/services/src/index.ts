@@ -349,3 +349,5 @@ export type {
   FeedbackTicketType,
 } from "@acode/shared";
 export { IClientConfigService } from "./client-config/clientConfig.js";
+// App 会话控制 facade 句柄（上游 v4 B3-b）：只在进程内交接，类型面浏览器安全。
+export type { AppControlServiceHandle } from "./app-control/contract.js";

@@ -255,6 +255,7 @@ async function sendText(
     const intent = submissionIntent({
       text: payload.text,
       conversationQuotes: payload.conversationQuotes,
+      ...(payload.source ? { source: payload.source } : {}),
       requestedDelivery:
         payload.requestedDelivery ??
         (routingMode === "guide" ? "guide" : routingMode === "enqueue" ? "queue" : "startNow"),

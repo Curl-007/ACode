@@ -103,6 +103,12 @@ export const SYNTHETIC_USER_MESSAGE_SOURCES = [
 export type SyntheticUserMessageSource = (typeof SYNTHETIC_USER_MESSAGE_SOURCES)[number];
 
 /** 协议无关的输入 intent metadata；bootstrap v4 在事件边界组装为 ConversationInputIntent。 */
+export type TurnInputSourceMetadata =
+  | { kind: "pluginUi"; pluginId: string; toolCallId: string }
+  | { kind: "genUi"; path: string; title?: string }
+  | { kind: "session"; sessionId: string; title?: string }
+  | { kind: "extension"; pluginId: string };
+
 export interface TurnInputIntentMetadata {
   planEnabled?: boolean;
   /**
@@ -111,6 +117,8 @@ export interface TurnInputIntentMetadata {
    *（packages/ui/specs/browser-design-mode-port.md §3.6）；缺席即不声明。
    */
   inputOrigin?: "desktop" | "mobile";
+  /** 结构化输入来源；只由可信 Host 注入。 */
+  source?: TurnInputSourceMetadata;
   /**
    * 结构化对话引用（specs/conversation-quote-context.md）：admission 固定的选区材料，
    * 只在模型边界转 <conversation_quote>，不污染 canonical 正文。形状与 shared

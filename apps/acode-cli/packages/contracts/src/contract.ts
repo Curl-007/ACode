@@ -29,6 +29,7 @@ export type {
   TurnSteerCommandKind,
   TurnSteerDeliveryMode,
   TurnSteerSource,
+  TurnInputSourceMetadata,
 } from "./interfaces/session-shared.js";
 export { inheritPermissionMode } from "./interfaces/session-shared.js";
 

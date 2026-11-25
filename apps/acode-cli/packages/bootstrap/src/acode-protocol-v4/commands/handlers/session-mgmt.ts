@@ -135,6 +135,7 @@ async function createSession(
         text: payload.firstInput.text,
         requestedDelivery: "startNow",
         attachmentRefs: payload.firstInput.attachments,
+        ...(payload.firstInput.source ? { source: payload.firstInput.source } : {}),
         ...resolveSubmittedExecutionState(record, payload.firstInput),
       });
       const started = await startPromptTurn(host, record, {

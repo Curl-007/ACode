@@ -14,6 +14,8 @@ export * from "./workflow-observation-display.js";
 export * from "./snapshot.js";
 export * from "./session-data/index.js";
 export * from "./context-composition/contract.js";
+export * from "./conversation-input-source.js";
+export * from "./conversation-input-source.js";
 export * from "./workflow-runs.js";
 export * from "./workflow-runs-reducer.js";
 // workflowRuns 的键级增量（diff / apply / 规范键序）；op 本身在 delta.js。
@@ -91,6 +93,7 @@ export * from "./sessions-index.js";
 export * from "./sessions-index-workflow-activity.js";
 export * from "./workspace-config.js";
 export * from "./command.js";
+export * from "./command-query.js";
 export * from "./workflow-run-settings-command.js";
 // 脚本工作流管理面（apps/acode-cli/specs/script-workflow-management-surface.md §4）：
 // listScriptWorkflowRuns / listScriptWorkflowDefinitions 两个只读查询的 payload/result。

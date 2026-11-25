@@ -15,6 +15,7 @@ const SUPPORTED_V4_CAPABILITIES: ReadonlySet<string> = new Set([
   // 受管 worktree（上游 v4 A1，specs/managed-worktree-port.md §3）：本 CLI 已实现
   // createSession.cwd / worktreeCreation 与 forkAssistant.targetCwd 的消费面。
   V4_CAPABILITY_KEYS.worktreeCwd,
+  V4_CAPABILITY_KEYS.extensionInputSource,
 ]);
 
 export function queryV4Capability(rawParams: unknown): V4CapabilityQueryResult {

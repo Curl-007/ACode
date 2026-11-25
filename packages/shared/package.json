@@ -25,7 +25,8 @@
     "./workspace-hook-trust-store-file": "./src/workspace-hook-trust-store-file.ts",
     "./sqlite-migrations": "./src/sqlite-migrations/index.ts",
     "./managed-worktree": "./src/managed-worktree/index.ts",
-    "./extension-host": "./src/extension-host/index.ts"
+    "./extension-host": "./src/extension-host/index.ts",
+    "./app-control": "./src/app-control/contract.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -34,6 +35,7 @@
   },
   "dependencies": {
     "@acode/model-option-map": "workspace:*",
+    "@acode/session-control": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

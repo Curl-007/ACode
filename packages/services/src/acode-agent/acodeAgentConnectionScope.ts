@@ -90,6 +90,13 @@ export function readTrustedACodeAgentV4Connection(
   };
 }
 
+export function withTrustedACodeAgentV4Connection<T extends object>(
+  value: T,
+  context: ACodeAgentV4ConnectionContext,
+): T {
+  return withTrustedConnection(value, context);
+}
+
 function withTrustedConnection<T extends object>(
   value: T,
   context: ACodeAgentV4ConnectionContext,

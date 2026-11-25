@@ -36,6 +36,7 @@ import type {
   TurnSteerDeliveryMode,
   TurnSteerRejectReason,
   TurnSteerSource,
+  TurnInputSourceMetadata,
 } from "./session-shared.js";
 
 export type {
@@ -46,6 +47,7 @@ export type {
   TurnSteerDeliveryMode,
   TurnSteerRejectReason,
   TurnSteerSource,
+  TurnInputSourceMetadata,
 } from "./session-shared.js";
 export { inheritPermissionMode } from "./session-shared.js";
 

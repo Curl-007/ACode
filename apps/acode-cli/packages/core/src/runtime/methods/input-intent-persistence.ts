@@ -23,6 +23,7 @@ export function buildPersistedConversationInputIntent(
   return {
     // 输入来源随 canonical intent 持久化（browser-design-mode-port.md §3.6），冷热同形。
     ...(intent.inputOrigin ? { inputOrigin: intent.inputOrigin } : {}),
+    ...(intent.source ? { source: intent.source } : {}),
     // 结构化引用随 canonical intent 持久化（specs/conversation-quote-context.md §4），冷热同形。
     ...(intent.conversationQuotes ? { conversationQuotes: intent.conversationQuotes } : {}),
     sourceCommandId: intent.sourceCommandId,

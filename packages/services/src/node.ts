@@ -428,6 +428,9 @@ import { createPluginsService } from "./plugins/pluginsService.js";
 import { createPluginManagementService } from "./plugins/pluginManagementService.js";
 import type { ExtensionWindowToMainMessage } from "@acode/shared/extension-host";
 import { createWindowHostExtensions } from "./extensions/windowHostExtensions.js";
+import { createAppControlService } from "./app-control/index.js";
+import { createAppControlDiscoveryDirectory } from "./app-control/discovery-directory.js";
+import type { AppControlServiceHandle } from "./app-control/contract.js";
 import { createManagedWorktreeService } from "./managed-worktree-tasks/service.js";
 import { createWorktreeRemovalGate } from "./managed-worktree-tasks/removal-gate.js";
 import { IExtensionsService, IExtensionViewsService, type WindowHostExtensions } from "./extensions/index.js";
@@ -1358,6 +1361,8 @@ export function createLocalServices(options: {
   ) => void;
   serviceAuthorityMode?: ServiceAuthorityMode;
   /** 扩展 Window Host 桥（上游 v4 B1；仅 desktop local host 注入）：L0 控制消息出口与就绪回调。 */
+  /** App 会话控制 facade 进程内交接（B3-b）；不注册 ServiceCollection、不进 RPC。 */
+  onAppControlServiceCreated?: (handle: AppControlServiceHandle) => void;
   extensionWindowBridge?: {
     postToMain(message: ExtensionWindowToMainMessage): void;
     /** createLocalServices 完成后调用：读静态表并请 Main 牵线。 */
@@ -2654,6 +2659,40 @@ export function createLocalServices(options: {
         checkpointDirectory: (workspacePath) => getWorkspaceCheckpointDirectory(workspacePath),
       }),
     },
+  });
+
+  // App 会话控制（上游 v4 B3-b）：目录/项目 owner 仍由本 Host 权威，执行只走原有 V4 命令准入。
+  const appControlService = createAppControlService({
+    sourceServerId: options?.projectStorageHostId ?? "local",
+    projects: projectService,
+    discovery: createAppControlDiscoveryDirectory({
+      sourceServerId: options?.projectStorageHostId ?? "local",
+      projects: projectService,
+      ...(!options?.projectStorageHostId || options.projectStorageHostId === "local"
+        ? { remoteProjects: remoteProjectService }
+        : {}),
+    }),
+    tasks: acodeTaskService,
+    agent: acodeAgentService,
+    models: providerRuntime.modelSelection,
+    prepareCreation: ({ projectId }) => projectService.prepareSession({ projectId }),
+    findCreationReceipts: async (creationCommand) =>
+      (await taskIndexRepo.getProjectRepository()).findCreationReceipts({ creationCommand }),
+    reserveFork: async (target) => {
+      (await taskIndexRepo.getProjectRepository()).reserveCreatedTask({
+        task: {
+          workspacePath: target.workspacePath,
+          ...(target.workspaceIdentity ? { workspaceIdentity: target.workspaceIdentity } : {}),
+          taskId: target.taskId,
+        },
+        projectId: target.projectId,
+        forkedFromTaskId: target.forkedFromTaskId,
+      });
+    },
+  });
+  options?.onAppControlServiceCreated?.({
+    service: appControlService,
+    sourceServerId: options?.projectStorageHostId ?? "local",
   });
 
   // 自动归档只由这里的定时扫描触发（上游 v4 B2：启动首轮 + 固定间隔 + 设置变更补扫）；

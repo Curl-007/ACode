@@ -1114,6 +1114,9 @@ importers:
       '@acode/acode-cua':
         specifier: workspace:*
         version: link:../acode-cua
+      '@acode/contracts':
+        specifier: workspace:*
+        version: link:../../apps/acode-cli/packages/contracts
       '@acode/provider':
         specifier: workspace:*
         version: link:../provider
@@ -1123,6 +1126,9 @@ importers:
       '@acode/rpc':
         specifier: workspace:*
         version: link:../rpc
+      '@acode/session-control':
+        specifier: workspace:*
+        version: link:../session-control
       '@acode/shared':
         specifier: workspace:*
         version: link:../shared
@@ -1182,6 +1188,9 @@ importers:
       '@acode/model-option-map':
         specifier: workspace:*
         version: link:../model-option-map
+      '@acode/session-control':
+        specifier: workspace:*
+        version: link:../session-control
       zod:
         specifier: 4.6.7
         version: 4.6.7

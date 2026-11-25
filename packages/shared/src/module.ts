@@ -12,7 +12,7 @@
  */
 export const sharedModule = {
   id: "shared",
-  requires: ["model-option-map"],
+  requires: ["model-option-map", "session-control"],
   provides: ["shared-protocol", "shared-schemas"],
   publicEntrypoints: [
     "contract.ts",

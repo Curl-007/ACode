@@ -91,6 +91,14 @@ import {
 import type { WorkspaceShellLayoutProps } from "@/app-shell/types.js";
 import { useTabStoreApi } from "@/store/TabStoreProvider.js";
 import { useACodeSessionStore } from "@/store/acodeSessionStore.js";
+import {
+  WorktreeBranchPicker,
+  WorktreeToggle,
+  useManagedWorktreeCreations,
+  useManagedWorktreeSettlements,
+  useWorktreeSupport,
+} from "@/managed-worktrees/index.js";
+import type { ManagedWorktreeCreationSettlement } from "@acode/shared";
 import type { ComposerMentionPrefill } from "@/store/acodeSessionStoreTypes.js";
 
 const CONVERSATION_AUTO_COLLAPSE_SIDE_PANE_WIDTH_PX = 480;
@@ -671,6 +679,48 @@ export const WorkspaceShellLayout = memo(function WorkspaceShellLayoutComponent(
     },
     [handleSelectTask, intl, shellWorkbenchBinding, showChatMainView, tabStoreApi, workspaceTabs],
   );
+  // ── 受管 worktree 创建结算（上游 v4 A1，managed-worktree-port.md）──
+  const viewWorktreeCreation = useACodeSessionStore((state) => state.viewWorktreeCreation);
+  const beginWorktreeHandoff = useACodeSessionStore((state) => state.beginWorktreeHandoff);
+  const worktreeCreations = useManagedWorktreeCreations();
+  // 结束事件先于记录列表推送到达，此时列表里仍有这条记录；用 ref 在回调中读取最新列表。
+  const worktreeCreationsRef = useRef(worktreeCreations);
+  worktreeCreationsRef.current = worktreeCreations;
+  // 创建结束：会话已启动则打开它；放弃则把首条消息放回新草稿。只处理当前展示的记录。
+  const handleWorktreeSettlement = useCallback(
+    (settlement: ManagedWorktreeCreationSettlement) => {
+      const state = useACodeSessionStore
+        .getState()
+        .getWorkspaceState(settlement.workspacePath, workspaceIdentity);
+      if (state.draftWorktreeCreationId !== settlement.creationId) return;
+      const creation = worktreeCreationsRef.current.find(
+        (entry) => entry.id === settlement.creationId,
+      );
+      // 保留最后一份记录盖在会话上，直到时间线出现内容：直接卸载会闪出空白主区。
+      if (settlement.outcome === "session-started" && creation)
+        beginWorktreeHandoff(
+          settlement.workspacePath,
+          { sessionId: settlement.sessionId, creation },
+          workspaceIdentity,
+        );
+      viewWorktreeCreation(settlement.workspacePath, null, workspaceIdentity);
+      if (settlement.outcome === "session-started") {
+        handleSelectTaskInChat(settlement.workspacePath, settlement.sessionId);
+        return;
+      }
+      handleCreateTaskInChat({
+        ...(settlement.promptText ? { initialPrompt: settlement.promptText } : {}),
+      });
+    },
+    [
+      beginWorktreeHandoff,
+      handleCreateTaskInChat,
+      handleSelectTaskInChat,
+      viewWorktreeCreation,
+      workspaceIdentity,
+    ],
+  );
+  useManagedWorktreeSettlements(handleWorktreeSettlement);
   // 中枢直接启动 accepted 后切到新会话（run 卡已在顶部）：复用运行历史那条导航，
   // target 恒带工作流所属项目坐标（不变式 7），remoteSessionId 决定连接 endpoint。
   const handleNavigateToLaunchedRun = useCallback(
@@ -912,6 +962,29 @@ export const WorkspaceShellLayout = memo(function WorkspaceShellLayoutComponent(
   // Git 分支切换器，与旧 ChatView 空态 contextHeaderContent 同构。壳级能力
   // （workspaceTabs / 远程连接回调）在此闭合，pane 只收 ReactNode。
   // onSelectWorkspace 语义与旧版一致：切到目标 workspace 的新草稿。
+  // ── 受管 worktree 草稿开关（上游 v4 A1）：仅本地 project workspace 的草稿态 ──
+  const setDraftWorktree = useACodeSessionStore((state) => state.setDraftWorktree);
+  const draftWorktree = useACodeSessionStore(
+    (state) =>
+      state.getWorkspaceState(workspaceAbsPath, workspaceIdentity).draftWorktree ?? null,
+  );
+  const worktreeSupport = useWorktreeSupport(
+    workspaceAbsPath,
+    workspaceIdentity,
+    activeTaskId === null && activeWorkspacePurpose === "project",
+  );
+  const handleDraftWorktreeToggle = useCallback(
+    (checked: boolean) => {
+      setDraftWorktree(workspaceAbsPath, checked ? { ref: null } : null, workspaceIdentity);
+    },
+    [setDraftWorktree, workspaceAbsPath, workspaceIdentity],
+  );
+  const handleDraftWorktreeRef = useCallback(
+    (ref: string | null) => {
+      setDraftWorktree(workspaceAbsPath, { ref }, workspaceIdentity);
+    },
+    [setDraftWorktree, workspaceAbsPath, workspaceIdentity],
+  );
   const draftComposerHeader = useMemo(
     () => (
       <>
@@ -958,9 +1031,32 @@ export const WorkspaceShellLayout = memo(function WorkspaceShellLayoutComponent(
             avoidPopoverCollisions={false}
           />
         ) : null}
+        {worktreeSupport.visible ? (
+          draftWorktree ? (
+            <WorktreeBranchPicker
+              projectId={workspaceAbsPath}
+              selectedRef={draftWorktree.ref}
+              currentBranchLabel={gitState.summary?.branchName ?? "HEAD"}
+              onSelect={handleDraftWorktreeRef}
+              className="px-0 pt-0"
+            />
+          ) : (
+            <WorktreeToggle
+              checked={false}
+              disabled={!worktreeSupport.available}
+              onCheckedChange={handleDraftWorktreeToggle}
+              className="mt-2 w-fit"
+            />
+          )
+        ) : null}
       </>
     ),
     [
+      draftWorktree,
+      handleDraftWorktreeRef,
+      handleDraftWorktreeToggle,
+      worktreeSupport.available,
+      worktreeSupport.visible,
       isOfficeMode,
       workspaceRemoteSessionId,
       handleOpenPluginStore,

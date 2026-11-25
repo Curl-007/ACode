@@ -146,6 +146,13 @@ import {
 } from "@/v4/pluginReferenceIconProjection.js";
 import { shouldResyncForStaleAuthority } from "@/v4/staleAuthorityRecovery.js";
 import { createCommandEnvelope } from "@/v4/commandFactory.js";
+import {
+  ForkDestinationContext,
+  ManagedWorktreeCreationView,
+  formatManagedWorktreeError,
+  useManagedWorktreeCreations,
+  useWorktreeSupport,
+} from "@/managed-worktrees/index.js";
 import { createConfigCommandBarrier } from "@/v4/configCommandBarrier.js";
 import { recordV4CommandAck } from "@/v4/commandAckObservability.js";
 import { pendingCommandRegistry } from "@/v4/pendingCommandRegistry.js";
@@ -1959,6 +1966,55 @@ export function SessionPane({
           submission = { ...submission, modelSelection: chosen };
         }
       }
+      // worktree 草稿的首发由 Host 编排（上游 v4 A1，managed-worktree-port.md §4）：先建
+      // worktree，再在项目 workspace 下创建会话并发送首条消息。这里只交出命令，进度与结果
+      // 都来自 Host 的创建记录。ACode 适配：无 B2-c 项目选择器，projectId 经 projectService
+      // 幂等复用/创建单目录项目（saveProject reuseExistingRoot，与 CLI 首发预留同一语义）。
+      const draftWorktree =
+        sessionId === null
+          ? useACodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+              .draftWorktree
+          : null;
+      if (draftWorktree) {
+        const service = baseWorkspaceServices.managedWorktreeService;
+        const projectService = baseWorkspaceServices.projectService;
+        if (!service || !projectService) return "blocked" as const;
+        if (slashCommand !== null) {
+          toast(intl.formatMessage({ id: "git.managedWorktree.error.slash-unsupported" }));
+          return "blocked" as const;
+        }
+        const project = await projectService.saveProject({
+          roots: [workspacePath],
+          reuseExistingRoot: true,
+        });
+        const envelope = createCommandEnvelope({
+          type: "createSession",
+          sessionId: null,
+          payload: {
+            workspaceId: workspaceKey,
+            firstInput: {
+              text,
+              ...(readyAttachments.length > 0 ? { attachments: readyAttachments } : {}),
+              modelSelection: submission.modelSelection,
+              mode: submission.mode,
+              planEnabled: submission.planEnabled,
+            },
+          } as never,
+        });
+        const started = await service.startNewTask({
+          workspacePath,
+          projectId: project.id,
+          ref: draftWorktree.ref,
+          envelope,
+        });
+        if (!started.ok) {
+          toast(formatManagedWorktreeError(intl, started.error.code));
+          return "blocked" as const;
+        }
+        onAcceptedSelection?.();
+        viewWorktreeCreation(workspacePath, started.creationId, workspaceIdentity);
+        return "sent" as const;
+      }
       const prewarmTargetBeforeSend =
         sessionId === null ? prewarmBindingRef.current?.sessionId : null;
       if (prewarmTargetBeforeSend) {
@@ -2359,6 +2415,46 @@ export function SessionPane({
       });
     },
     [dispatchCommand, onSessionCreated, sessionId],
+  );
+
+  // ── 受管 worktree（上游 v4 A1，managed-worktree-port.md）──
+  const viewWorktreeCreation = useACodeSessionStore((state) => state.viewWorktreeCreation);
+  const handleForkToWorktree = useCallback(
+    (target: ConversationRowTarget) => {
+      const current = snapshotRef.current;
+      const service = baseWorkspaceServices.managedWorktreeService;
+      if (!sessionId || current === null || !service) return;
+      // 与原地分叉同一 CAS 语义；Host 建 worktree、预留子任务并注入 targetCwd 后转发给项目 CLI。
+      const envelope = createCommandEnvelope({
+        type: "forkAssistant",
+        sessionId,
+        payload: { target } as never,
+        baseRevision: current.revision,
+        ...(current.logEpoch ? { baseLogEpoch: current.logEpoch } : {}),
+      });
+      void service.forkToWorktree({ workspacePath, envelope }).then(
+        (result) => {
+          if (!result.ok) {
+            toast(formatManagedWorktreeError(intl, result.error.code));
+            return;
+          }
+          // 主区切到创建记录；子任务启动后由 Shell 的 settlement 处理打开。
+          viewWorktreeCreation(workspacePath, result.creationId, workspaceIdentity);
+        },
+        (error: unknown) => {
+          logger.warn("[v4-pane] fork 到 worktree 失败", { error });
+          toast(formatManagedWorktreeError(intl, error));
+        },
+      );
+    },
+    [
+      baseWorkspaceServices.managedWorktreeService,
+      intl,
+      sessionId,
+      viewWorktreeCreation,
+      workspaceIdentity,
+      workspacePath,
+    ],
   );
 
   const handleEdit = useCallback(
@@ -2990,6 +3086,40 @@ export function SessionPane({
   const retryActionsEnabled = !readOnly && !selectionSideChat && Boolean(sessionId);
   // fork 可用性完全由 row.actions.canFork（CLI stable resolver 投影）裁决；pane 只提供命令回调。
   const forkActionsEnabled = !readOnly && !selectionSideChat && Boolean(sessionId);
+  // worktree 入口可见性/可用性（上游 v4 A1）：仅本地桌面主 pane；手机/远端 compact 不参与。
+  const forkToWorktreeSupport = useWorktreeSupport(
+    workspacePath,
+    workspaceIdentity,
+    forkActionsEnabled && paneId === "workspace-main",
+  );
+  // value 保持稳定引用，避免每次渲染让所有行组件的 memo 失效。
+  // inWorktree 判定依赖任务 cwd 元数据（useTaskWorktreePlacement，随 B2-c 侧栏批次），暂恒 false。
+  const forkDestinationValue = useMemo(
+    () => ({
+      forkToWorktree: forkToWorktreeSupport.visible ? handleForkToWorktree : null,
+      available: forkToWorktreeSupport.available,
+      inWorktree: false,
+    }),
+    [forkToWorktreeSupport.available, forkToWorktreeSupport.visible, handleForkToWorktree],
+  );
+  // worktree 创建视图盖在本会话上，直到时间线出现内容或订阅出错。
+  const finishWorktreeHandoff = useACodeSessionStore((store) => store.finishWorktreeHandoff);
+  const worktreeHandoff = useACodeSessionStore(
+    (store) =>
+      store.getWorkspaceState(workspacePath, workspaceIdentity).worktreeHandoff ?? null,
+  );
+  const viewedCreationId = useACodeSessionStore(
+    (store) =>
+      store.getWorkspaceState(workspacePath, workspaceIdentity).draftWorktreeCreationId ?? null,
+  );
+  const worktreeCreations = useManagedWorktreeCreations();
+  const viewedCreation =
+    sessionId === null && viewedCreationId
+      ? (worktreeCreations.find((creation) => creation.id === viewedCreationId) ?? null)
+      : null;
+  const handoffCreation =
+    worktreeHandoff && worktreeHandoff.sessionId === sessionId ? worktreeHandoff.creation : null;
+  const worktreeOverlayCreation = viewedCreation ?? handoffCreation;
   // editUserQuery 已由 command 层防御 latest real user query，并在 running
   // 提交时先 stop barrier 再 rewind/rerun；UI 不应再用 completed gate 把入口整轮隐藏。
   const editActionsEnabled = !readOnly && !selectionSideChat && Boolean(sessionId);
@@ -3005,6 +3135,19 @@ export function SessionPane({
     () => timelineSnapshot?.rows.window ?? EMPTY_TIMELINE_ROWS,
     [timelineSnapshot],
   );
+  // worktree 交接结束（上游 v4 A1）：会话时间线出现内容或订阅出错时清除覆盖视图。
+  const timelineHasRows = (timelineSnapshot?.rows.totalCount ?? 0) > 0;
+  useEffect(() => {
+    if (sessionId && (timelineHasRows || errored))
+      finishWorktreeHandoff(workspacePath, sessionId, workspaceIdentity);
+  }, [
+    errored,
+    finishWorktreeHandoff,
+    sessionId,
+    timelineHasRows,
+    workspaceIdentity,
+    workspacePath,
+  ]);
   const initialDraftConfigForDiagnostics = isDraft ? resolveInitialDraftConfig() : undefined;
   // CLI V4 projection 是 running/count/manifest 的唯一权威；renderer 不再在 spawn
   // 事件后另发查询拼接第二份状态，避免并发 child 的 in-flight refresh 丢更新。
@@ -3562,6 +3705,7 @@ export function SessionPane({
             workspaceIdentity={workspaceIdentity}
             workspacePath={workspacePath}
           >
+            <ForkDestinationContext.Provider value={forkDestinationValue}>
             <ConversationTimeline
               scrollToBottomActionRef={timelineScrollToBottomRef}
               scrollToQueryActionRef={timelineScrollToQueryRef}
@@ -3638,8 +3782,15 @@ export function SessionPane({
                   : undefined
               }
             />
+            </ForkDestinationContext.Provider>
           </SessionPluginReferenceIconBoundary>
         )}
+        {worktreeOverlayCreation ? (
+          // 创建/交接视图盖在主区上（上游 v4 A1）：数据只来自 Host 创建记录。
+          <div className="absolute inset-0 z-40 bg-background">
+            <ManagedWorktreeCreationView creation={worktreeOverlayCreation} />
+          </div>
+        ) : null}
       </div>
     </div>
   );

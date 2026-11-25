@@ -125,6 +125,8 @@ export const TID_BROWSER_OPEN_EXTERNAL_ITEM = "browser-open-external-item";
 export const TID_BROWSER_DEVTOOLS_BUTTON = "browser-devtools-button";
 // 设计模式与导出的 testid 在 test-ids-browser-design.ts（400 行治理拆分，browser-design-mode-port.md）。
 export * from "./test-ids-browser-design.js";
+// 受管 worktree（上游 v4 A1，managed-worktree-port.md）。
+export * from "./test-ids-worktree.js";
 /** 浏览器网页视图 */
 export const TID_BROWSER_WEBVIEW = "browser-webview";
 /** 浏览器页面加载失败的可读错误态 */

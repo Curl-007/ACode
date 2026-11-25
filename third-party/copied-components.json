@@ -7,7 +7,10 @@
     "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
     "importRevision": null,
     "provenance": "The original copy revision is not recorded in the current checkout; this pinned license reference is not asserted to be the original import version.",
-    "roots": ["packages/ui/src/components/ui", "packages/ui/src/styles.css"],
+    "roots": [
+      "packages/ui/src/components/ui",
+      "packages/ui/src/styles.css"
+    ],
     "scope": "Upstream-derived portions only; ACode-specific files in the same directory are not attributed to the upstream project.",
     "license": "MIT"
   },
@@ -19,7 +22,10 @@
     "sha256": "b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529",
     "importRevision": null,
     "provenance": "The original copy revision is not recorded in the current checkout; this pinned license reference is not asserted to be the original import version. 2026-11-24: 16 additional components ported via zai-org/ZCode v4.0.0 (a4b44451, Apache-2.0, Copyright 2026 Z.AI Co., Ltd); three files split into leaves for the 400-line gate. audio-player/jsx-preview/inline-citation not ported (need media-chrome/react-jsx-parser/embla deps, no consumers).",
-    "roots": ["packages/ui/src/components/ai-elements", ".agents/skills/ai-elements"],
+    "roots": [
+      "packages/ui/src/components/ai-elements",
+      ".agents/skills/ai-elements"
+    ],
     "scope": "Upstream-derived UI components, skill instructions, reference documentation and example scripts only; locally adapted for ACode imports, styling and agent workflow. Original import revision not recorded.",
     "license": "Apache-2.0",
     "modifiedFiles": [
@@ -183,7 +189,9 @@
   },
   {
     "id": "Fig autocomplete registry",
-    "roots": ["apps/acode-cli/packages/core/src/tool/handlers/generated/bash-command-registry.ts"],
+    "roots": [
+      "apps/acode-cli/packages/core/src/tool/handlers/generated/bash-command-registry.ts"
+    ],
     "license": "MIT",
     "source": "https://raw.githubusercontent.com/withfig/autocomplete/aef52acff84c45edde61ae610cc2c964802b9a38/LICENSE",
     "file": "third-party/upstream/5129f8779dca579cfcb235570688a2f15822b270575e04f27ef906aabbcc0355.txt",
@@ -212,7 +220,11 @@
     "sha256": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
     "importRevision": null,
     "provenance": "Original import revision is not recorded. This pinned upstream license/source reference is not asserted to be the original import version.",
-    "roots": [".agents/skills/agent-browser", ".agents/skills/dogfood", ".agents/skills/electron"],
+    "roots": [
+      ".agents/skills/agent-browser",
+      ".agents/skills/dogfood",
+      ".agents/skills/electron"
+    ],
     "scope": "Upstream-derived instructions, reference documents and shell templates; locally adapted for the ACode workspace. Reference release v0.20.0 contains all three skills.",
     "license": "Apache-2.0",
     "modifiedFiles": [
@@ -263,7 +275,9 @@
     "referenceRevision": "063bee94c3f4df8453406c830b0a7df0f2860278",
     "source": "https://github.com/vercel-labs/agent-skills/tree/063bee94c3f4df8453406c830b0a7df0f2860278",
     "importRevision": null,
-    "roots": [".agents/skills/react-best-practices"],
+    "roots": [
+      ".agents/skills/react-best-practices"
+    ],
     "license": "MIT",
     "scope": "Vendored React/Next.js guidance and local adaptations; local README preserves Shu Ding / Vercel attribution.",
     "reviewRequired": "Pinned upstream README and skill declare MIT, but a complete original copyright/license notice has not been obtained."
@@ -276,7 +290,9 @@
     "sha256": "c062d6b1760da9c2dbea8610c1ac5913c034220ddcf2f9066f7fcecba3142e0d",
     "importRevision": null,
     "provenance": "Original import revision is not recorded; the plugin was derived from the zcode-plugins-official marketplace package computer-use 0.6.3, which declares MIT in its package.json but ships no LICENSE file. The pinned license text is not asserted to be an original upstream LICENSE file; it is the standard MIT text as published by the same official marketplace.",
-    "roots": ["apps/acode-cli/packages/acode-cua-plugin"],
+    "roots": [
+      "apps/acode-cli/packages/acode-cua-plugin"
+    ],
     "scope": "Upstream-derived SDK modules under scripts/ only; locally adapted — the upstream 1208-line monolithic SDK was split into five modules and brand/wiring identifiers were renamed from zcode to acode forms to match this repository's node-repl host. skills/ and docs/ were rewritten for this repository. Details in apps/acode-cli/packages/acode-cua-plugin/NOTICE.md.",
     "license": "MIT"
   },
@@ -398,7 +414,7 @@
       "apps/acode-cli/packages/core/tests/bash-cmd-readonly-policy.test.ts"
     ]
   },
-{
+  {
     "id": "open-design design resources",
     "referenceRevision": "11b4750677177c6e7918abd9463224da6331cede",
     "source": "https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/LICENSE",
@@ -726,15 +742,16 @@
     "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
     "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
     "importRevision": null,
-    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch A1 (route 1 per user ruling: upstream semantics authoritative). Shared managed-worktree layout/trust-identity module and ManagedWorktree* types; v4 protocol createSession.cwd/worktreeCreation + forkAssistant.targetCwd + worktreeCreated timeline marker + worktreeCwd capability + session/releaseUnderDirectory; contracts WorktreeCreationFact/timeline part/WorktreeCreated event; core runtime-worktree-creation owner (CLI-05 I8), fork placement + permission migration (allow rules stripped) + projectDirectory identity consumption; adapters trust-identity/classifyLocalSessionDirectory; bootstrap workspaceRefWithCwd/resolveResumeWorkspaceRef, hydration replay, projection worktreeCreated row, host-only field gate + capability negotiation; services git/managed-worktree repo (two-step create: infra add --detach --no-checkout + populate checkout --detach per ACode git posture R4-10; check-ignore positional batch uses newline output + core.quotePath=false because git 2.46 rejects -z without --stdin), managed-worktree-tasks orchestration (creation-context/actions/flow/recovery/state leaves, removal gate), terminal cwd occupancy port, node.ts assembly with HOST_WORKTREE_COMMAND symbol stamp. ACode deviations: no sourceServers/connectionProfiles (remote cwd rejected); command send carries no projectId (project ownership via task-row reservation); quitBlocker reporter deferred. Upstream has no unit tests for these faces; node:test suites authored (layout, posture R4-10, removal gate, orchestration, real-git repo integration, workspace ref, owner, hydration, projection, capability, host-only fields, fork placement, release). Spec: apps/acode-cli/specs/managed-worktree-port.md.",
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch A1 (route 1 per user ruling: upstream semantics authoritative). Shared managed-worktree layout/trust-identity module and ManagedWorktree* types; v4 protocol createSession.cwd/worktreeCreation + forkAssistant.targetCwd + worktreeCreated timeline marker + worktreeCwd capability + session/releaseUnderDirectory; contracts WorktreeCreationFact/timeline part/WorktreeCreated event; core runtime-worktree-creation owner (CLI-05 I8), fork placement + permission migration (allow rules stripped) + projectDirectory identity consumption; adapters trust-identity/classifyLocalSessionDirectory; bootstrap workspaceRefWithCwd/resolveResumeWorkspaceRef, hydration replay, projection worktreeCreated row, host-only field gate + capability negotiation; services git/managed-worktree repo (two-step create: infra add --detach --no-checkout + populate checkout --detach per ACode git posture R4-10; check-ignore positional batch uses newline output + core.quotePath=false because git 2.46 rejects -z without --stdin), managed-worktree-tasks orchestration (creation-context/actions/flow/recovery/state leaves, removal gate), terminal cwd occupancy port, node.ts assembly with HOST_WORKTREE_COMMAND symbol stamp. ACode deviations: no sourceServers/connectionProfiles (remote cwd rejected); command send carries no projectId (project ownership via task-row reservation); quitBlocker reporter deferred; UI batch landed 2026-11-25 (composer toggle/branch picker, fork destination menu, creation view + settlement handoff, worktreeCreated marker, i18n en-US/zh-CN); CreatingRows sidebar + useTaskWorktreePlacement deferred with B2-c (need task meta cwd/worktreeRoot projection). Upstream has no unit tests for these faces; node:test suites authored (layout, posture R4-10, removal gate, orchestration, real-git repo integration, workspace ref, owner, hydration, projection, capability, host-only fields, fork placement, release). Spec: apps/acode-cli/specs/managed-worktree-port.md.",
     "roots": [
       "packages/shared/src/managed-worktree",
       "packages/shared/src/managed-worktree-types.ts",
       "packages/services/src/git/managed-worktree",
       "packages/services/src/managed-worktree-tasks",
-      "apps/acode-cli/packages/core/src/runtime/runtime-worktree-creation.ts"
+      "apps/acode-cli/packages/core/src/runtime/runtime-worktree-creation.ts",
+      "packages/ui/src/managed-worktrees"
     ],
-    "scope": "Listed roots. Wiring edits in shared git.ts/acode-message-types/channels/acode-protocol-v4 (worktree-command/capabilities/command/rows/session-release/transport/index/workspace-runtime guarded parity), shared git-posture shapes/applyRead (R4-10 registered additions), contracts session-store-parts/session-event-*, core agent-runtime/types/internal-turn-methods/methods (session-fork/turn/timeline-persistence/config/events/index)/helpers/project-memory, adapters config-factory/config index, bootstrap create-app/v4-binder/server-operations/server/session-release/capabilities/cold-event-merge/transcript-hydration/product-projection/message-mapper/workspace/commands (types/session-mgmt/fork-edit-retry), services acodeAgent/acodeAgentService/worktreeCwdSupport/gitCommandProvider onOutput/terminal service/node.ts/accessor.ts/index.ts/project+remote-projects descriptor validators/rpc-argument-guards, client remoteServiceAccess are ACode integration seams; test suites are ACode-authored.",
+    "scope": "Listed roots. Wiring edits in shared git.ts/acode-message-types/channels/acode-protocol-v4 (worktree-command/capabilities/command/rows/session-release/transport/index/workspace-runtime guarded parity), shared git-posture shapes/applyRead (R4-10 registered additions), contracts session-store-parts/session-event-*, core agent-runtime/types/internal-turn-methods/methods (session-fork/turn/timeline-persistence/config/events/index)/helpers/project-memory, adapters config-factory/config index, bootstrap create-app/v4-binder/server-operations/server/session-release/capabilities/cold-event-merge/transcript-hydration/product-projection/message-mapper/workspace/commands (types/session-mgmt/fork-edit-retry), services acodeAgent/acodeAgentService/worktreeCwdSupport/gitCommandProvider onOutput/terminal service/node.ts/accessor.ts/index.ts/project+remote-projects descriptor validators/rpc-argument-guards, client remoteServiceAccess, ui ConversationRowView (fork destination menu + worktreeCreated marker)/SessionPane (forkToWorktree + draft worktree first-send + creation overlay + handoff)/WorkspaceShellLayout (settlement handling + composer toggle/branch picker)/store acodeSessionStoreTypes+WorkspaceSlice (draftWorktree/handoff/viewWorktreeCreation)/i18n locales (73 keys x2, brand-renamed) are ACode integration seams; test suites are ACode-authored.",
     "license": "Apache-2.0",
     "modifiedFiles": [
       "packages/shared/src/managed-worktree/layout.ts",
@@ -758,7 +775,19 @@
       "packages/services/src/managed-worktree-tasks/contract.ts",
       "packages/services/src/acode-agent/worktreeCwdSupport.ts",
       "apps/acode-cli/packages/core/src/runtime/runtime-worktree-creation.ts",
-      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-release.ts"
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-release.ts",
+      "packages/ui/src/managed-worktrees/contract.ts",
+      "packages/ui/src/managed-worktrees/managedWorktreeContexts.ts",
+      "packages/ui/src/managed-worktrees/managedWorktreeErrors.ts",
+      "packages/ui/src/managed-worktrees/worktreeLabel.ts",
+      "packages/ui/src/managed-worktrees/useWorktreeSupport.ts",
+      "packages/ui/src/managed-worktrees/useManagedWorktreeCreations.ts",
+      "packages/ui/src/managed-worktrees/WorktreeOutputBlock.tsx",
+      "packages/ui/src/managed-worktrees/WorktreeCreatedMarker.tsx",
+      "packages/ui/src/managed-worktrees/WorktreeComposerControls.tsx",
+      "packages/ui/src/managed-worktrees/ForkDestinationMenu.tsx",
+      "packages/ui/src/managed-worktrees/ManagedWorktreeCreationView.tsx",
+      "packages/shared/src/test-ids-worktree.ts"
     ]
   }
 ]

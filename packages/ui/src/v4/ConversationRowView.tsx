@@ -1,5 +1,10 @@
 /* oxlint-disable eslint(max-lines) -- v4 逐行 row 渲染分发集中收口（每种 row 一个 memo 叶子 + timelineMarker 分隔线），拆分会打散行类型对照。 */
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
+import {
+  ForkDestinationMenu,
+  useForkDestination,
+  WorktreeCreatedMarker,
+} from "@/managed-worktrees/index.js";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArchiveIcon,
@@ -1397,6 +1402,12 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
       onFork?.({ rowId, entityId });
     }
   }, [entityId, onFork, rowId]);
+  // 受管 worktree 分叉目的地（上游 v4 A1）：context 缺省（手机/旧壳）时保持一键分叉。
+  const forkDestination = useForkDestination();
+  const forkToWorktree = forkDestination.forkToWorktree;
+  const handleForkToWorktree = useCallback(() => {
+    if (entityId && forkToWorktree) forkToWorktree({ rowId, entityId });
+  }, [entityId, forkToWorktree, rowId]);
   return (
     <MessageActions className={cn(className)}>
       <CopyRowAction
@@ -1446,15 +1457,27 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
         </>
       ) : null}
       {onFork && entityId ? (
-        <MessageAction
-          aria-label={forkLabel}
-          label={forkLabel}
-          tooltip={resolveTooltip(forkLabel)}
-          data-testid={testId(TID_V4_FORK, String(rowId))}
-          onClick={handleFork}
-        >
-          <TrendingUpDownIcon className="size-3.5" />
-        </MessageAction>
+        forkToWorktree ? (
+          <ForkDestinationMenu
+            rowId={rowId}
+            label={forkLabel}
+            tooltip={resolveTooltip(forkLabel)}
+            worktreeAvailable={forkDestination.available}
+            inWorktree={forkDestination.inWorktree}
+            onForkHere={handleFork}
+            onForkToWorktree={handleForkToWorktree}
+          />
+        ) : (
+          <MessageAction
+            aria-label={forkLabel}
+            label={forkLabel}
+            tooltip={resolveTooltip(forkLabel)}
+            data-testid={testId(TID_V4_FORK, String(rowId))}
+            onClick={handleFork}
+          >
+            <TrendingUpDownIcon className="size-3.5" />
+          </MessageAction>
+        )
       ) : null}
       {turnId && hookInvocations ? (
         <ConversationHookDetailsAction rows={hookInvocations} turnId={turnId} />
@@ -1862,6 +1885,10 @@ const TimelineMarkerRowView = memo(function TimelineMarkerRowView({
     return () => onNavigate(marker.parentSessionId, marker.parentRowId);
   }, [marker, onNavigate]);
 
+  // 「已创建 worktree」是可展开的输出块，不是分隔线（上游 v4 A1，managed-worktree-port.md）。
+  if (marker.type === "worktreeCreated") {
+    return <WorktreeCreatedMarker rowId={row.rowId} output={marker.output} />;
+  }
   if (!view) {
     return null;
   }

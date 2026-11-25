@@ -157,6 +157,21 @@ export interface WorkspaceACodeUIState {
   /** 未发送草稿对应的 agent draft session；不进入 task 列表，首发时提升为真实 task。 */
   draftSessionId: string | null;
   /**
+   * 草稿开启了「在新 worktree 中运行」（上游 v4 A1，managed-worktree-port.md）；
+   * ref 为 null 表示当前 HEAD。每次 startDraft 重置为关闭，不记住上次的选择。
+   */
+  draftWorktree?: { ref: string | null } | null;
+  /** 当前 workspace 主区展示的 worktree 创建记录；记录本身只在 Host。 */
+  draftWorktreeCreationId?: string | null;
+  /**
+   * worktree 创建成功后、会话首个快照到达前的交接：Host 已删除创建记录，这里保留最后一份
+   * 用于在会话上方继续显示创建视图。会话时间线出现内容或订阅出错时由 SessionPane 清除。
+   */
+  worktreeHandoff?: {
+    sessionId: string;
+    creation: import("@acode/shared").ManagedWorktreeCreation;
+  } | null;
+  /**
    * 草稿运行时能力失效版本；插件、Skill 等能力变化时递增。
    * legacy 草稿通过 draftSessionId 关闭，protocol-v4 草稿用该版本重建 pane 内预热会话。
    */
@@ -215,6 +230,29 @@ export interface ACodeSessionStoreState {
   getWorkspaceState: (workspacePath: string, workspaceIdentity?: string) => WorkspaceACodeUIState;
 
   setActiveTaskId: (workspacePath: string, id: string | null, workspaceIdentity?: string) => void;
+  setDraftWorktree: (
+    workspacePath: string,
+    worktree: { ref: string | null } | null,
+    workspaceIdentity?: string,
+  ) => void;
+  /** 记录 worktree 创建成功后的交接。 */
+  beginWorktreeHandoff: (
+    workspacePath: string,
+    handoff: { sessionId: string; creation: import("@acode/shared").ManagedWorktreeCreation },
+    workspaceIdentity?: string,
+  ) => void;
+  /** 会话时间线已出现内容（或订阅出错）时结束交接；只清除属于该会话的交接。 */
+  finishWorktreeHandoff: (
+    workspacePath: string,
+    sessionId: string,
+    workspaceIdentity?: string,
+  ) => void;
+  /** 主区切到某条 worktree 创建记录（进入草稿态后再设置，草稿开关同时关闭）。 */
+  viewWorktreeCreation: (
+    workspacePath: string,
+    creationId: string | null,
+    workspaceIdentity?: string,
+  ) => void;
   promoteGroupedDraftTask: (
     workspacePath: string,
     taskId: string,

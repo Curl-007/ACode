@@ -73,6 +73,10 @@ export interface WindowHostExtensionsDeps {
   appControl(): AppControlServiceHandle | undefined;
   /** 扩展数据目录（audit/grants 的根）：Host 从 App 数据目录派生。 */
   extensionsDataDir: string;
+  /** B1-d 剩余批：会话列表泵的来源（控制器任务投影）。 */
+  taskRows?: import("#src/extensions/sessionListPump.js").ExtensionTaskRowsSource;
+  /** 本机 source server id。 */
+  localSourceServerId(): string | undefined;
   postToMain(message: ExtensionWindowToMainMessage): void;
 }
 
@@ -137,6 +141,8 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
       inventoryWorkspacePath: deps.inventoryWorkspacePath,
       appControl: deps.appControl,
       extensionsDataDir: deps.extensionsDataDir,
+      ...(deps.taskRows ? { taskRows: deps.taskRows } : {}),
+      localSourceServerId: deps.localSourceServerId,
       currentGen: () => (connection ? connection.gen : null),
       logger,
     },

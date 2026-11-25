@@ -1675,6 +1675,11 @@ const extensionWindowBridge = {
   postToMain(message: ExtensionWindowToMainMessage) {
     parentPort?.postMessage(message);
   },
+  // 会话列表泵的来源（§17.5）：与侧栏、手机同一份控制器投影，只在本进程内交给扩展门面。
+  taskRows: {
+    read: () => windowHostControllerRuntime.readTaskRows(),
+    subscribe: (onChange: () => void) => windowHostControllerRuntime.subscribeTaskRows(onChange),
+  },
   onReady(handle: WindowHostExtensions) {
     activeWindowHostExtensions = handle;
     handle.announceReady();

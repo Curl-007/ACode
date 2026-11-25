@@ -1375,6 +1375,8 @@ export function createLocalServices(options: {
   appControlNavigation?: AppControlNavigationPort;
   extensionWindowBridge?: {
     postToMain(message: ExtensionWindowToMainMessage): void;
+    /** 会话列表泵的来源：desktop Host 注入控制器任务投影（本进程内，不进 RPC）。 */
+    taskRows?: import("./extensions/sessionListPump.js").ExtensionTaskRowsSource;
     /** createLocalServices 完成后调用：读静态表并请 Main 牵线。 */
     onReady(handle: WindowHostExtensions): void;
   };
@@ -2604,6 +2606,12 @@ export function createLocalServices(options: {
         // App-control 服务在本服务之后装配：惰性读取，避免装配顺序耦合。
         appControl: () => appControlHandle,
         extensionsDataDir: resolveAppConfigDir(),
+        // 列表行引用用的本机 source id：与项目存储的 host id 同源。
+        localSourceServerId: () => options?.projectStorageHostId ?? "local",
+        // 会话列表泵的来源（§17.5）：桥没给投影时列表订阅保持 unavailable。
+        ...(options.extensionWindowBridge.taskRows
+          ? { taskRows: options.extensionWindowBridge.taskRows }
+          : {}),
         postToMain: (message) => options.extensionWindowBridge!.postToMain(message),
       })
     : null;

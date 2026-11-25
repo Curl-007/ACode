@@ -25,6 +25,10 @@ import { createAuditLog, type AuditLog } from "#src/extensions/auditLog.js";
 import { createGrantsStore, type GrantsStore } from "#src/extensions/grantsStore.js";
 import { createExtensionDraftRelay, type ExtensionDraftRelay } from "#src/extensions/draftRelay.js";
 import {
+  createSessionListPump,
+  type ExtensionTaskRowsSource,
+} from "#src/extensions/sessionListPump.js";
+import {
   createGrantRequestRelay,
   type GrantRequestRelay,
 } from "#src/extensions/grantRequestRelay.js";
@@ -44,6 +48,10 @@ export interface ExtensionBackendsDeps {
   appControl(): AppControlServiceHandle | undefined;
   /** 扩展数据目录（audit/grants 的根）。 */
   extensionsDataDir: string;
+  /** B1-d 剩余批：会话列表泵的来源（控制器任务投影）；缺省时列表订阅 unavailable。 */
+  taskRows?: ExtensionTaskRowsSource;
+  /** 本机 source server id（列表行引用用）。 */
+  localSourceServerId(): string | undefined;
   /** 当前连接的扩展进程代际；没有连接时为 null。 */
   currentGen(): number | null;
   logger: ServiceLogger;
@@ -136,7 +144,11 @@ export function createExtensionBackends(
     context: contextPump,
     generation: generationPump,
     models,
-    sessions: createSessionCapabilityHandlers({ sessions }),
+    sessions: createSessionCapabilityHandlers({
+      sessions,
+      // 列表泵的来源由 Host 注入（控制器任务投影）；没有注入时列表订阅显式 unavailable。
+      ...(deps.taskRows ? { listPump: createSessionListPump({ taskRows: deps.taskRows, localSourceServerId: deps.localSourceServerId, logger: deps.logger }) } : {}),
+    }),
     drafts,
     grantRequests,
     notifications,

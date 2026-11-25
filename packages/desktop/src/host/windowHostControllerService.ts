@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- Controller source 聚合、路由、订阅与生命周期属于同一个 Host 边界。 */
 import { Emitter } from "@acode/rpc";
 import type { ACodeTaskMeta } from "@acode/shared";
-import { matchesTaskListMembershipKind } from "@acode/shared/acode-protocol-v4";
+import { CONTROLLER_TASKS_INDEX_TOPIC, matchesTaskListMembershipKind } from "@acode/shared/acode-protocol-v4";
 import type { ControllerSubscribeParams, WindowHostControllerTaskRow, WindowHostTaskAddress } from "@acode/shared/acode-protocol-v4";
 
 import type {
@@ -672,6 +672,11 @@ export function createWindowHostControllerRuntime(options: {
   return {
     service,
     createAttachmentService,
+    /** 扩展会话列表泵的来源：只读当前投影行，不触发 source 刷新。 */
+    readTaskRows: (): WindowHostControllerTaskRow[] => projection.getTasks(),
+    /** 投影行任一变化即回调；订阅时投影会立即回调一次（快照帧）。 */
+    subscribeTaskRows: (onChange: () => void): { dispose(): void } =>
+      projection.subscribe({ topic: CONTROLLER_TASKS_INDEX_TOPIC, onFrame: () => onChange() }),
     replaceDisconnectedSource,
     async resolveTaskAddress(params: {
       taskId: string;

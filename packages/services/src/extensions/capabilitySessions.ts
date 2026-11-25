@@ -13,6 +13,7 @@ import {
 } from "@acode/shared/extension-host";
 import type { CapabilityCallContext, CapabilitySubscription } from "#src/extensions/capabilityTypes.js";
 import type { SessionsBackend, SessionAuditDetails } from "#src/extensions/sessionsBackend.js";
+import type { SessionListPump } from "#src/extensions/sessionListPump.js";
 
 /** 订阅类与行分页会话能力：本批未接连接镜像，统一以 unavailable 结束（不伪造事件）。 */
 const PROJECTION_UNAVAILABLE = "session projections are not available in this build";
@@ -72,6 +73,8 @@ interface SessionCallOptions {
 
 export function createSessionCapabilityHandlers(deps: {
   sessions: SessionsBackend;
+  /** B1-d 剩余批：会话列表泵；缺席时列表订阅显式 unavailable。 */
+  listPump?: SessionListPump;
 }): SessionCapabilityHandlers {
   const projectionUnavailable = () => {
     throw new ExtensionError("unavailable", PROJECTION_UNAVAILABLE);
@@ -113,7 +116,9 @@ export function createSessionCapabilityHandlers(deps: {
       control.waitSessions(ctx, input),
     ),
     "sessions.readRows": projectionUnavailable,
-    "sessions.onDidChangeList": projectionUnavailable,
+    "sessions.onDidChangeList": deps.listPump
+      ? (pluginId: string) => deps.listPump!.subscribe(pluginId)
+      : projectionUnavailable,
     "sessions.onDidChangeConversation": projectionUnavailable,
     "sessions.onDidChangeRows": projectionUnavailable,
     "sessions.onDidChangeInteractions": projectionUnavailable,

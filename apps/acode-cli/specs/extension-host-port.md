@@ -158,8 +158,21 @@ Electron Main
     `packages/plugin-api/test/version.test.ts`（2 例）、
     `packages/services/test/extensionDraftRelay.test.ts`（5 例）、
     `packages/services/test/extensionWorkbenchCapabilities.test.ts`（5 例）。
-  - **仍未落**：grants 授权 UI、`settings.update`/`grants.request`/`notifications.show` 的
-    Renderer 中继、会话列表泵与会话镜像（仍显式 `unavailable`）。
+  - **仍未落**：会话镜像（`sessions.onDidChangeConversation`/`onDidChangeRows`/
+    `onDidChangeInteractions`/`readRows`）与交互回写仍显式 `unavailable`。
+- B1-d 会话列表泵（2026-11-26 落地）：
+  - `sessionListPump.ts`：有列表订阅者时才订阅 Window Host 控制器的任务投影，最后一个退订即退订。
+    首帧整份 `snapshot`（`rev` 不变），之后每次投影回调把行映射成列表行 v1 并按行比较，
+    只推真实变化的 `delta`（`rev` 加一，`upserted`/`removed`）；流式期间只有活动时间在变，
+    映射后的行不变，不推增量。按 `updatedAt` 降序取前 `SESSION_LIST_MAX_ROWS` 行，
+    超出时 snapshot 带 `truncated: true`。
+  - 状态映射：`running` → `running`，`waiting` → `needs_attention`，其余 → `idle`。
+    ACode 差异：控制器任务行地址不带 `sourceServerId`（本地单源），行引用统一填本机 source id
+    （`projectStorageHostId ?? "local"`）。
+  - 来源由 desktop Host 注入（`windowHostControllerRuntime.readTaskRows/subscribeTaskRows`，
+    与侧栏、手机同一份投影），经 `extensionWindowBridge.taskRows` 进 services；没注入时
+    列表订阅显式 `unavailable`。
+  - 验收：`packages/services/test/extensionSessionListPump.test.ts`（5 例）。
 
 ## 10. B5 MCP Apps 沙箱（分阶段）
 

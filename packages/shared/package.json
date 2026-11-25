@@ -27,7 +27,8 @@
     "./managed-worktree": "./src/managed-worktree/index.ts",
     "./extension-host": "./src/extension-host/index.ts",
     "./app-control": "./src/app-control/contract.ts",
-    "./app-control/navigation": "./src/app-control/navigation.ts"
+    "./app-control/navigation": "./src/app-control/navigation.ts",
+    "./mcp-apps": "./src/mcp-apps/index.ts"
   },
   "scripts": {
     "lint": "oxlint",

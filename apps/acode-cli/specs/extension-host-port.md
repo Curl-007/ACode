@@ -139,3 +139,14 @@ Electron Main
     通道）、`settings.update`/`grants.request`/`notifications.show`（要 Renderer 侧对话框与系统
     通知中继）。这些都返回 `unavailable`，不会返回空数据或假成功。
   - **后续批**：plugin-api 类型包、grants 授权 UI、上述中继与连接镜像。
+
+## 10. B5 MCP Apps 沙箱（分阶段）
+
+- **B5-a（已落）**：`@acode/shared/mcp-apps` 协议包（contract/appTools/toolMeta/schemas/sampling/
+  resourceMime/hostContract/instance/registerPayload），扩展键统一为 `acode/*`、hostName 为
+  `acode`；desktop 扩展进程的内联常量 `mcpAppsLite.ts` 删除并改引本包。测试
+  `packages/shared/test/mcpAppsContract.test.ts` 6 例覆盖 `_meta` 归一化、CSP origin 白名单、
+  权限四键、iframe allow、App 工具描述符与模型侧命名。
+- **B5-b（未落）**：main 侧沙箱（pluginSandbox registry/protocol/guestPolicy/permissionGate/csp）、
+  host 侧 pluginSandbox 端口、renderer 沙箱页与 widget 状态通道、gen-ui 服务与 UI 组件。
+  这些依赖 Electron `<webview>` 与 MessageChannel 生命周期，需独立立项按上游逐文件移植。

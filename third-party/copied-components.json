@@ -986,5 +986,23 @@
       "packages/services/src/extensions/windowHostExtensionsBackends.ts",
       "packages/services/src/extensions/windowHostStaticInventory.ts"
     ]
+  },
+  {
+    "id": "ZCode MCP Apps protocol package (B5-a)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B5-a per user ruling 'upstream is authoritative'. Ports the MCP Apps protocol package (constants, tool _meta normalization, display.ui schemas, sampling limits, resource mime allowlist, sandbox register payload types, app tool descriptors). ACode deviations: extension keys renamed zcode/* -> acode/* and host name zcode -> acode; register payload split into its own leaf to satisfy the contract line gate; the desktop extension-host inline constants file is deleted in favour of this package. Main-side sandbox, host port, renderer shell and gen-ui service remain unported (B5-b).",
+    "roots": [
+      "packages/shared/src/mcp-apps"
+    ],
+    "scope": "Listed root and its contract. Module manifest, shared package export and architecture policy entrypoint are ACode integration seams. Tests are ACode-authored (node:test) covering _meta normalization, CSP origin allowlist, permission ordering, iframe allow tokens, app tool normalization and model naming. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/mcp-apps/contract.ts",
+      "packages/shared/src/mcp-apps/registerPayload.ts"
+    ]
   }
 ]

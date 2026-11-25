@@ -42,6 +42,7 @@ modules:
         packages/shared/src/acode-protocol-v4/index.ts,
         packages/shared/src/app-control/contract.ts,
         packages/shared/src/app-control/navigation.ts,
+        packages/shared/src/mcp-apps/index.ts,
         packages/shared/src/harness-api/index.ts,
         packages/shared/src/workspace-hook-discovery.ts,
         packages/shared/src/workspace-hook-mutation.ts,

@@ -1,10 +1,10 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
 // Modified by ACode: brand rename（@acode/shared/extension-host、acode-extension-*）；
-// MCP Apps 能力/资源 mime 常量内联于本目录 mcpAppsLite.ts（B5 统一沙箱面后改引 shared/mcp-apps，spec §10）。
+// MCP Apps 能力/资源 mime 常量来自 @acode/shared/mcp-apps（B5 统一沙箱面，spec §10）。
 import { readFile, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { INVALID_PARAMS, ProtocolError, Server } from "@modelcontextprotocol/server";
-import { MCP_APPS_RESOURCE_MIME_TYPE } from "./mcpAppsLite.js";
+import { MCP_APPS_RESOURCE_MIME_TYPE } from "@acode/shared/mcp-apps";
 import type { ViewCall, ViewDefinition } from "@acode/shared/extension-host";
 import { runAsPlugin } from "./runtime.js";
 

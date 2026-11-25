@@ -307,6 +307,18 @@ modules:
       - packages/desktop/src/extension-host/contract.ts
     layers: { adapters: "." }
     layerOrder: [adapters]
+  # gen-ui：Gen UI 文档读取、widget 状态与沙箱准备（上游 v4 B5-b）。
+  - id: gen-ui
+    roots: [packages/services/src/gen-ui]
+    managed: true
+    owner: desktop
+    requires: [gen-ui-protocol, mcp-apps-protocol, rpc, services, shared]
+    publicEntrypoints:
+      - packages/services/src/gen-ui/index.ts
+      - packages/services/src/gen-ui/contract.ts
+      - packages/services/src/gen-ui/node.ts
+    layers: { app: "." }
+    layerOrder: [app]
   # plugin-sandbox：MCP Apps 沙箱的 Main 侧（上游 v4 B5-b，spec: apps/acode-cli/specs/mcp-apps-sandbox-port.md）。
   # 注册表是沙箱内容与生命周期的唯一 owner；CSP/权限/protocol/guest 策略都在这里。
   - id: plugin-sandbox
@@ -328,6 +340,17 @@ modules:
     publicEntrypoints:
       - packages/shared/src/extension-host/index.ts
       - packages/shared/src/extension-host/contract.ts
+    layers: { domain: "." }
+    layerOrder: [domain]
+  # gen-ui-protocol：Gen UI 线协议（上游 v4 B5-b）。纯 domain，零 IO。
+  - id: gen-ui-protocol
+    roots: [packages/shared/src/gen-ui]
+    managed: true
+    owner: shared-protocol
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/gen-ui/index.ts
+      - packages/shared/src/gen-ui/contract.ts
     layers: { domain: "." }
     layerOrder: [domain]
   # plugin-host-queries：扩展进程的 App → CLI 插件只读查询线格式（上游 v4 B1-d 剩余批）。

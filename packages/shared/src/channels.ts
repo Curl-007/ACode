@@ -82,6 +82,8 @@ export const ServiceChannels = {
   Extensions: "extensions",
   /** 扩展视图与「请 Renderer 执行」回执通道（上游 v4 B1）。 */
   ExtensionViews: "extension-views",
+  /** Gen UI 服务（上游 v4 B5-b）：文档读取、widget 状态与沙箱准备。 */
+  GenUi: "gen-ui",
   MediaPreview: "media-preview",
   System: "system",
   Terminal: "terminal",

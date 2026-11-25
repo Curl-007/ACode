@@ -33,6 +33,8 @@ const REGISTERED_DESCRIPTOR_CHANNELS = [
   "feedback",
   "file",
   "file-watcher",
+  // Gen UI 服务（上游 v4 B5-b）：文档读取、widget 状态与沙箱准备。
+  "gen-ui",
   "git",
   "git-checkpoint",
   "hooks",

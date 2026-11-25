@@ -41,6 +41,9 @@
         "src/renderer/src/css.d.ts",
         "src/extension-host/module.ts",
         "src/extension-host/contract.ts",
+        // B5-b：沙箱模块清单与 relay shell 页面入口（vite 多入口产物，测试经真实 .ts 源导入）。
+        "src/main/pluginSandbox/module.ts",
+        "src/renderer/src/plugin-sandbox/main.ts",
       ],
       "ignoreDependencies": [
         // scripts/bundle.mjs 的 requiredRuntimeModules 机械校验项：electron-builder hoisted 布局下 @larksuiteoapi 等运行时依赖 @babel/runtime，缺了会在用户启动时才崩
@@ -129,6 +132,9 @@
         // B4-a 群聊纯逻辑层：botsService 接线属 B4-b，本批由单测覆盖，
         // 登记为入口保留其内部依赖分析（不是可删死代码）。
         "src/bots/groupDeliveryThrottle.ts",
+        // B5-b Gen UI 服务：模块清单与 node 入口。
+        "src/gen-ui/module.ts",
+        "src/gen-ui/node.ts",
       ],
     },
     "packages/shared": {
@@ -146,6 +152,8 @@
         "src/extension-host/module.ts",
         "src/mcp-apps/module.ts",
         "src/mcp-apps/contract.example.ts",
+        "src/gen-ui/module.ts",
+        "src/gen-ui/contract.example.ts",
         "src/plugin-host-queries/module.ts",
         "src/plugin-host-queries/contract.example.ts",
         "src/managed-worktree/module.ts",

@@ -132,6 +132,13 @@
         // B4-a 群聊纯逻辑层：botsService 接线属 B4-b，本批由单测覆盖，
         // 登记为入口保留其内部依赖分析（不是可删死代码）。
         "src/bots/groupDeliveryThrottle.ts",
+        // B4 话题链纯逻辑（历史/续接/实时流/历史附件/资源授权）：同样由单测覆盖，
+        // 接线随 botsService 话题批次落地。
+        "src/bots/topicHistory.ts",
+        "src/bots/topicHistoryAttachment.ts",
+        "src/bots/topicContinuation.ts",
+        "src/bots/taskStreamHub.ts",
+        "src/bots/topicResource.ts",
         // B5-b Gen UI 服务：模块清单与 node 入口。
         "src/gen-ui/module.ts",
         "src/gen-ui/node.ts",

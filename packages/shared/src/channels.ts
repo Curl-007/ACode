@@ -796,6 +796,8 @@ export const HostResponseTypes = {
    * host 原样镜像到 main；main 侧 overnightCompletionNotify 消费（弹系统通知 + 点击直达 parentTaskId）。
    */
   OvernightCompletionNotify: "overnight-completion-notify",
+  /** host → main：登记 MCP Apps 沙箱内容（上游 v4 B5-b；按 requestId 关联，main 是沙箱唯一 owner） */
+  PluginSandboxRegisterRequest: "plugin-sandbox-register-request",
 } as const;
 
 // ============================================================================

@@ -58,6 +58,10 @@ import { escalateToolEntry } from "./escalate.js";
 import { taskOutputToolEntry } from "./task-output.js";
 import { taskStopToolEntry } from "./task-stop.js";
 import { readSessionContextToolEntry } from "./read-session-context.js";
+// B4 话题工具（上游 v4）：只在注入 topicResourcePort 的 App 托管会话注册，
+// 与 Open/swarm 同款「依赖装配态的工具不进静态数组」。
+import { readTopicResourceToolEntry } from "./read-topic-resource.js";
+import { replyToChannelToolEntry } from "./reply-to-channel.js";
 // dwf 工具族（11 个 entry）按架构 ratchet 行数门禁抽到 dwf-workflow-tool-entries.ts，
 // 此处原位展开——注册顺序与过滤链语义不变。
 import { dwfWorkflowToolEntries } from "./dwf-workflow-tool-entries.js";
@@ -283,6 +287,14 @@ export function registerBuiltInTools(
   if (sessionControlEntries !== undefined) {
     for (const entry of sessionControlEntries.values()) {
       // 与主循环同款的 allow/disallow 过滤：装配态不绕过工具面准入。
+      if (allowedTools && !allowedTools.has(entry.metadata.name)) continue;
+      if (disallowedTools?.has(entry.metadata.name)) continue;
+      registry.register(entry, { silentDuplicateWarning: options.silentDuplicateWarnings });
+    }
+  }
+  // B4 话题工具：端口门——注入了 topicResourcePort 才注册（机器人授权仍在调用时校验）。
+  if (options.includeTopicResource === true) {
+    for (const entry of [readTopicResourceToolEntry, replyToChannelToolEntry]) {
       if (allowedTools && !allowedTools.has(entry.metadata.name)) continue;
       if (disallowedTools?.has(entry.metadata.name)) continue;
       registry.register(entry, { silentDuplicateWarning: options.silentDuplicateWarnings });

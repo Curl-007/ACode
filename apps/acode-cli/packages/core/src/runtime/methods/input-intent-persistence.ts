@@ -24,6 +24,9 @@ export function buildPersistedConversationInputIntent(
     // 输入来源随 canonical intent 持久化（browser-design-mode-port.md §3.6），冷热同形。
     ...(intent.inputOrigin ? { inputOrigin: intent.inputOrigin } : {}),
     ...(intent.source ? { source: intent.source } : {}),
+    // 群聊/话题来源（B4）：随 canonical intent 持久化，channel-reply 与
+    // ReadTopicResource 从这里解析可信目标，冷热同形。
+    ...(intent.botGroupSource ? { botGroupSource: intent.botGroupSource } : {}),
     // 结构化引用随 canonical intent 持久化（specs/conversation-quote-context.md §4），冷热同形。
     ...(intent.conversationQuotes ? { conversationQuotes: intent.conversationQuotes } : {}),
     sourceCommandId: intent.sourceCommandId,

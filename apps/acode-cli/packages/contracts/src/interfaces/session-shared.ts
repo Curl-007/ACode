@@ -103,6 +103,34 @@ export const SYNTHETIC_USER_MESSAGE_SOURCES = [
 export type SyntheticUserMessageSource = (typeof SYNTHETIC_USER_MESSAGE_SOURCES)[number];
 
 /** 协议无关的输入 intent metadata；bootstrap v4 在事件边界组装为 ConversationInputIntent。 */
+/**
+ * 群聊/话题输入来源（B4）：contracts 不引 v4 面，这里结构化重复其必要字段
+ *（与 shared botGroupInputSourceSchema 保持一致；工具层用 schema 再校验）。
+ */
+export interface BotGroupInputSourceMetadata {
+  botId: string;
+  provider: "feishu" | "lark";
+  chatId: string;
+  threadId?: string;
+  rootMessageId?: string;
+  senderId: string;
+  senderName: string;
+  messageId: string;
+  authorizationId?: string;
+  appId?: string;
+  topicHistory?: {
+    checkpoint: string;
+    hasGap: boolean;
+    messageCount: number;
+    resourceMessages: Array<{ messageId: string; count: number }>;
+  };
+  topicContext?: {
+    checkpoint: string;
+    hasGap: boolean;
+    messages: Array<{ id: string; attachments?: unknown[] }>;
+  };
+}
+
 export type TurnInputSourceMetadata =
   | { kind: "pluginUi"; pluginId: string; toolCallId: string }
   | { kind: "genUi"; path: string; title?: string }
@@ -119,6 +147,11 @@ export interface TurnInputIntentMetadata {
   inputOrigin?: "desktop" | "mobile";
   /** 结构化输入来源；只由可信 Host 注入。 */
   source?: TurnInputSourceMetadata;
+  /**
+   * 群聊/话题来源（B4）：只由可信 Host 注入，随 canonical intent 冷热两路持久化。
+   * channel-reply 与 ReadTopicResource 从这里解析可信目标；模型不能设置。
+   */
+  botGroupSource?: BotGroupInputSourceMetadata;
   /**
    * 结构化对话引用（specs/conversation-quote-context.md）：admission 固定的选区材料，
    * 只在模型边界转 <conversation_quote>，不污染 canonical 正文。形状与 shared

@@ -37,6 +37,11 @@ export interface RegisterBuiltInToolsOptions {
    */
   includeWorkflow?: boolean;
   includeAutomation?: boolean;
+  /**
+   * B4 话题工具的**端口门**：App 托管会话注入了 `TopicResourcePort` 才注册
+   * ReadTopicResource / ReplyToChannel（`Boolean(deps.topicResourcePort)`）。
+   */
+  includeTopicResource?: boolean;
   /** Off-Peak 会话内创建工具面；由 host 的 offPeakToolEnabled flag（灰度/远程门）驱动。 */
   includeOffPeak?: boolean;
   /** 开箱（Open 工具）平台端口；在场即注册，缺席不注册（K9 R2 的 port 门控）。 */

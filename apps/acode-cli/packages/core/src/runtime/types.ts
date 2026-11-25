@@ -87,6 +87,7 @@ import type {
   McpServerConfig,
   SubagentPort,
   ToolArtifactStorePort,
+  TopicResourcePort,
   ToolCallId,
   VisualizationFragmentStorePort,
   WorkflowPort,
@@ -497,6 +498,11 @@ export interface AgentRuntimeDeps {
   modelCatalogPort?: ModelCatalogPort;
   runtimeTaskRegistry?: RuntimeTaskRegistry;
   artifactStore?: ToolArtifactStorePort;
+  /**
+   * 话题历史附件与频道回复的 Host 端口（B4）：只在 App 托管会话注入。
+   * 缺席 = ReadTopicResource / ReplyToChannel 整族不注册（与 Open/swarm 同款端口门）。
+   */
+  topicResourcePort?: TopicResourcePort;
   /**
    * 会话控制绑定（上游 v4 CLI session-control）：由 bootstrap 的可信启动装配注入
    *（CLI binding / App binding），runtime 只经 sessionControlForRuntime 收口注册与执行。

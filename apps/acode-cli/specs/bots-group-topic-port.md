@@ -68,8 +68,25 @@ chat/thread 与当前话题一致。
 messageId/chatId/threadId 与授权目标不一致或已删除 → 失败；下载字节超
 `attachmentMaxBytes` → 失败。
 
-## 7. 验收
+## 7. CLI 工具面（ReadTopicResource / ReplyToChannel）
 
-`packages/services/test/botTopicPipeline.test.ts`（9 例）：历史边界/根消息权限/扫描上限/
-跨话题拒绝/控制卡剔除、流扇出与上游释放、续接顺序与失败整批、历史附件索引、资源授权
-正向与两种拒绝。
+- 端口门：只在注入了 `TopicResourcePort` 的 App 托管会话注册（`includeTopicResource =
+  Boolean(deps.topicResourcePort) && taskType !== "subagent_child"`）。缺席时整族不进注册表，
+  模型看到的世界自洽；调用期仍按机器人授权逐次校验。
+- `ReadTopicResource`：授权只从当前会话最近一条带 `botGroupSource` 的可信用户输入读，
+  模型不能指定其他会话；带 `inputId` 时资源必须在该快照索引里（`topicHistory.resourceMessages`
+  或 `topicContext.messages[].attachments`），不允许跨轮拼接。产物落盘前校验 mime、字节数
+  与 base64 往返一致，超 `attachmentMaxBytes` 拒绝。
+- `ReplyToChannel`：授权绑定到**实际执行输入**（含本次 `toolCallId` 的 assistant 消息的
+  `parentID` 指向的用户消息），不拿队尾的新消息；`sourceCommandId` 即 Host 侧输入 id。
+- ACode 差异：v4 intent wire schema 不新增 `botGroupSource` 字段（`bots.ts` 与 `protocol.ts`
+  存在既有依赖环，加字段会成环）；contracts 侧只声明持久化通道
+  `TurnInputIntentMetadata.botGroupSource`，Host 盖章与 wire 字段待依赖环拆解后接入。
+
+## 8. 验收
+
+- `packages/services/test/botTopicPipeline.test.ts`（9 例）：历史边界/根消息权限/扫描上限/
+  跨话题拒绝/控制卡剔除、流扇出与上游释放、续接顺序与失败整批、历史附件索引、资源授权
+  正向与两种拒绝。
+- `apps/acode-cli/packages/core/tests/topic-tools.test.ts`（7 例）：端口缺席、无授权、
+  索引外资源、正常落盘、mime/字节不符、ReplyToChannel 绑定实际执行输入与三种失败。

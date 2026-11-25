@@ -30,6 +30,7 @@ import type {
   SubagentRunOptions,
   SubagentPort,
   ToolArtifactStorePort,
+  TopicResourcePort,
   VisualizationFragmentStorePort,
   TraceContext,
   TraceId,
@@ -233,6 +234,11 @@ export interface ToolExecutionContext {
    * 缺席 = 快照子节按 R3 降级（version 标 unavailable、命令/MCP 保持磁盘 best-effort）。
    */
   liveBuildSnapshotPort?: LiveBuildSnapshotPort;
+  /**
+   * 话题历史附件与频道回复的 Host 端口（B4）：只在 App 托管会话注入。
+   * 缺席则 ReadTopicResource / ReplyToChannel 报能力缺席的业务失败，不静默假装成功。
+   */
+  topicResourcePort?: TopicResourcePort;
   sessionId: SessionId;
   turnId?: TurnId;
 }

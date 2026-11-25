@@ -99,6 +99,9 @@ function registerRuntimeBuiltInTools(runtime: AgentRuntimeInternal, deps: AgentR
     // offPeakPort 只在 host 下发 offPeakToolEnabled 时注入（灰度/远程门在 host 端），
     // 端口存在即代表曝光允许；subagent 子会话与 automation 同规则不暴露。
     includeOffPeak: Boolean(deps.offPeakPort) && runtime.config.taskType !== "subagent_child",
+    // B4 话题工具：端口在场即注册；与 automation/offPeak 同规则不暴露给 subagent 子会话。
+    includeTopicResource:
+      Boolean(deps.topicResourcePort) && runtime.config.taskType !== "subagent_child",
     // K6 ambient Schedule 工具（specs/ambient-budget-scheduler.md R2/场景 10）：门 =
     // config.ambient.enabled 显式 true（缺省 false——开启是显式用户决策，spec 红线）
     // && 非封闭子会话（F10，批次C：subagent_child 之外，workflow_child 与

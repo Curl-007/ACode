@@ -223,6 +223,7 @@ export type {
   SubagentPort,
   SubagentTaskSnapshot,
   ToolArtifactStorePort,
+  TopicResourcePort,
   ToolCallId,
   VisualizationFragmentStorePort,
   WorkflowPort,

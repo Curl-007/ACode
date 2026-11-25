@@ -132,6 +132,7 @@ export function WorkspaceFileTreeList({
       canOpenLocalFileManager={editorState.canOpenLocalFileManager}
       installedEditors={editorState.installedEditors}
       isRemoteWorkspaceFileTree={editorState.isRemoteWorkspaceFileTree}
+      htmlClickOpensBrowser={editorState.htmlClickOpensBrowser === true}
       remoteTarget={editorState.remoteTarget}
       workspacePath={workspacePath}
       workspaceIdentity={workspaceIdentity}

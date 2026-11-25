@@ -398,13 +398,15 @@ export const ROW_TARGETING_COMMANDS: ReadonlySet<CommandType> = new Set([
 // ── 信封 ──
 export const commandEnvelopeSchema = z.object({
   ttft: localTtftContextSchema.optional(),
+  // Host 可信注入的输入来源（可信 clientMode 派生，盖章覆盖伪造值）；只用于 CLI ambient
+  // 设计模式声明（specs/browser-design-mode-port.md §3.6），缺席即不声明（fail-closed）。
+  inputOrigin: z.enum(["desktop", "mobile"]).optional(),
   // uuid v7，客户端生成，重试不变。
   commandId: z.string(),
   clientId: z.string(),
   // createSession 时为 null。
   sessionId: z.string().nullable(),
-  baseRevision: z.number().optional(),
-  baseLogEpoch: z.string().trim().min(1).optional(),
+  baseRevision: z.number().optional(), baseLogEpoch: z.string().trim().min(1).optional(),
   type: commandTypeSchema,
   payload: z.unknown(),
   // 客户端时钟，仅遥测；服务端不用于任何裁决。

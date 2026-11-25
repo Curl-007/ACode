@@ -5,7 +5,9 @@ import {
   ChevronRight,
   Ellipsis,
   ExternalLink,
+  FileDown,
   Globe,
+  ImageDown,
   LoaderIcon,
   MonitorSmartphone,
   MousePointerClick,
@@ -17,6 +19,8 @@ import {
   TID_BROWSER_BACK_BUTTON,
   TID_BROWSER_DEVTOOLS_BUTTON,
   TID_BROWSER_ELEMENT_PICKER_BUTTON,
+  TID_BROWSER_EXPORT_PDF_ITEM,
+  TID_BROWSER_EXPORT_PNG_ITEM,
   TID_BROWSER_FORWARD_BUTTON,
   TID_BROWSER_LOAD_ERROR,
   TID_BROWSER_LOAD_ERROR_CERT_HINT,
@@ -43,6 +47,10 @@ import {
 export function BrowserToolbar({
   addressValue,
   browserState,
+  canExport = false,
+  isExporting = false,
+  onExportPdf,
+  onExportPng,
   formatMessage,
   onAddressChange,
   onGoBack,
@@ -58,6 +66,11 @@ export function BrowserToolbar({
 }: {
   addressValue: string;
   browserState: BrowserState;
+  /** 导出 PNG / PDF 的可用条件；未提供导出回调时菜单不出现这两项（browser-design-mode-port.md）。 */
+  canExport?: boolean;
+  isExporting?: boolean;
+  onExportPdf?: () => void;
+  onExportPng?: () => void;
   formatMessage: (descriptor: { id: string }) => string;
   onAddressChange: (value: string) => void;
   onGoBack: () => void;
@@ -132,6 +145,9 @@ export function BrowserToolbar({
           browserState.isReady && isDefaultBrowserOpenableUrl(browserState.currentUrl)
         }
         canOpenDevTools={browserState.isReady}
+        canExport={canExport && !isExporting}
+        onExportPdf={onExportPdf}
+        onExportPng={onExportPng}
         formatMessage={formatMessage}
         onOpenExternal={onOpenExternal}
         onOpenDevTools={onOpenDevTools}
@@ -143,12 +159,18 @@ export function BrowserToolbar({
 function BrowserToolbarMoreMenu({
   canOpenDevTools,
   canOpenExternal,
+  canExport,
+  onExportPdf,
+  onExportPng,
   formatMessage,
   onOpenDevTools,
   onOpenExternal,
 }: {
   canOpenDevTools: boolean;
   canOpenExternal: boolean;
+  canExport: boolean;
+  onExportPdf?: () => void;
+  onExportPng?: () => void;
   formatMessage: (descriptor: { id: string }) => string;
   onOpenDevTools: () => void;
   onOpenExternal: () => void;
@@ -178,6 +200,26 @@ function BrowserToolbarMoreMenu({
           <ExternalLink className="size-4" />
           <span>{formatMessage({ id: "browser.openExternal" })}</span>
         </DropdownMenuItem>
+        {onExportPng ? (
+          <DropdownMenuItem
+            data-testid={TID_BROWSER_EXPORT_PNG_ITEM}
+            disabled={!canExport}
+            onSelect={onExportPng}
+          >
+            <ImageDown className="size-4" />
+            <span>{formatMessage({ id: "browser.export.png" })}</span>
+          </DropdownMenuItem>
+        ) : null}
+        {onExportPdf ? (
+          <DropdownMenuItem
+            data-testid={TID_BROWSER_EXPORT_PDF_ITEM}
+            disabled={!canExport}
+            onSelect={onExportPdf}
+          >
+            <FileDown className="size-4" />
+            <span>{formatMessage({ id: "browser.export.pdf" })}</span>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem
           data-testid={TID_BROWSER_DEVTOOLS_BUTTON}
           disabled={!canOpenDevTools}

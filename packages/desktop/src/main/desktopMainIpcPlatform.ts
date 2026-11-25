@@ -71,6 +71,7 @@ import {
 import { createTempTextAttachment } from "./tempTextAttachment.js";
 import { registerDesktopSaveFileIpcHandler } from "./desktopSaveFile.js";
 import { registerDesktopPrintToPdfIpcHandler } from "./desktopPrintToPdf.js";
+import { registerDesktopCaptureBrowserGuestPageIpcHandler } from "./desktopCaptureBrowserGuestPage.js";
 import { registerCuaPipActiveSessionIpc } from "./desktopCuaPipIpc.js";
 import {
   registerDesktopSitePermissionIpcHandlers,
@@ -177,6 +178,9 @@ export function registerPlatformIpcHandlers(options: {
 
   registerDesktopSaveFileIpcHandler(options.logger);
   registerDesktopPrintToPdfIpcHandler(options.logger);
+  // 内置浏览器导出 PNG / 设计元素截图：main 取帧（renderer capturePage 会原生崩溃），
+  // 见 packages/ui/specs/browser-design-mode-port.md。
+  registerDesktopCaptureBrowserGuestPageIpcHandler(options.logger);
   // 三个新平台能力 registrar（specs: embedded-browser-site-permissions /
   // workflow-artifact-materialization / runtime-network-capture）。
   if (options.sitePermissionController) {

@@ -89,6 +89,8 @@ export interface ConversationEditTarget {
   intent: {
     kind: "sendText" | "sendGoalCommand";
     text: string;
+    /** Host 可信输入来源（browser-design-mode-port.md §3.6）：编辑/重试回读兜底。 */
+    inputOrigin?: TurnInputIntentMetadata["inputOrigin"];
     /** 结构化对话引用（specs/conversation-quote-context.md）：编辑/重试回读。 */
     conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
     sourceCommandId?: string;

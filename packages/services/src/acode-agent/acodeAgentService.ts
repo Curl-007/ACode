@@ -5594,6 +5594,16 @@ export function createACodeAgentService(
         });
       }
       let envelope = await buildConversationCommandEnvelope(params, commandClientMode);
+      // 设计模式能力信号（specs/browser-design-mode-port.md §3.6）：inputOrigin 只由可信
+      // commandClientMode 派生并覆盖盖章——renderer 在信封里预置的同名字段永远不是授权。
+      // CLI 只对 desktop 且非 Bot clientId 的输入声明设计模式；缺席即不声明（fail-closed）。
+      envelope = {
+        ...envelope,
+        inputOrigin:
+          commandClientMode === "web-remote-replayable"
+            ? ("mobile" as const)
+            : ("desktop" as const),
+      };
       // TTFT 首版只允许可信桌面本地 continuous，手机/远端透传不能开启本地观测。
       if (
         commandClientMode !== "desktop-continuous" ||

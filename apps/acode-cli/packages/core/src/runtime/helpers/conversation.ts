@@ -1,3 +1,4 @@
+import { isBotInputClientId } from "@acode/shared";
 import { activeSessionMessages, modelMessageContentToText } from "../deps.js";
 import {
   buildPromptAttachmentBlocks,
@@ -111,6 +112,10 @@ export function buildRuntimeUserEntriesFromTurn(
   attachments: ResolvedTurnAttachment[],
   options: {
     browserAmbientContext?: { tabCount: number; currentUrl?: string };
+    /** Host 可信注入的输入来源（clientMode 派生），决定 ambient 块里是否声明设计模式。 */
+    inputOrigin?: "desktop" | "mobile";
+    /** 提交端 clientId（Host 写进命令信封）；Bot 输入是 `bot:` 前缀，Host 也记为 desktop。 */
+    inputClientId?: string;
   } = {},
 ): RuntimeMessageEntry[] {
   const realUserBlocks: ModelMessageContentBlock[] = [];
@@ -143,7 +148,12 @@ export function buildRuntimeUserEntriesFromTurn(
   if (input.length > 0) {
     blocks.push({
       type: "text",
-      text: formatBrowserAmbientUserInput(input, options.browserAmbientContext),
+      text: formatBrowserAmbientUserInput(
+        input,
+        options.browserAmbientContext,
+        // Bot 输入（bot: clientId）虽然 Host 记为 desktop，也不能对 IM 用户声明桌面设计模式。
+        isBotInputClientId(options.inputClientId) ? undefined : options.inputOrigin,
+      ),
     });
   }
   blocks.push(...realUserBlocks, ...pastedImageBlocks);
@@ -160,9 +170,16 @@ export function buildRuntimeUserEntriesFromTurn(
   ];
 }
 
+// 设计模式能力信号（packages/ui/specs/browser-design-mode-port.md §2）：design 技能看到这一行
+// 才提示用户用内置浏览器设计工具；没有（手机远控、Bot 输入、来源未知）就退回「浏览器打开 + 文字描述」。
+// 提示词恒英文（prompt-language-policy R1）。
+const DESIGN_MODE_AMBIENT_LINE =
+  "- Design mode: available. Design tools appear in the in-app browser on design pages (data-acode-design, or local pages with :root CSS variables, data-variant or section.slide; the address bar element picker shows them anywhere): picked elements arrive as web element references with screenshots (Shift-click picks several), and numeric edits in the properties panel (element styles, :root CSS variables) are written straight into local HTML files by the app, so re-read the file before editing it; plus data-variant switching and slide paging.";
+
 function formatBrowserAmbientUserInput(
   input: string,
   context?: { tabCount: number; currentUrl?: string },
+  inputOrigin?: "desktop" | "mobile",
 ): string {
   if (!context || !Number.isInteger(context.tabCount) || context.tabCount <= 0) return input;
   const tabLabel = context.tabCount === 1 ? "tab" : "tabs";
@@ -172,6 +189,10 @@ function formatBrowserAmbientUserInput(
     "# In app browser:",
     `- The user has the in-app browser open with ${context.tabCount} ${tabLabel}.`,
     ...(context.currentUrl ? [`- Current URL: ${context.currentUrl}`] : []),
+    // 设计工具只在桌面窗口里可操作。手机远控、Bot 驱动同一会话时 Host 照样能收集到桌面 IAB 的
+    // ambient state，所以只有 Host 确认是桌面输入（inputOrigin 由可信 clientMode 派生，
+    // 调用方已按 bot: clientId 排除 Bot 输入）才声明。
+    ...(inputOrigin === "desktop" ? [DESIGN_MODE_AMBIENT_LINE] : []),
     "</in-app-browser-context>",
     "",
     "## My request for ACode:",

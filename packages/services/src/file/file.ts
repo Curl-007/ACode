@@ -77,6 +77,17 @@ export interface IFileService {
     transform: "sync-gitignore" | "reset-defaults";
   }): Promise<{ content: string }>;
   writeWorkspaceFileSearchIgnore(params: { rootPath: string; content: string }): Promise<void>;
+  /**
+   * 内置浏览器设计工具写回源码用（packages/ui/specs/browser-design-mode-port.md）：
+   * 只读写 .html / .htm，整份读出（上限 4 MB，严格 UTF-8）。写入带校验：文件内容仍等于
+   * expectedContent 才写，否则返回 written:false，不覆盖 Agent 或别人刚写的内容。
+   */
+  readDesignSourceFile(params: { path: string }): Promise<{ content: string }>;
+  writeDesignSourceFile(params: {
+    path: string;
+    expectedContent: string;
+    content: string;
+  }): Promise<{ written: boolean }>;
 }
 
 export const IFileService = createServiceDescriptor<IFileService>(ServiceChannels.File, {
@@ -98,6 +109,8 @@ export const IFileService = createServiceDescriptor<IFileService>(ServiceChannel
     "readWorkspaceFileSearchIgnore",
     "applyWorkspaceFileSearchIgnoreTransform",
     "writeWorkspaceFileSearchIgnore",
+    "readDesignSourceFile",
+    "writeDesignSourceFile",
   ],
   argumentValidators: {
     searchWorkspaceFiles: (args) => requireObjectFields(args, ["rootPath", "query"]),
@@ -128,6 +141,9 @@ export const IFileService = createServiceDescriptor<IFileService>(ServiceChannel
       requireObjectFields(args, ["rootPath", "transform"]),
     writeWorkspaceFileSearchIgnore: (args) =>
       requireObjectFields(args, ["rootPath", "content"]),
+    readDesignSourceFile: (args) => requireObjectFields(args, ["path"]),
+    writeDesignSourceFile: (args) =>
+      requireObjectFields(args, ["path", "expectedContent", "content"]),
   },
 });
 

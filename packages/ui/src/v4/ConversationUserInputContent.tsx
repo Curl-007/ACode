@@ -4,6 +4,7 @@ import {
   Cable,
   GoalIcon,
   MessagesSquare,
+  MousePointerClick,
   ScrollText,
   SquareSlash,
   WandSparkles,
@@ -109,6 +110,16 @@ function V4UserInputMention({
     return (
       <span className={mentionClassName("sessions")}>
         <MessagesSquare aria-hidden="true" className="size-4 shrink-0" />
+        {part.label}
+      </span>
+    );
+  }
+
+  if (part.type === "element") {
+    // 设计模式点选的页面元素：与输入框里的元素 token 同样式（browser-design-mode-port.md）
+    return (
+      <span className={mentionClassName("elements")}>
+        <MousePointerClick aria-hidden="true" className="size-4 shrink-0" />
         {part.label}
       </span>
     );

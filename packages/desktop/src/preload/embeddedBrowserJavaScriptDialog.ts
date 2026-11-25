@@ -1,11 +1,17 @@
 import { contextBridge, ipcRenderer } from "electron";
 import { PlatformChannels } from "@acode/shared";
 import { installEmbeddedBrowserWheelForwarding } from "./embeddedBrowserWheel.js";
+import { installEmbeddedBrowserDesignBridge } from "./embeddedBrowserDesignBridge.js";
 
 const BRIDGE_KEY = "__acodeEmbeddedBrowserJavaScriptDialog__";
 
 if (typeof window !== "undefined") {
   installEmbeddedBrowserWheelForwarding(window, (channel, payload) => {
+    ipcRenderer.sendToHost(channel, payload);
+  });
+  // 设计运行时页面事件 + 真实 Cmd/Ctrl+Z 转发（packages/ui/specs/browser-design-mode-port.md）：
+  // 与 wheel 转发共用同一 sendToHost 通道注册表，校验在 embeddedBrowserDesignBridge。
+  installEmbeddedBrowserDesignBridge(window, (channel, payload) => {
     ipcRenderer.sendToHost(channel, payload);
   });
 }

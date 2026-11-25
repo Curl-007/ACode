@@ -31,6 +31,8 @@ import {
 import { toast } from "@/components/ui/toast.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
+import { useSettings } from "@/hooks/useSettingService.js";
+import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
 import {
   TID_WORKSPACE_FILE_TREE_PANEL,
@@ -100,6 +102,8 @@ export function WorkspaceFileTree({
 }: WorkspaceFileTreeProps) {
   const { intl } = useACodeIntl();
   const platform = usePlatform();
+  // 单击 HTML 打开方式是本机界面偏好，固定读本机 base host 设置（browser-design-mode-port.md）。
+  const { settings: localSettings } = useSettings({ services: useBaseWorkspaceServices() });
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const pendingActivePreviewRevealPathRef = useRef<string | null>(null);
@@ -601,6 +605,7 @@ export function WorkspaceFileTree({
     installedEditors: availableEditors,
     isRemoteWorkspaceFileTree,
     remoteTarget,
+    htmlClickOpensBrowser: localSettings?.fileTreeHtmlClickOpensBrowser === true,
   };
 
   return (

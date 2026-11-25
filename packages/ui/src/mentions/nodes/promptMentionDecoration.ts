@@ -16,6 +16,7 @@ import {
   SKILL_MENTION_ICON_NODE,
   SUBAGENT_MENTION_ICON_NODE,
   WHITEBOARD_MENTION_ICON_NODE,
+  ELEMENT_MENTION_ICON_NODE,
   WORKFLOW_COMMAND_MENTION_ICON_NODE,
   type MentionLucideIconNode,
 } from "@/mentions/nodes/mentionIconDom.js";
@@ -91,7 +92,9 @@ export function decoratePromptMention(
           ? SESSION_MENTION_ICON_NODE
           : category === "whiteboards"
             ? WHITEBOARD_MENTION_ICON_NODE
-            : command === "goal"
+            : category === "elements"
+              ? ELEMENT_MENTION_ICON_NODE
+              : command === "goal"
               ? GOAL_COMMAND_MENTION_ICON_NODE
               : command === "workflow"
                 ? WORKFLOW_COMMAND_MENTION_ICON_NODE

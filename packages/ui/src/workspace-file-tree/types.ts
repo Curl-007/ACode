@@ -44,6 +44,8 @@ export interface WorkspaceFileTreeEditorState {
   installedEditors: EditorInfo[];
   isRemoteWorkspaceFileTree: boolean;
   remoteTarget?: OpenInEditorRemoteTarget;
+  /** 单击本地 .html/.htm 在内置浏览器打开（默认关闭的本机偏好；browser-design-mode-port.md）。 */
+  htmlClickOpensBrowser?: boolean;
 }
 
 export type WorkspaceFileGitStatusLabels = Record<WorkspaceFileGitStatus, string>;

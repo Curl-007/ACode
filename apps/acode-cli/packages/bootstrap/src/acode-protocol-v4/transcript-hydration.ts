@@ -411,6 +411,8 @@ function inputIntentOfMessage(message: MessageWithParts): TurnInputIntentMetadat
         ? { fallbackReasonCode: value.delivery.fallbackReasonCode }
         : {}),
       ...(value.attachments.length > 0 ? { attachmentRefs: value.attachments } : {}),
+      // 输入来源冷热同形（browser-design-mode-port.md §3.6）：冷恢复后 ambient 设计模式声明一致。
+      ...(value.inputOrigin ? { inputOrigin: value.inputOrigin } : {}),
       // 结构化引用冷热同形（specs/conversation-quote-context.md §4）。
       ...(value.conversationQuotes ? { conversationQuotes: value.conversationQuotes } : {}),
       ...(value.provenance ? { provenance: value.provenance } : {}),

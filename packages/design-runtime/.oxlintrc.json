@@ -1,0 +1,15 @@
+{
+  // pageRuntime 经 .toString() 注入 guest 页面，函数体必须单文件自包含
+  //（架构例外 design-runtime-page-script 同源理由，packages/ui/specs/browser-design-mode-port.md §3.7）；
+  // 仅关闭 max-lines，其余规则照常生效。tests/ 是第一方测试，根配置已豁免。
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../.oxlintrc.json"],
+  "overrides": [
+    {
+      "files": ["src/pageRuntime.ts"],
+      "rules": {
+        "max-lines": "off"
+      }
+    }
+  ]
+}

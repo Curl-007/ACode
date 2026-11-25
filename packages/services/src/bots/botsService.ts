@@ -54,6 +54,7 @@ import {
   type BotOutboundMessage,
   type BotPendingElicitation,
   type BotStructuredElicitationResponse,
+  formatBotInputClientId,
   isFeishuBotProvider,
   type BotProvider,
   type BotProviderCallbackResult,
@@ -5001,6 +5002,14 @@ export function createBotsService(
           content,
           attachments: attachments.length > 0 ? attachments : undefined,
           botDeliveryTarget,
+          // Bot 输入统一带 bot: 前缀 clientId（specs/browser-design-mode-port.md §3.6）：
+          // Host 的 inputOrigin 对 Bot 也是 desktop，CLI 据此识别 Bot 输入，
+          // 不对 IM 用户声明桌面才有的设计模式。
+          clientId: formatBotInputClientId({
+            botId: actor.botId,
+            chatId: actor.chatId?.trim() || actor.providerUserId,
+            senderId: actor.providerUserId,
+          }),
           modelSelection,
         }),
       )

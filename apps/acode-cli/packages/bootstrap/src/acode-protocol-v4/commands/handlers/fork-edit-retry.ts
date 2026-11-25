@@ -358,6 +358,8 @@ async function startCanonicalIntent(
             editTarget.intent.conversationQuotes)
           : editTarget.intent.conversationQuotes,
       text: editTarget.intent.text,
+      // 新信封的可信 inputOrigin 优先（fromCanonical 内合并）；这里带上原 intent 的来源兜底。
+      ...(editTarget.intent.inputOrigin ? { inputOrigin: editTarget.intent.inputOrigin } : {}),
       sourceCommandId: editTarget.intent.sourceCommandId,
       clientId: editTarget.intent.clientId,
       queueItemId: editTarget.intent.queueItemId,

@@ -247,6 +247,25 @@ export interface BotActor {
   providerContextToken?: string;
 }
 
+/**
+ * Bot 输入的命令信封 clientId 前缀。CLI 据此识别 Bot 输入：Host 的 inputOrigin 对 Bot 也记为
+ * desktop（Bot 驱动的是桌面会话），不能对 IM 用户声明桌面才有的设计模式
+ *（packages/ui/specs/browser-design-mode-port.md §3.6）。
+ */
+export const BOT_INPUT_CLIENT_ID_PREFIX = "bot:";
+
+export function formatBotInputClientId(input: {
+  botId: string;
+  chatId: string;
+  senderId: string;
+}): string {
+  return `${BOT_INPUT_CLIENT_ID_PREFIX}${input.botId}:${input.chatId}:${input.senderId}`;
+}
+
+export function isBotInputClientId(clientId: string | null | undefined): boolean {
+  return clientId?.startsWith(BOT_INPUT_CLIENT_ID_PREFIX) === true;
+}
+
 export type BotInboundAttachmentKind = "image" | "audio" | "video" | "file";
 
 export interface BotInboundAttachment {

@@ -72,6 +72,7 @@ export function WorkspaceFileTreeRowView({
   onToggleDirectory,
   onOpenPreview,
   onOpenBrowserUrl,
+  htmlClickOpensBrowser = false,
   onKeyDown,
 }: {
   layout?: "absolute" | "static";
@@ -92,6 +93,7 @@ export function WorkspaceFileTreeRowView({
   onToggleDirectory: (row: WorkspaceFileTreeRow) => void;
   onOpenPreview: (row: WorkspaceFileTreeRow) => void;
   onOpenBrowserUrl?: (url: string) => void;
+  htmlClickOpensBrowser?: boolean;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>, row: WorkspaceFileTreeRow) => void;
 }) {
   const platform = usePlatform();
@@ -147,8 +149,12 @@ export function WorkspaceFileTreeRowView({
       // 点击时只保留选中能力，避免继续打开预览导致文件读取失败。
       return;
     }
-    // 文件树单击文件之前只更新选中态，必须双击才打开预览。
-    // 这里让文件和目录都保持“单击执行主要动作”：目录展开，文件预览。
+    // 开了「单击 HTML 在内置浏览器打开」时本地 .html 单击进浏览器；条件与右键菜单相同（browser-design-mode-port.md）。
+    if (htmlClickOpensBrowser && canOpenInBrowser) {
+      handleOpenInBrowser();
+      return;
+    }
+    // 文件和目录都保持“单击执行主要动作”：目录展开，文件预览。
     onOpenPreview(row);
   };
   const handleCopyAbsolutePath = async () => {
@@ -190,11 +196,7 @@ export function WorkspaceFileTreeRowView({
   };
   const handleOpenInBrowser = () => {
     const url = createWorkspaceFileTreeHtmlBrowserUrl(row);
-    if (!url) {
-      return;
-    }
-
-    onOpenBrowserUrl?.(url);
+    if (url) onOpenBrowserUrl?.(url);
   };
   const handleRevealInFileManager = async () => {
     if (wslFileManagerEditor) {

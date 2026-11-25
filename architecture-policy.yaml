@@ -233,6 +233,19 @@ modules:
       [packages/model-option-map/src/contract.ts, packages/model-option-map/src/index.ts]
     layers: { domain: "." }
     layerOrder: [domain]
+  # design-runtime：内置浏览器设计模式注入页面的运行时（上游 v4 移植 C4，
+  # packages/ui/specs/browser-design-mode-port.md）。纯 TS 包：页面脚本经 .toString()
+  # 序列化注入 guest，宿主侧只有解析/纯函数与 parse5 源码改写；无 React、无宿主依赖。
+  # 单层 app：sourceEdit 引 parse5（第三方 IO 无关解析器），与 harness-sdk 同款声明。
+  - id: design-runtime
+    roots: [packages/design-runtime/src]
+    managed: true
+    owner: browser
+    requires: []
+    publicEntrypoints:
+      [packages/design-runtime/src/index.ts, packages/design-runtime/src/contract.ts]
+    layers: { app: "." }
+    layerOrder: [app]
   - id: acode-cua
     roots: [packages/acode-cua]
     managed: true
@@ -514,3 +527,11 @@ exceptions:
     rule: max-file-lines
     paths:
       - apps/acode-cli/packages/design-plugin/skills/**
+  # design-runtime 页面运行时（上游 v4 移植 C4，packages/ui/specs/browser-design-mode-port.md §3.7）：
+  # installDesignRuntime 经 .toString() 序列化注入 guest 页面，函数体必须自包含（只能用参数与页面全局），
+  # 640 行单函数不可按行数机械拆分；逐字移植资产拆分会偏离上游、阻碍后续同步。无到期日：
+  # 随上游版本整体替换，上游同步时重新核对。elementInspector.ts（399 行）在上限内不登记。
+  - id: design-runtime-page-script
+    rule: max-file-lines
+    paths:
+      - packages/design-runtime/src/pageRuntime.ts

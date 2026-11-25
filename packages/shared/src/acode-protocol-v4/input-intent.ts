@@ -43,6 +43,9 @@ export const conversationInputIntentSchema = z
     sourceCommandId: z.string().min(1),
     queueItemId: z.string().min(1),
     clientId: z.string().min(1),
+    // Host 可信注入的输入来源；随 intent 贯穿冷热两路（queueItemSchema 由本 schema extend，
+    // 队列提升自动保留）。消费方仅 CLI ambient 设计模式声明，见 browser-design-mode-port.md §3.6。
+    inputOrigin: z.enum(["desktop", "mobile"]).optional(),
     // compact 是可排队的维护意图；消费时走 compact lifecycle，不投影为 user row。
     kind: z.enum(["sendText", "sendGoalCommand", "compact"]),
     text: z.string(),

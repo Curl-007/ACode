@@ -23,6 +23,7 @@ import { invalidateDeferredDraftSessionForSkillChange } from "@/lib/acodeDraftSk
 import { logger } from "@/logger.js";
 import { SettingsGroupCard, SettingsRow } from "@/settings/SettingsPageParts.js";
 import { EmbeddedBrowserSitePermissionsCard } from "@/settings/EmbeddedBrowserSitePermissionsCard.js";
+import { FileTreeHtmlOpenSetting } from "@/settings/FileTreeHtmlOpenSetting.js";
 import { usePluginManagementStore } from "@/store/pluginManagementStore.js";
 import { useSkillStore } from "@/store/skillStore.js";
 import { formatImportSummary } from "./browserImportSummary.js";
@@ -270,6 +271,8 @@ export function BrowserSettingsSection({
         </SettingsGroupCard>
       </section>
 
+      {/* 文件树 HTML 打开方式只在桌面端有内置浏览器时有意义（分区壳在组件内，browser-design-mode-port.md）。 */}
+      {isDesktop ? <FileTreeHtmlOpenSetting /> : null}
       {/* 证书策略只在桌面端有内置浏览器时可配；改动由 main 在启动时装到 Session，需重启生效。 */}
       {isDesktop ? (
         <section className="space-y-3">

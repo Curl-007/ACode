@@ -3,7 +3,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { APP_RUNTIME_PREFERENCES_CHANGED_BROADCAST_CHANNEL, type AppSettings } from "@acode/shared";
-import type { ISettingService } from "@acode/services";
+import type { IServiceAccessor, ISettingService } from "@acode/services";
 import { useServices } from "./useServices.js";
 import { usePlatform } from "./usePlatform.js";
 
@@ -104,9 +104,17 @@ async function refreshSettingsStore(settingService: ISettingService | undefined)
   return store.inflightRefresh;
 }
 
-/** 获取和更新应用设置 */
-export function useSettings() {
-  const { botsService, broadcastService, settingService, acodeAgentService } = useServices();
+/**
+ * 获取和更新应用设置。
+ * services（上游 v4 移植 C4，browser-design-mode-port.md）：设置行可在远端 workspace 的
+ * ServiceProvider 下渲染；本机界面偏好（fileTreeHtmlClickOpensBrowser 等）必须固定读写
+ * 本机 base host 的设置，显式传 useBaseWorkspaceServices() 而不是隐式取当前 context。
+ * store 本就按 settingService 实例隔离，传不同实例即读写不同 Environment。
+ */
+export function useSettings(options: { services?: IServiceAccessor } = {}) {
+  const contextualServices = useServices();
+  const { botsService, broadcastService, settingService, acodeAgentService } =
+    options.services ?? contextualServices;
   const platform = usePlatform();
   const settingsStore = getSettingsStore(settingService);
   const [snapshot, setSnapshot] = useState<SettingsSnapshot>(settingsStore.snapshot);

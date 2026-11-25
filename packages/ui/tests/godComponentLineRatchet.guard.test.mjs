@@ -64,7 +64,9 @@ const REGISTERED_LINE_CAPS = {
   // 2026-10-28 batch-5 外迁（单美元公式归一化 + 文件链接目标族 → messageMarkdownMath.ts / messageFileLinkTargets.ts；删除死代码 knownExtensionlessFileNames）：1691 → 1337。
   "components/ai-elements/message.tsx": 1337,
   // 2026-10-28 batch-5 外迁（提交/别名纯决策 + 编辑器动作族 → lexical-chat-input/ 两叶子）：1517 → 1105。
-  "LexicalChatInput.tsx": 1105,
+  // 2026-11-25 上游 v4 移植 C4（browser-design-mode-port.md）：extraPlugins 接缝 +4 行
+  //（设计模式元素 token 同步插件挂进同一 LexicalComposer），合法功能成本，显式上调 1105→1109。
+  "LexicalChatInput.tsx": 1109,
   // 2026-10-29 batch-6 外迁（弹窗族 → git-action-menu/ 四叶子：dialogsModel + GitCommitDialog + GitCommitDialogBody + GitPushDialog）：1398 → 628。
   // 2026-10-30 batch-7 编排收口（trigger 状态机 + mutation 编排 → useGitActionMenuController + useGitActionMenuCommitDialog + gitActionMenuCommitFlow）：628 → 188，**已跌破 400，从本表移除**。
   // 2026-10-29 batch-6 外迁（纯决策 models + 侧栏/新建/详情三面板 → BotsDialog/ 四叶子）：1434 → 1177。

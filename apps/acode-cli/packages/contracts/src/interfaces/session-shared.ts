@@ -98,6 +98,12 @@ export type SyntheticUserMessageSource = (typeof SYNTHETIC_USER_MESSAGE_SOURCES)
 export interface TurnInputIntentMetadata {
   planEnabled?: boolean;
   /**
+   * Host 可信注入的输入来源（由可信 clientMode 派生，见 services 侧盖章）。
+   * 唯一消费方：CLI ambient 块是否声明桌面设计模式
+   *（packages/ui/specs/browser-design-mode-port.md §3.6）；缺席即不声明。
+   */
+  inputOrigin?: "desktop" | "mobile";
+  /**
    * 结构化对话引用（specs/conversation-quote-context.md）：admission 固定的选区材料，
    * 只在模型边界转 <conversation_quote>，不污染 canonical 正文。形状与 shared
    * conversationQuoteSchema 一致（contracts 不引 v4 面，此处结构化重复字段为协议无关声明）。

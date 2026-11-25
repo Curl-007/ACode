@@ -909,6 +909,8 @@ interface LexicalChatInputProps {
   appSlashCommands?: readonly AppSlashCommand[];
   /** mention（@/#）面板开关。v4 数据面未就绪时显式关闭，入口保留。 */
   enableMentionPanel?: boolean;
+  /** 调用方额外挂在同一个 LexicalComposer 里的插件（如设计模式元素 token 同步） */
+  extraPlugins?: React.ReactNode;
 }
 
 const EDITOR_THEME = {
@@ -939,6 +941,7 @@ export function LexicalChatInput({
   excludedSlashCommandNames,
   appSlashCommands,
   enableMentionPanel = true,
+  extraPlugins,
 }: LexicalChatInputProps) {
   const inputMountedAtRef = useRef(Date.now());
   const lastReadyLogKeyRef = useRef<string | null>(null);
@@ -1094,6 +1097,7 @@ export function LexicalChatInput({
             onWhiteboardMentionSelected={onWhiteboardMentionSelected}
           />
         ) : null}
+        {extraPlugins}
       </LexicalComposer>
     </div>
   );

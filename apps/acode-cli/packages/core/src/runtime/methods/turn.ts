@@ -534,6 +534,13 @@ export async function executeTurnCommand(
               resolvedAttachments,
               {
                 browserAmbientContext: options?.browserAmbientContext,
+                // 设计模式能力信号只认 Host 在 v4 信封里可信注入、admission 固定进 intent 的
+                // inputOrigin（specs/browser-design-mode-port.md §3.6）；旧 session/send 回退
+                // 路径没有 intent.inputOrigin，缺席即不声明（fail-closed）。
+                ...(options?.intent?.inputOrigin
+                  ? { inputOrigin: options.intent.inputOrigin }
+                  : {}),
+                ...(options?.intent?.clientId ? { inputClientId: options.intent.clientId } : {}),
               },
             ).map((entry) => {
               const metadata = runtimeInputMetadata(options?.inputPresentation);

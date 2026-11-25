@@ -31,6 +31,8 @@ export function BrowserViewportSurface({
   isEmptyBrowserState,
   isComposed,
   isResponsiveMode,
+  designCanvas = false,
+  designStage = false,
   isViewportEmulated = isResponsiveMode,
   onRetryGuest,
   onRetryLoad,
@@ -51,6 +53,10 @@ export function BrowserViewportSurface({
   isEmptyBrowserState: boolean;
   isComposed: boolean;
   isResponsiveMode: boolean;
+  /** 设计稿页面：深色点阵画布（自由尺寸下可见） */
+  designCanvas?: boolean;
+  /** 舞台式设计稿：页面整页底色已在预览里透明，去掉视口外框与 webview 白底 */
+  designStage?: boolean;
   isViewportEmulated?: boolean;
   onRetryGuest: () => void;
   onRetryLoad: () => void;
@@ -104,6 +110,8 @@ export function BrowserViewportSurface({
       ) : null}
       <ResponsiveBrowserViewport
         active={isResponsiveMode}
+        designCanvas={designCanvas}
+        designStage={designStage}
         desktopZoomFactor={desktopZoomFactor}
         isComposed={isComposed}
         onResize={onViewportResize}
@@ -168,7 +176,8 @@ export function BrowserViewportSurface({
             style={{
               // 网页画布默认按浏览器语义使用白色；这里只设置 webview 节点底色，
               // 不增加覆盖层，也不向 guest 页面注入或覆盖任何样式。
-              backgroundColor: "#fff",
+              // 舞台式设计稿例外：页面底色已透明，白底会重新垫出一块「页面」
+              backgroundColor: designStage ? "transparent" : "#fff",
               // Electron guest surface 可能早于 Tailwind hidden 类完成首次合成，
               // 导致新 tab 闪一帧白色；创建期内联 visibility 可封住该时序窗口。
               ...(isEmptyBrowserState ? { visibility: "hidden" as const } : {}),

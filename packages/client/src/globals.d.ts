@@ -119,6 +119,10 @@ declare global {
       ): Promise<import("@acode/shared").SaveFileResult>;
       /** 将当前页面的 print 媒体版面导出为 PDF（Chromium 打印引擎，矢量文本） */
       printPageToPdf?(): Promise<import("@acode/shared").PrintPageToPdfResult>;
+      /** 在 main 截取内置浏览器 guest 当前视口为 PNG（renderer 侧 <webview>.capturePage 会崩溃） */
+      captureBrowserGuestPage?(
+        payload: import("@acode/shared").CaptureBrowserGuestPageRequest,
+      ): Promise<import("@acode/shared").CaptureBrowserGuestPageResult>;
       createTempTextAttachment(
         payload: CreateTempTextAttachmentRequest,
       ): Promise<CreateTempTextAttachmentResult>;

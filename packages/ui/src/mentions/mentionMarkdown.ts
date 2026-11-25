@@ -86,6 +86,17 @@ export function buildSessionMentionMarkdown(sessionId: string, label?: string): 
 }
 
 // Plugin 引用的 canonical 持久化载体：
+/**
+ * 内置浏览器设计模式点选的页面元素：`[@名称](acode-element://引用 id)`。
+ * id 与消息末尾网页元素块里的 `Reference: acode-element://…` 一致，模型据此把正文里的指代对到元素
+ *（上游 v4 移植 C4，browser-design-mode-port.md）。
+ */
+export const ELEMENT_MENTION_SCHEME = "acode-element://";
+
+export function buildElementMentionMarkdown(label: string, referenceId: string): string {
+  return `[${escapeMarkdownLabel(`@${label}`)}](${ELEMENT_MENTION_SCHEME}${escapeMarkdownDestination(referenceId)})`;
+}
+
 // `[@Label](plugin://stable-id)`。身份只在 destination；label 仅用于展示。
 export function buildPluginMentionMarkdown(label: string, pluginId: string): string {
   return `[${escapeMarkdownLabel(`@${label}`)}](plugin://${escapeMarkdownDestination(pluginId)})`;
@@ -99,7 +110,8 @@ type MentionTextPart =
   | { type: "command"; label: string }
   | { type: "subagent"; label: string }
   | { type: "session"; label: string }
-  | { type: "plugin"; label: string; pluginId?: string };
+  | { type: "plugin"; label: string; pluginId?: string }
+  | { type: "element"; label: string };
 
 const PLUGIN_STABLE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
@@ -189,6 +201,8 @@ export function parseMentionMarkdown(content: string): MentionTextPart[] {
     }
     if (/^#sess_[a-zA-Z0-9._-]+$/.test(destination)) {
       parts.push({ type: "session", label: label.startsWith("#") ? label.slice(1) : label });
+    } else if (destination.startsWith(ELEMENT_MENTION_SCHEME)) {
+      parts.push({ type: "element", label: label.startsWith("@") ? label.slice(1) : label });
     } else if (destination.startsWith("plugin://")) {
       // Plugin 引用链接绝不能落入 file 分支或被当外链处理；
       // 发送后曾只保留 label，消息层失去 stable ID，只能固定显示兜底图标。

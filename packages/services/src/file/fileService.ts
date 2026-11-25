@@ -13,6 +13,7 @@ import type {
 import { getMediaPreviewFormat, resolveWorkspaceKey } from "@acode/shared";
 import { packWorkspaceFileEntries } from "@acode/shared/workspaceFileEntriesCodec";
 import type { IFileService, WorkspaceFileSearchParams } from "./file.js";
+import { readDesignSource, writeDesignSource } from "./designSource.js";
 import { WORKSPACE_FILE_SEARCH_DISPLAY_CAP } from "@acode/shared/workspaceFileSearch";
 import { buildHostFileSearchCandidates, searchHostFileCandidates } from "./workspaceFileSearch.js";
 import {
@@ -677,6 +678,17 @@ export function createFileService(options: CreateFileServiceOptions = {}): IFile
       content: string;
     }): Promise<void> {
       await writeWorkspaceFileSearchIgnore(params.rootPath, params.content);
+    },
+    // 设计工具源码读写：语义与双锁串行在 designSource.ts（browser-design-mode-port.md）。
+    async readDesignSourceFile(params: { path: string }): Promise<{ content: string }> {
+      return { content: await readDesignSource(params.path) };
+    },
+    async writeDesignSourceFile(params: {
+      path: string;
+      expectedContent: string;
+      content: string;
+    }): Promise<{ written: boolean }> {
+      return writeDesignSource(params);
     },
   };
 }

@@ -88,6 +88,7 @@ export function ChatPromptEditor({
   excludedSlashCommandNames,
   appSlashCommands,
   enableMentionPanel,
+  extraPlugins,
 }: {
   workspacePath: string;
   workspaceIdentity?: string;
@@ -148,6 +149,8 @@ export function ChatPromptEditor({
   appSlashCommands?: readonly AppSlashCommand[];
   /** mention 面板开关（透传 LexicalChatInput）。 */
   enableMentionPanel?: boolean;
+  /** 额外挂进编辑器的 Lexical 插件（透传 LexicalChatInput；设计模式元素 token 同步）。 */
+  extraPlugins?: ReactNode;
 }) {
   const { intl } = useACodeIntl();
   const toolbarRef = useComposerToolbarFit();
@@ -384,6 +387,7 @@ export function ChatPromptEditor({
           excludedSlashCommandNames={excludedSlashCommandNames}
           appSlashCommands={appSlashCommands}
           enableMentionPanel={enableMentionPanel}
+          extraPlugins={extraPlugins}
         />
         <div ref={toolbarRef} className="group/toolbar flex items-end gap-3">
           <div className="flex min-w-0 flex-1 items-center" data-composer-leading-actions>

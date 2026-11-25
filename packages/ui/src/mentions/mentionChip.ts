@@ -21,7 +21,7 @@ export function getPromptMentionVariantClassName(category: MentionCategory): str
   if (category === "plugins") {
     return "text-plugin-node-foreground";
   }
-  if (category === "whiteboards") {
+  if (category === "whiteboards" || category === "elements") {
     return "text-file-node-foreground";
   }
   return "text-file-node-foreground";

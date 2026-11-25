@@ -527,6 +527,12 @@ importers:
         specifier: ^7.3.5
         version: 7.3.7(@types/node@24.12.2)(jiti@2.6.1)(lightningcss@1.33.0)(tsx@4.21.0)(yaml@2.9.0)
 
+  apps/acode-cli/packages/design-plugin:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.12.2
+
   apps/acode-cli/packages/documents-plugin: {}
 
   apps/acode-cli/packages/dynamic-workflow:
@@ -752,6 +758,16 @@ importers:
       '@acode/shared':
         specifier: workspace:*
         version: link:../shared
+    devDependencies:
+      typescript:
+        specifier: ^6.0.2
+        version: 6.0.2
+
+  packages/design-runtime:
+    dependencies:
+      parse5:
+        specifier: 7.3.0
+        version: 7.3.0
     devDependencies:
       typescript:
         specifier: ^6.0.2
@@ -1157,6 +1173,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@acode/design-runtime':
+        specifier: workspace:*
+        version: link:../design-runtime
       '@acode/provider':
         specifier: workspace:*
         version: link:../provider

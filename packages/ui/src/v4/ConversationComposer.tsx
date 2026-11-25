@@ -138,6 +138,15 @@ import {
 } from "@/v4/composer/composerPromptContexts.js";
 import { useCodeCommentContexts } from "@/v4/composer/useCodeCommentContexts.js";
 import { useWebElementContexts } from "@/v4/composer/useWebElementContexts.js";
+import {
+  webElementScreenshotFiles,
+  type WebElementContextComposerAttachment,
+} from "@/lib/webElementContext.js";
+import { ElementMentionSyncPlugin } from "@/v4/composer/ElementMentionSyncPlugin.js";
+import {
+  useContextImageAttachments,
+  type ContextImageAttachmentsOptions,
+} from "@/v4/composer/useContextImageAttachments.js";
 import { usePptxElementReferences } from "@/v4/composer/usePptxElementReferences.js";
 import { PptxElementReferenceChip } from "@/v4/composer/PptxElementReferenceChip.js";
 import { useOpenPptxElementReference } from "@/v4/composer/useOpenPptxElementReference.js";
@@ -485,6 +494,9 @@ function formatAttachmentLineCount(attachment: ChatComposerAttachment, locale: s
   return formatter.format(typeof attachment.lineCount === "number" ? attachment.lineCount : 0);
 }
 
+const WEB_ELEMENT_CONTEXT_IMAGE_OPTIONS: ContextImageAttachmentsOptions<WebElementContextComposerAttachment> =
+  { toFiles: webElementScreenshotFiles, removeStrategy: "attached" };
+
 function ConversationComposerImpl({
   snapshot,
   sessionId = null,
@@ -695,8 +707,9 @@ function ConversationComposerImpl({
   const {
     contexts: webElementContexts,
     hasContexts: hasWebElementContexts,
-    removeContext: removeWebElementContext,
-    clearContexts: clearWebElementContexts,
+    removeContextByUser: removeWebElementContextByUser,
+    clearContextsByUser: clearWebElementContextsByUser,
+    removeSentContexts: removeSentWebElementContexts,
   } = useWebElementContexts({
     workspacePath,
     workspaceIdentity,
@@ -705,6 +718,44 @@ function ConversationComposerImpl({
     listenAddToChatEvents: listenAddToChatEvents && !disabled,
     scopeId: draftScopeId,
   });
+  // 设计模式点选的元素（inline）在正文里是元素 token；普通网页「选择元素」的仍是输入框上方的元素标签
+  //（上游 v4 移植 C4，browser-design-mode-port.md）。
+  const [inlineWebElementContexts, pillWebElementContexts] = useMemo(() => {
+    const inline: WebElementContextComposerAttachment[] = [];
+    const pill: WebElementContextComposerAttachment[] = [];
+    for (const context of webElementContexts) (context.inline ? inline : pill).push(context);
+    return [inline, pill];
+  }, [webElementContexts]);
+  const elementMentions = useMemo(
+    () =>
+      inlineWebElementContexts.map((context) => ({
+        id: context.id,
+        label: context.accessibleName || context.text || context.tagName.toLowerCase(),
+      })),
+    [inlineWebElementContexts],
+  );
+  const elementMentionPlugin = useMemo(
+    () => (
+      <ElementMentionSyncPlugin
+        mentions={elementMentions}
+        onRemovedByUser={(ids) => ids.forEach(removeWebElementContextByUser)}
+      />
+    ),
+    [elementMentions, removeWebElementContextByUser],
+  );
+  // 元素 token 的截图 → 本 composer 的图片附件（预上传、随消息发出），不在附件行出缩略图：
+  // 正文里已经有 token。token 覆盖/删除/切会话时撤掉。普通网页的元素卡片不带截图。
+  const webElementScreenshotIds = useContextImageAttachments(
+    inlineWebElementContexts,
+    attachmentsApi,
+    WEB_ELEMENT_CONTEXT_IMAGE_OPTIONS,
+  );
+  // 上传失败的截图照常显示：失败会挡住发送，藏起来用户就看不到原因和重试入口
+  const isHiddenWebElementScreenshot = useCallback(
+    (attachment: { id: string; uploadStatus?: string }) =>
+      webElementScreenshotIds.has(attachment.id) && attachment.uploadStatus !== "failed",
+    [webElementScreenshotIds],
+  );
   const {
     references: pptxElementReferences,
     hasReferences: hasPptxElementReferences,
@@ -1351,7 +1402,7 @@ function ConversationComposerImpl({
         attachmentsApi.clearAttachments(submittedAttachmentIds);
         // 与附件相同，只移除本次冻结的引用；等待期间新加入的引用属于下一条消息。
         currentCodeCommentContexts.forEach(removeCodeCommentContext);
-        currentWebElementContexts.forEach((context) => removeWebElementContext(context.id));
+        removeSentWebElementContexts(currentWebElementContexts.map((context) => context.id));
         currentPptxElementReferences.forEach((reference) =>
           removePptxElementReference(reference.id),
         );
@@ -1384,7 +1435,7 @@ function ConversationComposerImpl({
       removeCodeCommentContext,
       removeConversationSelectionReference,
       removePptxElementReference,
-      removeWebElementContext,
+      removeSentWebElementContexts,
       sessionId,
       snapshotDraftOfEditor,
       updateText,
@@ -1573,10 +1624,14 @@ function ConversationComposerImpl({
   const { openImagePreviewForSrc, openPdfPreview, attachmentPreviewDialogs } =
     useComposerAttachmentPreview(composerMediaPreviewItems);
   const topContentNode = useMemo(() => {
+    // 元素 token 的截图是隐藏附件：只剩它们时整行不渲染，否则卡片的 gap 会在截图晚到时把输入框撑高一截
+    const hasVisibleComposerAttachments = composerAttachments.some(
+      (item) => !isHiddenWebElementScreenshot(item),
+    );
     if (
-      composerAttachments.length === 0 &&
+      !hasVisibleComposerAttachments &&
       codeCommentContexts.length === 0 &&
-      webElementContexts.length === 0 &&
+      pillWebElementContexts.length === 0 &&
       pptxElementReferences.length === 0 &&
       conversationSelectionReferences.length === 0
     ) {
@@ -1584,7 +1639,7 @@ function ConversationComposerImpl({
     }
     return (
       <div className="flex max-w-full flex-col items-start gap-2">
-        {composerAttachments.length > 0 ? (
+        {hasVisibleComposerAttachments ? (
           <Attachments
             variant="inline"
             className="flex max-w-full flex-wrap gap-2"
@@ -1639,11 +1694,12 @@ function ConversationComposerImpl({
                   }
                   data-testid={testId(TID_V4_ATTACHMENT, attachment.id)}
                   data-upload-status={attachment.uploadStatus}
-                  className={
+                  className={cn(
                     isMediaAttachment
                       ? "relative size-12 overflow-hidden rounded-lg bg-surface after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:border after:border-border after:content-['']"
-                      : "h-12 w-fit max-w-full min-w-0 gap-2 rounded-lg border border-border bg-surface p-1.5 pr-6 [--attachment-bg:var(--color-surface)] hover:bg-surface-hover"
-                  }
+                      : "h-12 w-fit max-w-full min-w-0 gap-2 rounded-lg border border-border bg-surface p-1.5 pr-6 [--attachment-bg:var(--color-surface)] hover:bg-surface-hover",
+                    isHiddenWebElementScreenshot(attachment) && "hidden",
+                  )}
                   data={{
                     id: attachment.id,
                     type: "file",
@@ -1848,9 +1904,9 @@ function ConversationComposerImpl({
               onRemoveAll={clearCodeCommentContexts}
             />
             <WebElementContextAttachmentChip
-              contexts={webElementContexts}
-              onRemove={removeWebElementContext}
-              onRemoveAll={clearWebElementContexts}
+              contexts={pillWebElementContexts}
+              onRemove={removeWebElementContextByUser}
+              onRemoveAll={clearWebElementContextsByUser}
             />
             <PptxElementReferenceChip
               references={pptxElementReferences}
@@ -1872,10 +1928,11 @@ function ConversationComposerImpl({
     attachmentsApi,
     clearCodeCommentContexts,
     clearConversationSelectionReferences,
-    clearWebElementContexts,
+    clearWebElementContextsByUser,
     clearPptxElementReferences,
     codeCommentContexts,
     composerAttachments,
+    isHiddenWebElementScreenshot,
     composerMediaPreviewItems,
     orderedComposerAttachments,
     intl,
@@ -1884,10 +1941,10 @@ function ConversationComposerImpl({
     openPdfPreview,
     removeCodeCommentContext,
     removeConversationSelectionReference,
-    removeWebElementContext,
+    removeWebElementContextByUser,
     removePptxElementReference,
     conversationSelectionReferences,
-    webElementContexts,
+    pillWebElementContexts,
     pptxElementReferences,
     onOpenCodeViewer,
     openPptxElementReference,
@@ -2122,6 +2179,7 @@ function ConversationComposerImpl({
           </div>
         ) : null}
         <ChatPromptEditor
+          extraPlugins={elementMentionPlugin}
           workspacePath={workspacePath}
           workspaceIdentity={workspaceIdentity}
           taskId={sessionId}

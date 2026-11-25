@@ -1,9 +1,18 @@
 /* oxlint-disable eslint(max-lines) -- UnifiedBrowserView 集中维护稳定 webview 的导航、事件和 guest 生命周期；横向滚动链已下沉独立 hook。 */
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import type {
-  BrowserViewScreenshotSurfacePreparePayload,
-  EmbeddedBrowserViewportPreference,
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  EmbeddedBrowserWebviewChannels,
+  type BrowserViewScreenshotSurfacePreparePayload,
+  type EmbeddedBrowserViewportPreference,
 } from "@acode/shared";
+import type { WebElementRect } from "@/lib/webElementContext.js";
+import { captureBrowserElementScreenshot } from "@/browser-use/browserElementScreenshot.js";
+import { BrowserDesignInspector } from "@/browser-use/BrowserDesignInspector.js";
+import { BrowserDesignToolbar } from "@/browser-use/BrowserDesignToolbar.js";
+import { useBrowserDesignMode } from "@/browser-use/useBrowserDesignMode.js";
+import { useBrowserFileLiveReload } from "@/browser-use/useBrowserFileLiveReload.js";
+import { useBrowserPageExport } from "@/browser-use/useBrowserPageExport.js";
+import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { cn } from "@/components/lib/utils.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useWebElementPicker } from "@/hooks/useWebElementPicker.js";
@@ -405,6 +414,52 @@ export function UnifiedBrowserView({
       webview ? webview.executeJavaScript(script, true) : Promise.resolve({ status: "cancelled" }),
     workspacePath: workspacePath ?? "",
     workspaceIdentity: workspaceKey ?? workspaceIdentity,
+  });
+  // ── 设计模式（上游 v4 移植 C4，packages/ui/specs/browser-design-mode-port.md）──
+  // 按元素 rect 由 main 取帧裁剪，给点选进输入框的元素 token 用。宿主不支持取帧（Web 端）时只带文字。
+  const captureGuestPage = platform.captureBrowserGuestPage;
+  const captureElement = useMemo(
+    () =>
+      captureGuestPage
+        ? (rect: WebElementRect) =>
+            webview
+              ? captureBrowserElementScreenshot({ captureGuestPage, rect, webview })
+              : Promise.resolve(null)
+        : undefined,
+    [captureGuestPage, webview],
+  );
+  // 人类 tab 的「选择元素」就是设计模式的点选；Agent tab 仍用元素 chip 选择器，两者不同时拦截页面点击。
+  const cancelPickingForDesign = useCallback(() => {
+    void cancelWebElementPicking();
+  }, [cancelWebElementPicking]);
+  const isHumanBrowser = onHumanViewportPreferenceChange !== undefined;
+  // file:// 指向本机磁盘，自动刷新与设计工具写回一律走本机 base host，与当前 workspace 是否远端无关。
+  const { fileService: localFileService, fileWatcherService: localFileWatcherService } =
+    useBaseWorkspaceServices();
+  const designChipTarget = useMemo(
+    () =>
+      isHumanBrowser && workspacePath
+        ? {
+            workspacePath,
+            ...((workspaceKey ?? workspaceIdentity)
+              ? { workspaceIdentity: workspaceKey ?? workspaceIdentity }
+              : {}),
+          }
+        : null,
+    [isHumanBrowser, workspaceIdentity, workspaceKey, workspacePath],
+  );
+  const design = useBrowserDesignMode({
+    captureElement,
+    chipTarget: designChipTarget,
+    currentUrl: browserState.currentUrl,
+    fileService: localFileService,
+    onSelectModeStart: cancelPickingForDesign,
+    isVisible,
+    probeEnabled: isHumanBrowser,
+    remoteSessionId,
+    workspaceIdentity,
+    webview,
+    webviewGeneration,
   });
 
   // ---- 从 webview 同步 chrome 状态（url/前进后退/标题）----
@@ -943,8 +998,16 @@ export function UnifiedBrowserView({
     });
   }, [browserState.isReady, intl, platform, runWebviewAction, webview]);
 
+  const { stopSelecting: stopDesignSelecting, requestSelectMode: requestDesignSelectMode } = design;
+  // 人类 tab：地址栏「选择元素」在任何页面上都是同一套设计点选（再点一次或页面里 Esc 退出）；
+  // 能不能改由页面决定：本机 HTML 在调整面板里直接改，其他页面面板只读。Agent tab 仍是元素 chip 选择器。
   const handleTogglePicker = useCallback(() => {
     if (!webview || !browserState.isReady) return;
+    if (isHumanBrowser) {
+      void requestDesignSelectMode();
+      return;
+    }
+    stopDesignSelecting();
     void toggleWebElementPicking().catch((error: unknown) => {
       setBrowserState((prev) => ({
         ...prev,
@@ -954,7 +1017,55 @@ export function UnifiedBrowserView({
         ),
       }));
     });
-  }, [browserState.isReady, intl, toggleWebElementPicking, webview]);
+  }, [
+    browserState.isReady,
+    intl,
+    isHumanBrowser,
+    requestDesignSelectMode,
+    stopDesignSelecting,
+    toggleWebElementPicking,
+    webview,
+  ]);
+
+  // 只给人类用户 tab 开：onHumanViewportPreferenceChange 只在人类主动打开的 tab 上传入。
+  useBrowserFileLiveReload({
+    currentUrl: browserState.currentUrl,
+    enabled: isHumanBrowser,
+    fileService: localFileService,
+    fileWatcherService: localFileWatcherService,
+    isOwnWrite: design.isOwnSourceWrite,
+    isVisible,
+    webview,
+  });
+
+  const pageExport = useBrowserPageExport({
+    currentUrl: browserState.currentUrl,
+    isReady: browserState.isReady,
+    webview,
+  });
+
+  // 页面里按 Cmd/Ctrl + Z：guest preload 只认真实按键、且按键目标不是页面输入框时才发（页面脚本发不出这条），
+  // 只在点选时撤销 / 重做写回；任何本机 HTML 点选时都可能写回过，不只设计稿。
+  const { undo: undoDesignWrite, redo: redoDesignWrite } = design;
+  const designUndoActive = design.mode === "select";
+  useEffect(() => {
+    if (!webview || !designUndoActive) return;
+    const handleIpcMessage = (event: ElectronWebviewIpcMessageEvent) => {
+      if (event.channel !== EmbeddedBrowserWebviewChannels.DesignUndoShortcut) return;
+      const payload: unknown = event.args[0];
+      const redo =
+        typeof payload === "object" &&
+        payload !== null &&
+        "redo" in payload &&
+        payload.redo === true;
+      void (redo ? redoDesignWrite() : undoDesignWrite());
+    };
+    webview.addEventListener("ipc-message", handleIpcMessage);
+    return () => webview.removeEventListener("ipc-message", handleIpcMessage);
+  }, [designUndoActive, redoDesignWrite, undoDesignWrite, webview]);
+  const isDesignToolsVisible = design.toolsVisible;
+  // 调整面板：设计稿页面，或任何页面上正在点选（人类 tab 的「选择元素」统一成这套点选）
+  const isDesignPanelAvailable = isDesignToolsVisible || design.mode !== "off";
 
   const handleToggleResponsiveMode = useCallback(() => {
     toggleResponsiveMode();
@@ -1052,14 +1163,18 @@ export function UnifiedBrowserView({
         onGoForward={handleGoForward}
         onOpenExternal={handleOpenExternal}
         onOpenDevTools={handleOpenDevTools}
+        canExport={pageExport.canExport}
+        isExporting={pageExport.isExporting}
+        onExportPdf={pageExport.exportPdf}
+        onExportPng={pageExport.exportPng}
         onPickElement={handleTogglePicker}
         onReload={handleReload}
         onToggleResponsiveMode={handleToggleResponsiveMode}
         onSubmit={handleSubmit}
-        isElementPickerActive={isWebElementPicking}
+        isElementPickerActive={isHumanBrowser ? design.mode === "select" : isWebElementPicking}
         isResponsiveMode={isResponsiveMode}
       />
-      {isResponsiveMode ? (
+      {isResponsiveMode && !isDesignToolsVisible ? (
         <BrowserViewportToolbar
           isVisible={isVisible}
           onViewportSizeChange={handleResponsiveViewportInput}
@@ -1068,6 +1183,24 @@ export function UnifiedBrowserView({
           zoom={responsiveViewportZoom}
         />
       ) : null}
+      {isDesignToolsVisible ? (
+        <BrowserDesignToolbar
+          design={design}
+          viewportControls={
+            isResponsiveMode ? (
+              <BrowserViewportToolbar
+                embedded
+                isVisible={isVisible}
+                onViewportSizeChange={handleResponsiveViewportInput}
+                onZoomChange={setResponsiveViewportZoom}
+                viewportSize={responsiveViewportSize}
+                zoom={responsiveViewportZoom}
+              />
+            ) : null
+          }
+        />
+      ) : null}
+      <div className="@container/browser-canvas relative flex min-h-0 flex-1">
       <BrowserViewportSurface
         browserRegionRef={browserRegionRef}
         browserState={browserState}
@@ -1090,7 +1223,14 @@ export function UnifiedBrowserView({
         webviewGeneration={webviewGeneration}
         viewportSize={effectiveViewportSize}
         viewportZoom={effectiveViewportZoom}
+        designCanvas={isDesignToolsVisible}
+        designStage={isDesignToolsVisible && design.pageInfo?.stageBackdrop === true}
       />
+      {/* 调整面板悬浮在画布右上，不撑满一列 */}
+      {isDesignPanelAvailable && design.panelOpen ? (
+        <BrowserDesignInspector design={design} />
+      ) : null}
+      </div>
     </div>
   );
 }

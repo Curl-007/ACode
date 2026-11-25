@@ -7,6 +7,8 @@ import { commandAdmissionOf } from "./executor.js";
 interface CanonicalCommandIntent {
   kind: "sendText" | "sendGoalCommand";
   text: string;
+  /** Host 可信注入的输入来源；edit/retry 重建时新信封优先（browser-design-mode-port.md §3.6）。 */
+  inputOrigin?: "desktop" | "mobile";
   /** 结构化对话引用（specs/conversation-quote-context.md）：edit/retry 重建时保留或覆盖。 */
   conversationQuotes?: TurnInputIntentMetadata["conversationQuotes"];
   modelSelection?: ModelSelection;
@@ -38,6 +40,8 @@ export function inputIntentMetadata(
 ): TurnInputIntentMetadata {
   const admission = commandAdmissionOf(envelope);
   return {
+    // inputOrigin 只认 Host 盖进信封的可信值；缺席不写（fail-closed）。
+    ...(envelope.inputOrigin ? { inputOrigin: envelope.inputOrigin } : {}),
     sourceCommandId: envelope.commandId,
     queueItemId: admission.queueItemId,
     clientId: envelope.clientId || "cli",
@@ -79,6 +83,10 @@ export function inputIntentMetadataFromCanonical(
   const originalSourceCommandId =
     canonical.provenance?.sourceCommandId ?? canonical.sourceCommandId;
   return {
+    // 新信封的可信值优先；旧 canonical 值兜底（同一会话的历史来源事实）。
+    ...((envelope.inputOrigin ?? canonical.inputOrigin)
+      ? { inputOrigin: envelope.inputOrigin ?? canonical.inputOrigin }
+      : {}),
     sourceCommandId: envelope.commandId,
     queueItemId: admission.queueItemId,
     clientId: envelope.clientId || canonical.clientId || "cli",
@@ -112,6 +120,8 @@ export function inputIntentMetadataFromQueueItem(
   canonicalText: string,
 ): TurnInputIntentMetadata {
   return {
+    // 队列提升保留 admission 时固定的来源（queueItemSchema extend 自 intent，字段已在）。
+    ...(item.inputOrigin ? { inputOrigin: item.inputOrigin } : {}),
     sourceCommandId: item.sourceCommandId,
     queueItemId: item.queueItemId,
     clientId: item.clientId,

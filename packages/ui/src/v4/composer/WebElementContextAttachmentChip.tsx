@@ -3,6 +3,7 @@ import type { AttachmentHoverCardContentProps } from "@/components/ai-elements/a
 import { Button } from "@/components/ui/button.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
 import type { WebElementContextComposerAttachment } from "@/lib/webElementContext.js";
+import { TID_WEB_ELEMENT_CONTEXT_CHIP } from "@acode/shared";
 import { ContextAttachmentPill } from "@/v4/composer/ContextAttachmentPill.js";
 
 function getElementTitle(context: WebElementContextComposerAttachment) {
@@ -43,6 +44,7 @@ export function WebElementContextAttachmentChip({
 
   return (
     <ContextAttachmentPill
+      triggerProps={{ "data-testid": TID_WEB_ELEMENT_CONTEXT_CHIP, "data-count": contexts.length }}
       contentAlign={contentAlign}
       icon={<MousePointer2Icon className="size-4 shrink-0 text-foreground-subtle" />}
       label={label}
@@ -56,7 +58,10 @@ export function WebElementContextAttachmentChip({
         >
           <Globe2Icon className="mt-1 size-4 shrink-0 text-foreground-subtle" />
           <div className="min-w-0 flex-1">
-            <div className="truncate font-medium">{getElementTitle(context)}</div>
+            <div className="truncate font-medium">
+              <span className="text-foreground-subtle tabular-nums">#{context.ordinal} </span>
+              {getElementTitle(context)}
+            </div>
             <div className="truncate font-mono text-ui-base text-foreground-subtle">
               {getElementMeta(context)}
             </div>

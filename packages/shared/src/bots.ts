@@ -20,6 +20,7 @@ import type {
 } from "./acode-task-types-core.js";
 import { acodeInteractionRequestOriginSchema, acodePermissionResponseSchema, type ACodeInteractionRequestOrigin, type ACodePermissionResponse } from "./acode-interaction-types.js";
 import type { Locale } from "./protocol.js";
+import { channelContentPartsSchema } from "./channel-mention.js";
 
 export const botProviders = [
   "telegram",
@@ -201,8 +202,35 @@ export interface BotsConfigFile {
   bots: BotConfig[];
 }
 
+/** 群聊/话题会话记录（B4）：唯一 owner 是 Host 的 bots 状态文件。 */
+export interface BotGroupSession {
+  chatId: string;
+  chatMode?: "group" | "topic";
+  threadId?: string;
+  conversationThreadId?: string | null;
+  rootMessageId?: string;
+  name: string;
+  ownerId: string;
+  enabled: boolean;
+  taskIds: string[];
+  currentOptions: BotCurrentOptions;
+  initiatorId?: string;
+  authorizationId?: string;
+  deliveries?: Record<string, BotGroupDelivery>;
+  inputs?: Record<
+    string,
+    {
+      taskId: string;
+      admission?: "pending" | "accepted" | "rejected";
+      progress?: BotGroupInputProgress;
+    }
+  >;
+}
+
 export interface BotState {
   botId: string;
+  /** 群聊会话记录（B4）：按 `getBotConversationKey` 派生，单聊不写。 */
+  group?: BotGroupSession;
   workspacePath: string;
   workspaceIdentity?: string;
   workspaceId?: string;
@@ -243,6 +271,17 @@ export interface BotActor {
   displayName?: string;
   chatType: "private" | "group";
   chatId?: string;
+  /** 平台线程 id（飞书话题）。群默认消息为空。 */
+  threadId?: string;
+  /**
+   * 会话级线程覆盖：`null` 表示显式回到群默认会话（不继承平台 threadId），
+   * `undefined` 表示按平台 threadId 走。群键据此区分「群默认」与「话题」两条会话。
+   */
+  conversationThreadId?: string | null;
+  /** 话题根消息 id：回复锚点失效时的降级目标。 */
+  rootMessageId?: string;
+  /** 本次入站的回复锚点；平台不接受时由 Host 降级。 */
+  replyToMessageId?: string;
   providerMessageId?: string;
   providerContextToken?: string;
 }
@@ -348,6 +387,10 @@ export interface BotOutboundMessage {
   provider: BotProvider;
   providerUserId: string;
   text: string;
+  /** 群聊回复锚点（话题内回复）；平台拒绝时 Host 按 groupReply 的降级规则退到根消息。 */
+  replyToMessageId?: string;
+  threadId?: string;
+  rootMessageId?: string;
   locale?: Locale;
   selection?: SelectionPrompt;
   elicitation?: BotOutboundElicitationRequest;
@@ -506,6 +549,92 @@ const botPendingElicitationSchema = z
     handledAt: z.number().optional(),
   })
   .strict();
+
+// ── 群聊/话题（B4）：投递记录、群卡片、话题历史、群输入进度 ──
+
+export const botGroupDeliverySchema = z
+  .object({
+    /** 名字解析前的请求指纹；重复调用只读原回执，不因目录变化改发给其他人。 */
+    channelReplyRequestHash: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/u)
+      .optional(),
+    id: z.string().min(1),
+    taskId: z.string().min(1),
+    sourceCommandId: z.string().min(1).optional(),
+    text: z.string(),
+    replyToMessageId: z.string().optional(),
+    mentionedUserIds: z.array(z.string().min(1)).max(200).optional(),
+    contentParts: channelContentPartsSchema.optional(),
+    providerMessageId: z.string().optional(),
+    threadId: z.string().min(1).optional(),
+    rootMessageId: z.string().optional(),
+    status: z.enum(["pending", "sent", "failed", "unknown", "invalidated"]),
+    lastError: z.string().optional(),
+    updatedAt: z.number(),
+  })
+  .strict();
+export type BotGroupDelivery = z.infer<typeof botGroupDeliverySchema>;
+
+export const botGroupCardSchema = z
+  .object({
+    chatId: z.string().min(1),
+    threadId: z.string().min(1).optional(),
+    conversationThreadId: z.string().min(1).nullable().optional(),
+    taskId: z.string().nullable(),
+    authorizationId: z.string().min(1),
+  })
+  .strict();
+export type BotGroupCard = z.infer<typeof botGroupCardSchema>;
+
+export const botTopicMessageSchema = z
+  .object({
+    id: z.string().min(1),
+    chatId: z.string().min(1),
+    threadId: z.string().min(1),
+    senderId: z.string(),
+    senderName: z.string().optional(),
+    parentId: z.string().optional(),
+    attachments: z.array(z.object({ name: z.string(), kind: z.string() }).strict()).optional(),
+    senderType: z.enum(["user", "app"]),
+    text: z.string(),
+    createdAt: z.number(),
+    kind: z.string(),
+    controlCard: z.boolean().optional(),
+    deleted: z.boolean().optional(),
+  })
+  .strict();
+export type BotTopicMessage = z.infer<typeof botTopicMessageSchema>;
+
+export const botTopicContextSchema = z
+  .object({
+    messages: z.array(botTopicMessageSchema).max(201),
+    checkpoint: z.string().min(1),
+    hasGap: z.boolean(),
+  })
+  .strict();
+export type BotTopicHistoryBatch = z.infer<typeof botTopicContextSchema>;
+
+export const botGroupInputStatusSchema = z.enum([
+  "waiting",
+  "working",
+  "done",
+  "failed",
+  "stopped",
+  "cancelled",
+  "discarded",
+]);
+export type BotGroupInputStatus = z.infer<typeof botGroupInputStatusSchema>;
+
+export const botGroupInputProgressSchema = z
+  .object({
+    status: botGroupInputStatusSchema,
+    interruptionReason: z.literal("newMessage").optional(),
+    cardMessageId: z.string().min(1).optional(),
+    cardStatus: botGroupInputStatusSchema.optional(),
+  })
+  .strict();
+export type BotGroupInputProgress = z.infer<typeof botGroupInputProgressSchema>;
 
 export const botConfigSchema = z
   .object({

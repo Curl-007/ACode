@@ -83,6 +83,7 @@ export * from "./errors.js";
 export type { SessionCreateSource } from "./sessionCreateSource.js";
 export { resolveSafeEndpointHostname } from "./endpointHostname.js";
 export * from "./validation.js";
+export * from "./channel-mention.js";
 export * from "./api.js";
 // M4：legacy barrel（acode-protocol/）已整删，承重面收编为一组中立模块（见
 // apps/acode-cli/specs/m4-shared-barrel-removal.md §0）。legacy-types 同步甄别迁出。

@@ -1004,5 +1004,23 @@
       "packages/shared/src/mcp-apps/contract.ts",
       "packages/shared/src/mcp-apps/registerPayload.ts"
     ]
+  },
+  {
+    "id": "ZCode channel mention protocol + bots group logic (B4-a)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B4-a per user ruling 'upstream is authoritative'. Ports the channel mention protocol (mention refs, reply parts, clarification) and the bots group logic layer: conversation keys (private/group/topic separation), topic reply fallback, group delivery throttle, group queue card lifecycle, admin attention dedupe, group result delivery (unknown-before-send, explicit-rejection fallback and bounded retry) and mention name resolution. ACode deviations: trace schema reuses ACode's acodeProtocolTraceSchema; shared bots gains thread/anchor fields, group session record, group delivery/progress schemas. Channel runtimes, topic history resources and group session orchestration remain unported (B4-b).",
+    "roots": [
+      "packages/shared/src/channel-mention.ts",
+      "packages/services/src/bots"
+    ],
+    "scope": "Listed roots and their contracts. Shared bots schema extensions are ACode integration seams. Tests are ACode-authored (node:test) covering conversation keys, owner/answer rules, reply fallback, queue card monotonic status, attention dedupe, delivery unknown/fallback/retry and mention resolution reasons. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/channel-mention.ts"
+    ]
   }
 ]

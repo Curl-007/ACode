@@ -1,6 +1,6 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
-// Modified by ACode: brand rename; P1/P2a 能力子集（context/models/workbench/sessions
-// 能力随后批，见 extension-host-port.md §10）。能力表是唯一定义：表里没有的能力就不存在。
+// Modified by ACode: brand rename；能力表是唯一定义：表里没有的能力就不存在。
+// B1-d 起会话能力（sessions.*）拆在 capabilities-sessions.ts，这里 spread 合并。
 import { z } from "zod";
 import { contextCompositionSchema } from "../acode-protocol-v4/index.js";
 import { generationMetricsSchema } from "./generation.js";
@@ -8,8 +8,11 @@ import { extensionModelListSchema } from "./models.js";
 import { EXTENSION_ERROR_CODES, type ExtensionError } from "./errors.js";
 import { extensionEnvSchema } from "./env.js";
 import { extensionLocalIdSchema } from "./manifest.js";
-import { extensionSettingsSchema } from "./settings.js";
+import { extensionSettingsSchema, extensionSettingsUpdateSchema } from "./settings.js";
 import { scopeInputSchema } from "./slots.js";
+import { extensionGrantSchema, type CapabilityGrant, type ExtensionProtocolName } from "./grants.js";
+import { notificationsShowInputSchema, notificationsShowResultSchema } from "./notifications.js";
+import { EXTENSION_SESSION_CAPABILITIES } from "./capabilities-sessions.js";
 
 export interface CapabilityDef {
   kind: "call" | "subscribe";
@@ -19,8 +22,13 @@ export interface CapabilityDef {
   output: z.ZodType;
   /** 后端三块：service（Host 服务）/pump（Host 泵）/renderer（Renderer 独有状态）。 */
   backend: "service" | "pump" | "renderer";
-  /** 需要的档位（P3 随 B3）：none 不需要授权。 */
-  grant: "none";
+  /**
+   * 需要的档位：none 不需要授权；其余档位要清单声明（否则 not-declared）且用户授予
+   * （否则 not-granted）。write 包含 read，fullAccess 包含 write。
+   */
+  grant: CapabilityGrant;
+  /** 返回值属于哪个稳定投影；清单声明的版本对不上时报 incompatible。 */
+  protocol?: ExtensionProtocolName;
   /** 入参带必填 requestId（幂等键）；ctx 类型改可选，扩展进程补。 */
   requestIdentity?: true;
 }
@@ -91,6 +99,32 @@ export const EXTENSION_CAPABILITIES = {
     backend: "service",
     grant: "none",
   },
+  // 写本插件的 user 层设置：网关注入插件 id；键与值类型按本插件的 userConfig 校验。
+  "settings.update": {
+    kind: "call",
+    input: extensionSettingsUpdateSchema,
+    output: z.undefined(),
+    backend: "service",
+    grant: "none",
+  },
+  // 请宿主弹授权对话框：只问本插件清单声明的档位；已授予或没有声明时不弹。
+  // 返回请求结束时本插件生效的档位；用户取消不是错误。
+  "grants.request": {
+    kind: "call",
+    input: z.undefined(),
+    output: z.strictObject({ granted: z.array(extensionGrantSchema) }),
+    backend: "renderer",
+    grant: "none",
+  },
+  // 系统通知：要 notifications 档位。不弹不是错误，返回原因；网关注入插件 id，
+  // 标题由宿主加插件名前缀。
+  "notifications.show": {
+    kind: "call",
+    input: notificationsShowInputSchema,
+    output: notificationsShowResultSchema,
+    backend: "renderer",
+    grant: "notifications",
+  },
   // 请 Renderer 打开扩展视图并等回执。ctx 上的入口是本地部分的 ctx.views.open。
   "views.open": {
     kind: "call",
@@ -99,6 +133,7 @@ export const EXTENSION_CAPABILITIES = {
     backend: "renderer",
     grant: "none",
   },
+  ...EXTENSION_SESSION_CAPABILITIES,
 } as const satisfies Record<string, CapabilityDef>;
 
 /** 由本地部分包装的能力：ctx 入口在 ExtensionLocalContext，先在扩展进程内校验 id 是否声明。 */

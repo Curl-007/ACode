@@ -42,6 +42,9 @@ function makeDeps(rootPath: string, plugins: Array<Record<string, unknown>>) {
         configurePlugin: async () => ({}),
       },
       inventoryWorkspacePath: rootPath,
+      // B1-d：会话 facade 与扩展数据目录（授权/审计）；测试里给惰性空实现。
+      appControl: () => undefined,
+      extensionsDataDir: rootPath,
       postToMain: (message: unknown) => posted.push(message),
     } as never,
   };

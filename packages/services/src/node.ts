@@ -2596,6 +2596,9 @@ export function createLocalServices(options: {
         modelSelection: providerRuntime.modelSelection,
         inventoryWorkspacePath:
           options.acodeAgentSpawnFallbackCwd ?? resolveAppConfigDir(),
+        // App-control 服务在本服务之后装配：惰性读取，避免装配顺序耦合。
+        appControl: () => appControlHandle,
+        extensionsDataDir: resolveAppConfigDir(),
         postToMain: (message) => options.extensionWindowBridge!.postToMain(message),
       })
     : null;

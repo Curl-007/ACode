@@ -1,15 +1,17 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
-// Modified by ACode: brand rename (engines.zcode->engines.acode); P1/P2a scope
-// (P3 grants/protocols/sessions deferred with B3). Spec: extension-host-port.md §3.
+// Modified by ACode: brand rename (engines.zcode->engines.acode); B1-d 启用 grants/protocols
+// 声明字段（会话能力随后端接入）。Spec: extension-host-port.md §3.
 // 插件清单 `extension` 键。插槽条目在清单顶层 `slots`（manifestSlots.ts）。
 import { z } from "zod";
+import { extensionGrantSchema, extensionProtocolsSchema } from "./grants.js";
 
 /**
  * 扩展 API 的版本，不是 App 版本。清单 engines.acode 按它判断兼容。
- * 本批 1.0.0：P1 进程+插槽+P2a 视图/入口骨架；grants/protocols 声明字段保留 schema，
- * 会话能力（1.1.0+）随 B3 批次启用。
+ * 1.0.0：P1 进程+插槽+P2a 视图/入口骨架。
+ * 1.1.0（B1-d）：清单 grants/protocols 声明、能力 sessions.*、新错误码。
+ *   ACode 仍按上游 1.1.0 对齐，便于插件在两端共用同一份 engines 范围。
  */
-export const EXTENSION_API_VERSION = "1.0.0";
+export const EXTENSION_API_VERSION = "1.1.0";
 
 /** 清单里各种 id：小写字母、数字、`.`、`_`、`-`。全局 id 是 `<pluginId>/<id>`。 */
 export const extensionLocalIdSchema = z
@@ -74,6 +76,10 @@ export const extensionManifestSchema = z
     engines: extensionEnginesSchema,
     main: relativeMainSchema.optional(),
     activationEvents: z.array(activationEventSchema).optional(),
+    /** 需要用户授权的档位。没有声明的档位，对应能力报 not-declared。 */
+    grants: z.array(extensionGrantSchema).optional(),
+    /** 插件读会话投影所按的协议版本；对不上时对应能力报 incompatible。 */
+    protocols: extensionProtocolsSchema.optional(),
     contributes: z
       .strictObject({
         commands: z.array(commandSchema).optional(),

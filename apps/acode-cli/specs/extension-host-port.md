@@ -128,4 +128,14 @@ Electron Main
   models.list 的 owner 是 ModelSelection 服务视图（与输入框模型选择器同一份）。
   验收：CLI tracker 同轮合并 + 修订号单调；查询请求/预演两相；Host client existing-only；
   contextPump 草稿换模型补通知；generationPump 无订阅不拉流。
-- B1-d（随 B3）：sessions 能力 + grants 授权 + plugin-api 类型包。
+- B1-d（2026-11-25 落地，分两段）：
+  - **已落**：shared 协议面（grants/sessions/interactions/notifications）、静态表 grants/protocols、
+    清单 grants/protocols 声明、EXTENSION_API_VERSION 1.1.0；服务端 grantsStore（grants.json ⊕
+    静态表现算，声明变少自动收窄、变多回到待授权）、auditLog（本机 jsonl，30 天）、
+    sessionsBackend（客户端身份 `extension:<pluginId>`，来源 `{kind:"extension"}`，每次写一行审计）、
+    网关准入按 not-declared → incompatible → not-granted 三段复查、会话读/写 12 个能力。
+  - **明确 unavailable（不伪造）**：`sessions.readRows`、三个订阅类能力（列表泵/会话镜像）、
+    `sessions.resolveInteraction`/`sessions.setPermissionMode`（要 CLI pendingInteractions 回写
+    通道）、`settings.update`/`grants.request`/`notifications.show`（要 Renderer 侧对话框与系统
+    通知中继）。这些都返回 `unavailable`，不会返回空数据或假成功。
+  - **后续批**：plugin-api 类型包、grants 授权 UI、上述中继与连接镜像。

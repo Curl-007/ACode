@@ -377,7 +377,8 @@ modules:
     roots: [packages/services/src/extensions]
     managed: true
     owner: desktop
-    requires: [shared, extension-host-protocol, rpc, services]
+    # session-control：B1-d 会话能力经 session-control 的 App facade 契约做客户端调用。
+    requires: [shared, extension-host-protocol, rpc, services, session-control]
     publicEntrypoints:
       - packages/services/src/extensions/index.ts
       - packages/services/src/extensions/contract.ts

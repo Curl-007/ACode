@@ -1,5 +1,5 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
-// Modified by ACode: brand rename；B1-a 全部能力 grant:"none"，无授权档位复查（随 B3）。
+// Modified by ACode: brand rename；B1-d 起按能力表 grant/protocol 做声明与授权复查。
 import type { IDisposable } from "@acode/rpc";
 import {
   ExtensionError,
@@ -12,7 +12,12 @@ import {
   type CapabilitySubscriptionMessage,
   type ExtensionCapabilityTable,
   type CapabilityId,
+  type ExtensionGrant,
+  type ExtensionProtocols,
   type IExtensionWindowChannel,
+  EXTENSION_PROTOCOL_VERSIONS,
+  grantsCover,
+  isProtocolCompatible,
 } from "@acode/shared/extension-host";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { EnvState } from "#src/extensions/envState.js";
@@ -21,6 +26,7 @@ import type { ExtensionViewRelay } from "#src/extensions/viewRelay.js";
 import type { ContextPump } from "#src/extensions/contextPump.js";
 import type { GenerationPump } from "#src/extensions/generationPump.js";
 import type { ModelsBackend } from "#src/extensions/modelsBackend.js";
+import type { SessionCapabilityHandlers } from "#src/extensions/capabilitySessions.js";
 
 // 能力网关：插件访问 App 的唯一入口。
 // 收到 call / subscribe 后依次：查表 → 按 input 校验 → 分派。
@@ -30,6 +36,23 @@ export interface CapabilityCallContext {
   pluginId: string;
   /** 连接代际：处理函数据此构造 fence，旧代际的在途调用不当作新代际的调用。 */
   gen: number;
+}
+
+/**
+ * 能力准入的插件事实来源（授权记录的 owner）：静态表给出声明档位与协议版本，
+ * grantsStore 给出用户授予。两者都按 pluginId 现查，不缓存第二份。
+ */
+/** 网关只读的两份静态声明事实（静态表是 owner，网关不缓存）。 */
+export interface ExtensionDeclarationFacts {
+  grants: readonly ExtensionGrant[];
+  protocols: ExtensionProtocols;
+}
+
+export interface CapabilityAdmission {
+  /** 插件当前静态声明（合法、兼容的 extension）；插件不在表里或不可运行时为 undefined。 */
+  extension(pluginId: string): ExtensionDeclarationFacts | undefined;
+  /** 用户授予的档位是否覆盖 needed。 */
+  covers(pluginId: string, needed: ExtensionGrant): boolean;
 }
 
 /** 订阅后端：返回的函数登记 listener，结束错误经 onError 上抛（信封 error）。 */
@@ -57,6 +80,8 @@ export interface CapabilityBackends {
   context: ContextPump;
   generation: GenerationPump;
   models: ModelsBackend;
+  /** B1-d：会话能力处理函数（读/写/交互经 sessionsBackend，订阅类显式 unavailable）。 */
+  sessions: SessionCapabilityHandlers;
 }
 
 export function createCapabilityHandlers(backends: CapabilityBackends): CapabilityHandlerMap {
@@ -79,8 +104,20 @@ export function createCapabilityHandlers(backends: CapabilityBackends): Capabili
       return backends.env.onDidChange(listener);
     },
     // 只给调用方自己的插件：插件 id 来自网关，入参里没有。
+    ...backends.sessions,
     "settings.get": (_input, call) => backends.settings.get(call.pluginId),
     "settings.onDidChange": (_input, call) => backends.settings.onDidChange(call.pluginId),
+    // settings.update / grants.request / notifications.show 的中继（Renderer 侧对话框与
+    // 系统通知）随 B1-d UI 段接入；本批明确 unavailable，不静默吞掉调用。
+    "settings.update": async () => {
+      throw new ExtensionError("unavailable", "settings updates are not available in this build");
+    },
+    "grants.request": async () => {
+      throw new ExtensionError("unavailable", "grant requests are not available in this build");
+    },
+    "notifications.show": async () => {
+      throw new ExtensionError("unavailable", "notifications are not available in this build");
+    },
     "views.open": (input, call) => backends.views.requestOpen(call.pluginId, input),
   } satisfies CapabilityHandlerMap;
 }
@@ -90,6 +127,7 @@ export function createCapabilityGateway(
   handlers: CapabilityHandlerMap,
   logger: Pick<ServiceLogger, "debug">,
   gen: number,
+  admission?: CapabilityAdmission,
 ): IExtensionWindowChannel {
   const admit = (raw: unknown, kind: "call" | "subscribe") => {
     const parsed = (
@@ -104,6 +142,26 @@ export function createCapabilityGateway(
     const checked = def.input.safeParse(input);
     if (!checked.success) {
       throw new ExtensionError("invalid-input", `${capabilityId}: ${checked.error.message}`);
+    }
+    // 授权与协议复查：声明（否则 not-declared）→ 协议版本（否则 incompatible）→ 用户授予
+    // （否则 not-granted）。none 档位不查授权，但仍要求插件可运行。
+    const extension = admission?.extension(pluginId);
+    if (admission) {
+      if (!extension) throw new ExtensionError("not-declared", `plugin ${pluginId} is not active`);
+      if (def.protocol && !isProtocolCompatible(extension.protocols, def.protocol)) {
+        throw new ExtensionError(
+          "incompatible",
+          `${capabilityId} requires protocol ${def.protocol} v${EXTENSION_PROTOCOL_VERSIONS[def.protocol]}`,
+        );
+      }
+      if (def.grant !== "none") {
+        if (!extension.grants.some((grant) => grantsCover([grant], def.grant))) {
+          throw new ExtensionError("not-declared", `${def.grant} is not declared`);
+        }
+        if (!admission.covers(pluginId, def.grant)) {
+          throw new ExtensionError("not-granted", `${def.grant} is not granted`);
+        }
+      }
     }
     // 调用按 debug 记一行（不含入参）。
     if (kind === "call") {

@@ -1,5 +1,5 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
-// Modified by ACode: brand rename; P1/P2a scope（无 activation hold / grants 字段）。
+// Modified by ACode: brand rename；B1-d 静态扩展携带 grants/protocols（授权界面与网关读取）。
 // Spec: extension-host-port.md §2/§6.
 // 静态表：清单里的静态声明，唯一 owner 是 Window Host 的 extensions 服务。
 // 扩展声明只含合法、兼容的 extension；运行状态与动态值归扩展进程（contributions.ts）。
@@ -15,6 +15,11 @@ import {
   validateExtensionManifest,
   type ExtensionManifest,
 } from "./manifest.js";
+import {
+  extensionGrantSchema,
+  extensionProtocolsSchema,
+  normalizeGrants,
+} from "./grants.js";
 import {
   manifestIssueSchema,
   parseManifestSlots,
@@ -60,6 +65,10 @@ export const staticExtensionSchema = z.discriminatedUnion("state", [
     activationEvents: z.array(z.string()),
     commands: z.array(staticCommandSchema),
     views: z.array(staticViewSchema),
+    /** 清单声明的档位，去掉被覆盖的（write 覆盖 read）。能力网关与授权界面都读它。 */
+    grants: z.array(extensionGrantSchema),
+    /** 清单声明的协议版本；没有声明时为空对象。 */
+    protocols: extensionProtocolsSchema,
   }),
   z.strictObject({ state: z.literal("invalid"), path: z.string(), reason: z.string() }),
   z.strictObject({ state: z.literal("incompatible"), required: z.string(), reason: z.string() }),
@@ -220,6 +229,8 @@ export function resolvePluginManifest(
           ...(view.icon ? { icon: view.icon } : {}),
           ...(view.scope ? { scope: view.scope } : {}),
         })),
+        grants: normalizeGrants(manifest.grants ?? []),
+        protocols: manifest.protocols ?? {},
       };
     } else if (validation.status === "invalid") {
       entry.extension = { state: "invalid", path: validation.path, reason: validation.reason };

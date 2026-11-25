@@ -22,7 +22,6 @@ import {
   EXTENSION_WINDOW_CHANNEL,
   applyContributionMessage,
   contributionMessageSchema,
-  resolvePluginManifest,
   resolvedScopeSchema,
   viewRequestInputSchema,
   type ContributionSnapshot,
@@ -41,19 +40,17 @@ import type { PluginMutationSucceededEvent } from "#src/plugins/pluginManagement
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   createCapabilityGateway,
-  createCapabilityHandlers,
 } from "#src/extensions/capabilityGateway.js";
-import { createEnvState } from "#src/extensions/envState.js";
-import { readPluginManifest } from "#src/extensions/manifestReader.js";
-import { createSettingsBackend } from "#src/extensions/settingsBackend.js";
-import { createExtensionViewRelay } from "#src/extensions/viewRelay.js";
-import { createWorkbenchState } from "#src/extensions/workbenchState.js";
+import {
+  logManifestIssues,
+  readStaticInventory,
+} from "#src/extensions/windowHostStaticInventory.js";
+import type { GrantsStore } from "#src/extensions/grantsStore.js";
+import { createExtensionBackends } from "#src/extensions/windowHostExtensionsBackends.js";
 import type { ExtensionsContributionsMessage, IExtensionsService } from "#src/extensions/contract.js";
 import { createExtensionsService } from "#src/extensions/extensionsService.js";
 import type { IExtensionViewsService } from "#src/extensions/views/contract.js";
-import { createContextPump } from "#src/extensions/contextPump.js";
-import { createGenerationPump } from "#src/extensions/generationPump.js";
-import { createModelsBackend } from "#src/extensions/modelsBackend.js";
+import type { AppControlServiceHandle } from "#src/app-control/contract.js";
 import type { IACodeAgentService } from "#src/acode-agent/acodeAgent.js";
 import type { IModelSelectionService } from "#src/model-provider/providerFacadeServices.js";
 
@@ -66,6 +63,13 @@ export interface WindowHostExtensionsDeps {
   modelSelection?: Pick<IModelSelectionService, "getView">;
   /** 读用户级插件清单用的本地目录（与 Agent 的 fallback cwd 同源）。 */
   inventoryWorkspacePath: string;
+  /**
+   * 会话能力的 facade（B1-d）：惰性读取——App-control 服务在本服务之后装配，
+   * 每次调用现取；缺席时会话能力报 unavailable。
+   */
+  appControl(): AppControlServiceHandle | undefined;
+  /** 扩展数据目录（audit/grants 的根）：Host 从 App 数据目录派生。 */
+  extensionsDataDir: string;
   postToMain(message: ExtensionWindowToMainMessage): void;
 }
 
@@ -73,6 +77,8 @@ export interface WindowHostExtensions {
   readonly service: IExtensionsService;
   /** 扩展视图门面：与 service 同一份状态（同一个视图中转），另一个频道。 */
   readonly viewsService: IExtensionViewsService;
+  /** 授权记录门面（B1-d）：授权对话框、启用确认与审计界面经它读写。 */
+  readonly grants: GrantsStore;
   /** Window Host 服务已就绪：读静态表，并请 Main 牵线。 */
   announceReady(): void;
   /** Main 的 L0 消息：pair 带一个已包装的端口。 */
@@ -117,30 +123,25 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
   /** 重读与推送串行：牵线时的推送排在在途的重读之后，扩展进程总是收到最新一份声明。 */
   let staticChain: Promise<void> = Promise.resolve();
   let disposed = false;
-  const workbench = createWorkbenchState();
-  const env = createEnvState();
-  const views = createExtensionViewRelay({
-    connection: () => (connection ? { gen: connection.gen, host: connection.host } : null),
-    staticTable: () => table,
-    workbench,
-    logger,
-  });
-  const settings = createSettingsBackend({
-    pluginManagement: deps.pluginManagement,
-    inventoryWorkspacePath: deps.inventoryWorkspacePath,
-    logger,
-  });
-  const contextPump = createContextPump({ agent: deps.agent, workbench, logger });
-  const generationPump = createGenerationPump({ agent: deps.agent, workbench, logger });
-  const models = createModelsBackend({ modelSelection: deps.modelSelection, logger });
-  const handlers = createCapabilityHandlers({
-    env,
-    settings,
-    views,
-    context: contextPump,
-    generation: generationPump,
-    models,
-  });
+  // 能力后端（B1-d）：静态表与连接状态经闭包现查，装配细节见 windowHostExtensionsBackends.ts。
+  const backends = createExtensionBackends(
+    {
+      pluginManagement: deps.pluginManagement,
+      agent: deps.agent,
+      modelSelection: deps.modelSelection,
+      inventoryWorkspacePath: deps.inventoryWorkspacePath,
+      appControl: deps.appControl,
+      extensionsDataDir: deps.extensionsDataDir,
+      currentGen: () => (connection ? connection.gen : null),
+      logger,
+    },
+    {
+      table: () => table,
+      connection: () =>
+        connection ? { gen: connection.gen, host: connection.host } : null,
+    },
+  );
+  const { workbench, env, views, settings, grants, handlers } = backends;
 
   const detach = (reason: string) => {
     const current = connection;
@@ -184,58 +185,22 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
       `static table rev=${table.rev} plugins=${table.plugins.length} extensions=${declarations.plugins.length} items=${table.plugins.reduce((count, plugin) => count + plugin.slotItems.length, 0)} (${reason})`,
     );
     contributions.fire({ kind: "static", table });
+    // 静态表变了就按清单重算授权记录：声明变少自动收窄，变多回到待授权；
+    // 生效档位变少的插件中止在途会话调用（结束时报 not-granted）。
+    void grants.ready.then(() => {
+      backends.sessions.abortPluginAll(grants.reconcile(table));
+    });
   };
 
   /** 读插件清单与每个插件的 plugin.json，整份替换静态表与扩展声明。 */
   const readStaticTable = async (reason: string) => {
-    const result = await deps.pluginManagement.listPlugins({
-      workspacePath: deps.inventoryWorkspacePath,
-      configScope: "user",
+    const resolved = await readStaticInventory({
+      pluginManagement: deps.pluginManagement,
+      inventoryWorkspacePath: deps.inventoryWorkspacePath,
     });
-    // 扩展只认用户级启用：工作区级启用不激活扩展代码；未物化的插件包没有可读的清单。
-    const plugins = result.plugins.filter(
-      (plugin) =>
-        plugin.enabled &&
-        plugin.enabledSource !== "workspace" &&
-        plugin.packageStatus !== "missing",
-    );
-    const resolved = await Promise.all(
-      plugins.map(async (plugin) =>
-        resolvePluginManifest(
-          {
-            pluginId: plugin.id,
-            name: plugin.name,
-            ...(plugin.version ? { version: plugin.version } : {}),
-            rootPath: plugin.rootPath,
-          },
-          await readPluginManifest(plugin.rootPath),
-        ),
-      ),
-    );
     if (disposed) return;
     resolvedPlugins = resolved;
-    // 清单问题按插件记一次（重读只在插件清单变化与重新加载时发生，频率低）。
-    for (const { entry } of resolved) {
-      const extension = entry.extension;
-      if (extension && extension.state !== "ok") {
-        logger.warn(
-          undefined,
-          `extension ${extension.state} ${entry.pluginId}: ${extension.reason}${extension.state === "invalid" ? ` (${extension.path})` : ""}`,
-        );
-      }
-      for (const problem of entry.problems) {
-        logger.warn(
-          undefined,
-          `manifest item unusable ${entry.pluginId} ${problem.path}: ${problem.reason}`,
-        );
-      }
-      for (const ignored of entry.ignored) {
-        logger.info(
-          undefined,
-          `manifest ignored ${entry.pluginId} ${ignored.path}: ${ignored.reason}`,
-        );
-      }
-    }
+    logManifestIssues(resolved, logger);
     publishStatic(reason);
   };
 
@@ -262,7 +227,20 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     const server = new ChannelServer(protocol, "extension-window");
     server.registerChannel(
       EXTENSION_WINDOW_CHANNEL,
-      ProxyChannel.fromService(createCapabilityGateway(handlers, logger, gen)),
+      ProxyChannel.fromService(
+        createCapabilityGateway(handlers, logger, gen, {
+          // 声明来自静态表（本服务是 owner），授予来自 grants.json；两者都现查。
+          extension(pluginId) {
+            const extension = table.plugins.find(
+              (plugin) => plugin.pluginId === pluginId,
+            )?.extension;
+            return extension?.state === "ok"
+              ? { grants: extension.grants, protocols: extension.protocols }
+              : undefined;
+          },
+          covers: (pluginId, grant) => grants.covers(pluginId, grant),
+        }),
+      ),
     );
     const client = new ChannelClient(protocol);
     const host = ProxyChannel.toService<IExtensionHostChannel>(
@@ -331,6 +309,7 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
   return {
     service,
     viewsService,
+    grants,
     announceReady() {
       refreshStatic("startup");
       deps.postToMain({ type: "extension-host/window-ready" });
@@ -374,10 +353,9 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     },
     dispose() {
       disposed = true;
+      grants.dispose();
       detach("window host disposed");
       views.dispose();
-      contextPump.dispose();
-      generationPump.dispose();
       workbench.dispose();
       env.dispose();
       settings.dispose();

@@ -945,5 +945,46 @@
       "packages/desktop/src/renderer/src/appControlNavigationRenderer.ts",
       "packages/ui/src/app-shell/useAppControlNavigation.ts"
     ]
+  },
+  {
+    "id": "ZCode extension grants + sessions capabilities (B1-d protocol and service layer)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B1-d (protocol and service layer) per user ruling 'upstream is authoritative'. Ports extension grant tiers/protocols, the session projection schemas, interaction and notification schemas, grantsStore (grants.json), auditLog (local jsonl), sessionsBackend (client identity extension:<pluginId>, extension input source) and the capability gateway admission checks (not-declared -> incompatible -> not-granted). ACode deviations: session capability handlers live in capabilitySessions.ts with explicit unavailable for subscriptions, row paging, interaction answers and the renderer-side relays, rather than returning empty data; grants/audit files live under the ACode data dir; the capability table and host wiring are split to satisfy the 400-line gate. No telemetry or official-platform integration.",
+    "roots": [
+      "packages/shared/src/extension-host/grants.ts",
+      "packages/shared/src/extension-host/sessions.ts",
+      "packages/shared/src/extension-host/interactions.ts",
+      "packages/shared/src/extension-host/notifications.ts",
+      "packages/shared/src/extension-host/capabilities-sessions.ts",
+      "packages/services/src/extensions/grantsStore.ts",
+      "packages/services/src/extensions/grantsStoreContract.ts",
+      "packages/services/src/extensions/auditLog.ts",
+      "packages/services/src/extensions/sessionsBackend.ts",
+      "packages/services/src/extensions/sessionsAudit.ts",
+      "packages/services/src/extensions/capabilitySessions.ts",
+      "packages/services/src/extensions/windowHostExtensionsBackends.ts",
+      "packages/services/src/extensions/windowHostStaticInventory.ts"
+    ],
+    "scope": "Listed roots and their contracts. Gateway admission wiring, static table grants/protocols projection, module dependency declarations and file splits are ACode integration seams. Tests are ACode-authored (node:test) covering grant narrowing/regrowth, manifest-mismatch rejection, audit append/read and gateway admission rejection codes. Subscription capabilities, interaction answers and renderer relays are intentionally unavailable in this build. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/extension-host/grants.ts",
+      "packages/shared/src/extension-host/sessions.ts",
+      "packages/shared/src/extension-host/interactions.ts",
+      "packages/shared/src/extension-host/notifications.ts",
+      "packages/shared/src/extension-host/capabilities-sessions.ts",
+      "packages/services/src/extensions/grantsStore.ts",
+      "packages/services/src/extensions/grantsStoreContract.ts",
+      "packages/services/src/extensions/auditLog.ts",
+      "packages/services/src/extensions/sessionsBackend.ts",
+      "packages/services/src/extensions/sessionsAudit.ts",
+      "packages/services/src/extensions/capabilitySessions.ts",
+      "packages/services/src/extensions/windowHostExtensionsBackends.ts",
+      "packages/services/src/extensions/windowHostStaticInventory.ts"
+    ]
   }
 ]

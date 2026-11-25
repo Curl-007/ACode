@@ -231,11 +231,25 @@ export interface ModelChangeTimelinePart extends TimelinePartBase {
   toModel?: TimelineModelSelection & { label: string };
 }
 
+/** 受管 worktree 创建结果（上游 v4 A1）：path=根目录、sha=检出 commit、ref=起点(null=HEAD)、output=git 输出末尾。 */
+export interface WorktreeCreationFact {
+  path: string;
+  sha: string;
+  ref: string | null;
+  output: string;
+}
+
+export interface WorktreeCreationTimelinePart extends TimelinePartBase {
+  timelineType: "worktree_creation";
+  worktreeCreation: WorktreeCreationFact;
+}
+
 export type TimelinePart =
   | ContextCompactionTimelinePart
   | GoalVerificationTimelinePart
   | SessionForkTimelinePart
-  | ModelChangeTimelinePart;
+  | ModelChangeTimelinePart
+  | WorktreeCreationTimelinePart;
 
 export type TimelinePartDraft = TimelinePart extends infer Part
   ? Part extends TimelinePart

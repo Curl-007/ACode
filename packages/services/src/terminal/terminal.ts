@@ -21,6 +21,11 @@ export interface ITerminalService {
   write(params: { id: string; data: string }): Promise<void>;
   resize(params: { id: string; cols: number; rows: number }): Promise<void>;
   dispose(params: { id: string }): Promise<void>;
+  /**
+   * cwd 位于 path 内的终端 id 清单（上游 v4 A1：受管 worktree 删除前占用检查）。
+   * 只供 Host 进程内调用，不进 RPC allowedMethods。
+   */
+  listTerminalIdsUnderPath?(params: { path: string }): Promise<string[]>;
   onDynamicData(id: string): Event<string>;
   onDynamicExit(id: string): Event<number>;
 }

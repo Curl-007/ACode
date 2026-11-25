@@ -168,6 +168,8 @@ export const acodeTimelinePartSchema = partBaseSchema
       "goal_verification",
       "session_fork",
       "model_change",
+      // 受管 worktree 的创建结果（上游 v4 A1，docs/git/worktree.md §6.6.4）。
+      "worktree_creation",
     ]),
     display: z.enum(["separator", "worklog"]),
     status: z.string().optional(),
@@ -188,6 +190,16 @@ export const acodeTimelinePartSchema = partBaseSchema
     reason: z.string().optional(),
     targetId: z.string().optional(),
     verificationId: z.string().optional(),
+    // timelineType = worktree_creation：受管 worktree 的创建结果（上游 v4 A1，§6.6.4）。
+    worktreeCreation: z
+      .object({
+        path: nonEmptyString,
+        sha: nonEmptyString,
+        ref: z.string().nullable(),
+        output: z.string(),
+      })
+      .strict()
+      .optional(),
     goalIteration: z.number().int().nonnegative().optional(),
     verification: z
       .object({

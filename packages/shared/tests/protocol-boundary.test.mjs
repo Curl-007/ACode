@@ -122,7 +122,7 @@ test("session subscription dual-delivery contract keeps legacy replay separate f
 //    （acodeSessionModeSchema 含 auto），v4 刻意排除会收窄 legacy 能力；补值 = 放宽，向后兼容。
 // ② compact payload 加可选 instructions——不丢 legacy session/compact 的 instructions 字段。
 test("v4 switchCollaborationMode accepts auto alongside the user-switchable modes", () => {
-  for (const mode of ["build", "edit", "plan", "yolo", "dontAsk", "auto"]) {
+  for (const mode of ["build", "edit", "plan", "yolo", "guarded", "dontAsk", "auto"]) {
     assert.equal(
       v4.commandPayloadSchemas.switchCollaborationMode.safeParse({ mode }).success,
       true,
@@ -133,7 +133,7 @@ test("v4 switchCollaborationMode accepts auto alongside the user-switchable mode
   // 迁移（M2-1）不丢任何 legacy 可表达值。
   assert.deepEqual(
     [...sessionTypes.acodeSessionModeSchema.options].sort(),
-    ["auto", "build", "dontAsk", "edit", "plan", "yolo"],
+    ["auto", "build", "dontAsk", "edit", "guarded", "plan", "yolo"],
   );
   assert.deepEqual(
     [...v4.commandPayloadSchemas.switchCollaborationMode.shape.mode.options].sort(),

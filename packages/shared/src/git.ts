@@ -202,6 +202,9 @@ export interface GitWorkspaceRepositoryInfo {
   isGitAvailable: boolean;
 }
 
+// 受管 worktree 类型（上游 v4 A1）在 managed-worktree-types.ts（400 行治理拆分）。
+export * from "./managed-worktree-types.js";
+
 export interface GitSwitchBranchRequest extends GitRepositoryRequest {
   targetBranchName: string;
 }

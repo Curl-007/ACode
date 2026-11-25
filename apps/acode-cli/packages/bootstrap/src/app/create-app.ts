@@ -6,7 +6,11 @@ import {
   createNodeVisualizationFragmentStore,
 } from "@acode/adapters/storage";
 import { createNodeLoggerFactory } from "@acode/adapters/logging";
-import { createConfig, resolvePath } from "@acode/adapters/config";
+import {
+  createConfig,
+  resolvePath,
+  resolveWorkspaceHookTrustIdentityForWorkspace,
+} from "@acode/adapters/config";
 import {
   createNodeExecutionAdapter,
   resolveEffectiveBashShellSelection,
@@ -213,6 +217,15 @@ export async function createACodeApp(options: ACodeAppOptions): Promise<ACodeApp
   const sessionId = options.sessionId ?? createSessionId();
   const traceContext = options.traceContext ?? createRootTraceContext({ sessionId });
   const workingDirectory = resolve(options.runtimeConfig?.workingDirectory ?? process.cwd());
+  // Hook Trust identity（上游 v4 A1，D23）：受管 worktree 归一为源仓库路径，
+  // snapshot 与 Trust record 共用该键。resolver 异步读取 .git 链接，先算好再传入。
+  const workspaceHookTrustIdentity = await resolveWorkspaceHookTrustIdentityForWorkspace({
+    workspacePath: workingDirectory,
+    ...(options.runtimeConfig?.memory?.workspaceIdentity?.trim()
+      ? { workspaceIdentity: options.runtimeConfig.memory.workspaceIdentity.trim() }
+      : {}),
+    ...(options.env ? { env: options.env } : {}),
+  });
   const configResult = resolveEffectiveConfigResult(
     createConfig({
       env: options.env,
@@ -462,7 +475,14 @@ export async function createACodeApp(options: ACodeAppOptions): Promise<ACodeApp
     const sessionStore =
       options.sessionStore ?? (await openStartupSessionStore(configResult, startupTimer));
     const localSettingStore = asLocalSettingStore(sessionStore);
-    const projectID = projectIdFromDirectory(workingDirectory);
+    // 项目身份（权限 project_id、项目记忆）与 Hook Trust 继承同一 resolver（上游 v4 A1，§6.6.3）。
+    // 远程 workspace 的 Trust identity 是不透明身份而不是目录，保持按工作目录派生。
+    const projectDirectory =
+      !options.runtimeConfig?.memory?.workspaceIdentity?.trim() &&
+      workspaceHookTrustIdentity !== workingDirectory
+        ? workspaceHookTrustIdentity
+        : undefined;
+    const projectID = projectIdFromDirectory(projectDirectory ?? workingDirectory);
     const persistedMode = options.runtimeConfig?.mode
       ? undefined
       : readProjectPermissionMode(localSettingStore, projectID);
@@ -499,6 +519,8 @@ export async function createACodeApp(options: ACodeAppOptions): Promise<ACodeApp
       workingDirectory,
       workspaceIdentity: options.runtimeConfig?.memory?.workspaceIdentity,
     });
+    // 受管 worktree 会话的项目身份目录（上游 v4 A1，§6.6.3）：权限/记忆按源仓库路径派生。
+    if (projectDirectory) runtimeConfig.projectDirectory = projectDirectory;
     if (pendingProjectMcpServers.length > 0) {
       // headless/无 UI 场景的日志提示（spec R7）：不 spawn、不注册工具；审查入口是
       // `acode mcp trust review`。CLI -p 的 stderr 提示由 prompt-command 另行投影。

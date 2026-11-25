@@ -68,6 +68,7 @@ import type {
   TurnSteerDiscardedPayload,
   TurnSteerDeliveryChangedPayload,
   TurnSteerDrainedPayload,
+  WorktreeCreatedPayload,
   TurnSteerQueuedPayload,
   UserInputAutoResolutionUpdatedPayload,
   WorkspaceHookReviewRequestedPayload,
@@ -286,6 +287,10 @@ export class ProductProjection {
   // silentInitial 保持普通 Main 首轮静默；sourceLess 表示显式 ∅→X；known 保存上一轮
   // 实际使用的 provider/model。thought 只随基线记录，不触发模型身份变化。
   private lastTurnModel: TurnModelBaseline = { kind: "silentInitial" };
+  // 新建 worktree 会话：WorktreeCreated 先于首轮到达，暂存到首个 TurnStarted 时在轮顶落行
+  // （上游 v4 A1，specs/managed-worktree-port.md §1.6）。已有轮次（fork 子会话）时直接落在当前轮尾。
+  private pendingWorktreeCreated: { event: SessionEvent; payload: WorktreeCreatedPayload } | null =
+    null;
   // 种子守卫：事件（权威日志）触碰过的 config 区块不再接受种子覆盖。
   private configModelTouchedByEvent = false;
   // 旧 ModelSelected 不含能力集合；独立守卫允许 runtime seed 补齐旧日志，
@@ -953,6 +958,7 @@ export class ProductProjection {
       this.subagentCumulativeTokensByChildSessionId,
     );
     clone.lastTurnModel = { ...this.lastTurnModel };
+    clone.pendingWorktreeCreated = this.pendingWorktreeCreated;
     clone.configModelTouchedByEvent = this.configModelTouchedByEvent;
     clone.configThoughtLevelsTouchedByEvent = this.configThoughtLevelsTouchedByEvent;
     clone.configModeTouchedByEvent = this.configModeTouchedByEvent;
@@ -1006,6 +1012,7 @@ export class ProductProjection {
     this.subagentCumulativeTokensByChildSessionId =
       candidate.subagentCumulativeTokensByChildSessionId;
     this.lastTurnModel = candidate.lastTurnModel;
+    this.pendingWorktreeCreated = candidate.pendingWorktreeCreated;
     this.configModelTouchedByEvent = candidate.configModelTouchedByEvent;
     this.configThoughtLevelsTouchedByEvent = candidate.configThoughtLevelsTouchedByEvent;
     this.configModeTouchedByEvent = candidate.configModeTouchedByEvent;
@@ -1263,6 +1270,8 @@ export class ProductProjection {
         return this.onTargetVerification(event);
       case SessionEventType.SessionForked:
         return this.onSessionForked(event);
+      case SessionEventType.WorktreeCreated:
+        return this.onWorktreeCreated(event);
       case SessionEventType.RewindTriggered:
         return this.onRewindTriggered(event);
       case SessionEventType.BackgroundTaskStarted:
@@ -1806,6 +1815,14 @@ export class ProductProjection {
     // 生成“正在使用”marker。思考深度变化只更新 config.thought，不是模型身份变化。
     // Bug 背景：旧实现在 onModelSelected（切换动作时）即落 marker，草稿态预热会话
     // 切一次模型就会在首条消息上方挂出 [modelChange]。
+    if (this.pendingWorktreeCreated) {
+      const pending = this.pendingWorktreeCreated;
+      this.pendingWorktreeCreated = null;
+      deltas.push({
+        op: "row.appended",
+        row: this.worktreeCreatedRow(pending.event, turnId, pending.payload, "lightBoundary"),
+      });
+    }
     const config = this.snapshot.config;
     const hasModel = config.provider !== "" && config.model !== "";
     if (hasModel && this.lastTurnModel.kind === "sourceLess") {
@@ -5166,6 +5183,42 @@ export class ProductProjection {
       },
     };
     return [{ op: "row.appended", row }];
+  }
+
+  // ── worktree marker（受管 worktree 创建结果，上游 v4 A1，specs/managed-worktree-port.md §1.6）──
+
+  private onWorktreeCreated(event: SessionEvent): ConversationDelta[] {
+    const payload = event.payload as WorktreeCreatedPayload;
+    if (this.turnHeaderRowIdByTurnId.size === 0) {
+      this.pendingWorktreeCreated = { event, payload };
+      return [];
+    }
+    return [
+      {
+        op: "row.appended",
+        row: this.worktreeCreatedRow(event, this.turnIdOf(event), payload, "turnTailBoundary"),
+      },
+    ];
+  }
+
+  private worktreeCreatedRow(
+    event: SessionEvent,
+    turnId: string,
+    payload: WorktreeCreatedPayload,
+    lane: "lightBoundary" | "turnTailBoundary",
+  ): TimelineMarkerRow {
+    return {
+      ...this.rowBase(event, turnId, `worktree-created:${payload.path}`),
+      kind: "timelineMarker",
+      lane,
+      marker: {
+        type: "worktreeCreated",
+        path: payload.path,
+        sha: payload.sha,
+        ref: payload.ref,
+        output: payload.output,
+      },
+    };
   }
 
   // ── 内部工具 ──

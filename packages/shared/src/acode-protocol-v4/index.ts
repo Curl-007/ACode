@@ -62,6 +62,8 @@ export * from "./skills.js";
 // runtimePreferences 推送载荷 + createSession 命令 parity 字段形状
 // （specs/m2-3-session-readwrite.md）。
 export * from "./session-readwrite.js";
+// 受管 worktree 卸载前的驻留会话释放（上游 v4 A1，specs/managed-worktree-port.md）。
+export * from "./session-release.js";
 export * from "./mcp.js";
 // M2-8：workspace 运行时面（readPresentation / generateText / cancelGenerateText）/
 // workspace 授权与策略同步面（hooks/trustGrant + update*×4）/ provider+process 域

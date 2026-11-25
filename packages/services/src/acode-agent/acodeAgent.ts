@@ -408,8 +408,17 @@ export interface ACodeAgentConversationFileRewindPreviewParams extends ACodeAgen
   baseLogEpoch: string;
 }
 
+/**
+ * Host 进程内的受管 worktree 服务发送命令时设置的标记（上游 v4 A1）。只有带此标记的命令
+ * 可以携带 createSession.cwd / worktreeCreation 与 forkAssistant.targetCwd；
+ * Symbol 键无法经 RPC 序列化伪造。
+ */
+export const HOST_WORKTREE_COMMAND: unique symbol = Symbol("acode.hostWorktreeCommand");
+
 export interface ACodeAgentConversationCommandParams extends ACodeAgentWorkspaceTarget {
   envelope: CommandEnvelope;
+  /** 只有 Host 进程内的受管 worktree 服务设置（见 HOST_WORKTREE_COMMAND）。 */
+  [HOST_WORKTREE_COMMAND]?: true;
   /** 仅 host 内部用于 Browser Use runtime 边界，不进入 v4 wire envelope。 */
   clientMode?: ACodeTaskClientMode;
 }
@@ -564,6 +573,15 @@ export interface IACodeAgentService {
       workspace: ACodeAgentWorkspaceTarget;
     },
   ): Promise<import("@acode/shared/acode-protocol-v4").V4SessionDataPurgeResult>;
+  /** 该 workspace 的 CLI 是否声明 worktreeCwd 能力（上游 v4 A1；只供 Host 进程内调用）。 */
+  supportsWorktreeCwd?(target: ACodeAgentWorkspaceTarget): Promise<boolean>;
+  /**
+   * 按 commandId 查询 CLI 对一条命令的裁决（上游 v4 A1 §3.5）；Host 内部用于确认失败的
+   * 会话命令是否实际执行。CLI 没有记录时返回 "unknown"。
+   */
+  queryCommandResult?(
+    params: ACodeAgentWorkspaceTarget & { key: CommandKey },
+  ): Promise<CommandAck | "unknown">;
   getTaskTokenUsage(params: ACodeAgentTaskTokenUsageParams): Promise<ACodeTaskTokenUsageResult>;
   readSession(params: ACodeAgentReadSessionParams): Promise<ACodeSessionStateSnapshot>;
   /**
@@ -691,6 +709,13 @@ export interface IACodeAgentService {
   closeSession(
     params: ACodeAgentSessionTarget & { expectedPersistence?: "deferred" | "immediate" },
   ): Promise<boolean>;
+  /**
+   * 卸载 cwd 位于 directory 内的全部驻留会话（上游 v4 A1，specs/managed-worktree-port.md）。
+   * 会话选择与忙闲由 CLI 判断，任一会话忙时全部不卸载。只使用已存在的进程；没有进程时没有驻留会话。
+   */
+  releaseSessionsUnderDirectory?(
+    params: ACodeAgentWorkspaceTarget & { directory: string },
+  ): Promise<{ released: string[]; busy: string[] }>;
   setModel(params: ACodeAgentSetModelParams): Promise<ACodeSessionStateSnapshot>;
   setThoughtLevel(params: ACodeAgentSetThoughtLevelParams): Promise<ACodeSessionStateSnapshot>;
   setMode(params: ACodeAgentSetModeParams): Promise<ACodeSessionStateSnapshot>;

@@ -35,6 +35,11 @@ export interface GitCommandExecutionOptions {
    * 远端命令（当前唯一：gitCliRepo.push）显式声明最小协议集。
    */
   envOptions?: GitCommandEnvOptions;
+  /**
+   * git 输出与进度行按到达顺序回调（上游 v4 A1：受管 worktree 创建记录）。
+   * 只观察不改变收集/截断语义；回调异常不影响命令执行。
+   */
+  onOutput?: (chunk: { text: string; target: "stdout" | "stderr" }) => void;
 }
 
 export interface GitCommandExecutionResult {
@@ -244,6 +249,12 @@ export function createGitCommandProvider(options?: {
           } else {
             stderr += text;
             stderrBytes += byteLength;
+          }
+          // 进度观察回调（上游 v4 A1）：观察面异常不得影响命令收集与结算。
+          try {
+            command.onOutput?.({ text, target });
+          } catch {
+            // 忽略观察者异常。
           }
         };
 

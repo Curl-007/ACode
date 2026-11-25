@@ -106,7 +106,7 @@
 | C1 design 内置插件 | ✅ 整包移植+测试 | 22b8f894 |
 | C3 ai-elements 增量 | ✅ 16 组件移植（audio-player/jsx-preview/inline-citation 依赖缺席不搬） | e7f89181 |
 | C4 design-runtime + 浏览器设计模式 | ✅ 整包+五层宿主链移植+测试；stream-animate 判定独立基准 app 不搬 | 45203977（spec: packages/ui/specs/browser-design-mode-port.md） |
-| A1 managed-worktree | 📋 裁决登记（project-storage/cwd identity 链阻断，两条路线待产品拍板） | apps/acode-cli/specs/managed-worktree-port-assessment.md |
+| A1 managed-worktree | ✅ 服务+CLI+UI 链已移植+测试（2026-11-25 裁决路线 1；composer 开关/fork 目的地/创建视图/结算交接/worktreeCreated 标记/i18n 已落；CreatingRows 侧栏行+useTaskWorktreePlacement 随 B2-c） | apps/acode-cli/specs/managed-worktree-port.md |
 | A2b context 查询/预演面 | 📋 裁决登记（依赖 B1 Extension Host contextPump） | apps/acode-cli/specs/context-composition-port-assessment.md |
 | A6b guarded 协作模式 | ✅ 已移植+测试（2026-11-25 用户裁决「以上游为准」；320 用例） | apps/acode-cli/specs/guarded-collaboration-mode-port.md |
 | C2 office-runtime | 📋 裁决登记（被 B5+B1 阻断，随两者立项） | apps/acode-cli/specs/office-runtime-port-assessment.md |

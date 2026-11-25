@@ -134,6 +134,21 @@ export function parseRemoteWorkspaceIdentity(
   return { kind, ...(sourceServerId ? { sourceServerId } : {}), workspacePath };
 }
 
+/**
+ * 按 identity 授权的场景（Hook Trust）使用的远程身份（上游 v4 A1 移植）：保留调用方
+ * 远程 identity 的 host 命名空间，路径一律取实际执行目录 workspacePath。不带 `remote:`
+ * 前缀的 identity 返回 null，由调用方按本地规则处理。
+ * 远程 identity 永远不能进入本地命名空间（CR-01）；解析失败的 remote identity 原样返回。
+ */
+export function remoteWorkspaceTrustIdentity(
+  identity: string,
+  workspacePath: string,
+): string | null {
+  if (!identity.startsWith(REMOTE_IDENTITY_PREFIX)) return null;
+  const hostId = remoteHostIdFromWorkspaceIdentity(identity);
+  return hostId === null ? identity : buildRemoteHostWorkspaceIdentity(hostId, workspacePath);
+}
+
 /** identity 是否是远程 workspace identity（可被 parseRemoteWorkspaceIdentity 解析）。 */
 export function isRemoteWorkspaceIdentity(identity: string): boolean {
   return parseRemoteWorkspaceIdentity(identity) !== null;

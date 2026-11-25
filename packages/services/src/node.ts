@@ -9,7 +9,7 @@ import {
   NodeModelSelectionConfigRepository,
   PERSONAL_PROVIDER_CONFIG_FILE_NAME,
 } from "@acode/provider-node";
-import { getAppConfigDir as resolveAppConfigDir, getACodeDataRootDir } from "./paths.js";
+import { getAppConfigDir as resolveAppConfigDir, getACodeDataRootDir, getDataBaseDir } from "./paths.js";
 import {
   buildLocalMediaPreviewUrl,
   isProviderProvisioningAccountCredentialKey,
@@ -334,6 +334,14 @@ import { GitCommitMessageGenerator } from "./git/gitCommitMessageGenerator.js";
 import { createGitCheckpointService } from "./git/gitCheckpointService.js";
 import { createSystemService } from "./system/systemService.js";
 import { createTerminalService } from "./terminal/terminalService.js";
+import { createGitWorktreeRepo } from "./git/managed-worktree/index.js";
+import { createGitCommandProvider } from "./git/providers/gitCommandProvider.js";
+import {
+  createManagedWorktreeService,
+  createWorktreeRemovalGate,
+  IManagedWorktreeService,
+} from "./managed-worktree-tasks/index.js";
+import { HOST_WORKTREE_COMMAND } from "./acode-agent/acodeAgent.js";
 import { createSettingServiceWithMigrations } from "./setting/settingService.js";
 import { createOnboardingRecordService } from "./onboarding/onboardingRecordService.js";
 import { createLegacyTeamOrganizationResolver } from "./model-provider/legacyTeamOrganizationResolver.js";
@@ -2219,7 +2227,24 @@ export function createLocalServices(options: {
           },
         }
       : {};
+  // 受管 worktree 的删除租约（上游 v4 A1）：worktree 服务取得，Agent 服务与终端服务据此
+  // 拒绝新操作。租约只在本 Host 内生效（应用单实例锁 + 主窗口复用同一 Host）。
+  const worktreeRemovalGate = createWorktreeRemovalGate();
   const acodeAgentService = createACodeAgentService({
+    runSessionOperation: (target, operation) =>
+      worktreeRemovalGate.runSessionOperation(
+        target.sessionId,
+        async () => {
+          // 只有本地任务可能运行在受管 worktree 中；cwd 只经项目库同一行得到。
+          // 没有任务行时返回 null（未知），由闸门在删除期间拒绝，不回退为 workspace 目录。
+          if (target.workspaceIdentity?.trim()) return target.workspacePath;
+          return (await taskIndexRepo.getProjectRepository()).readTaskCwd({
+            workspacePath: target.workspacePath,
+            taskId: target.sessionId,
+          });
+        },
+        operation,
+      ),
     ...(agentAccountProviderConfigSource
       ? { accountProviderConfigSource: agentAccountProviderConfigSource }
       : {}),
@@ -2533,6 +2558,43 @@ export function createLocalServices(options: {
     await settingService.update({});
     await broadcastService.send({ channel: "state:projects", payload: {} });
   };
+  // 终端实例需要同时注册给 renderer 与供 worktree 删除前的占用检查使用，必须是同一个实例。
+  const terminalService = createTerminalService({
+    settingService,
+    isCwdBlocked: (cwd) => worktreeRemovalGate.isRemoving(cwd),
+  });
+  const managedWorktreeService = createManagedWorktreeService({
+    isLocalHost: !options?.projectStorageHostId || options.projectStorageHostId === "local",
+    repository: () => taskIndexRepo.getProjectRepository(),
+    git: createGitWorktreeRepo({
+      commandProvider: createGitCommandProvider(),
+      dataBaseDir: getDataBaseDir,
+    }),
+    removalGate: worktreeRemovalGate,
+    runtime: {
+      hasTerminalsUnder: async (path) =>
+        (await terminalService.listTerminalIdsUnderPath?.({ path }))?.length
+          ? true
+          : false,
+      releaseSessionsUnder: async (target) => {
+        if (!acodeAgentService.releaseSessionsUnderDirectory)
+          throw new Error("worktree.release-unsupported");
+        return await acodeAgentService.releaseSessionsUnderDirectory(target);
+      },
+    },
+    agent: {
+      supportsWorktreeCwd: async (target) =>
+        (await acodeAgentService.supportsWorktreeCwd?.(target)) ?? false,
+      // HOST_WORKTREE_COMMAND 只有本服务能设置，渲染进程经 RPC 无法携带。
+      sendCommand: (command) =>
+        acodeAgentService.sendConversationCommandV4({ ...command, [HOST_WORKTREE_COMMAND]: true }),
+      queryCommandResult: async (target) => {
+        if (!acodeAgentService.queryCommandResult) throw new Error("worktree.query-unsupported");
+        return await acodeAgentService.queryCommandResult(target);
+      },
+    },
+    afterChange: publishProjectChange,
+  });
   const remoteProjectService = createRemoteProjectService({
     controller: !options?.projectStorageHostId || options.projectStorageHostId === "local",
     database: () => taskIndexRepo.getOrganizationDatabase(),
@@ -2604,7 +2666,8 @@ export function createLocalServices(options: {
     .register(IGitService, gitService)
     .register(IGitCheckpointService, gitCheckpointService)
     .register(ISystemService, systemService)
-    .register(ITerminalService, createTerminalService({ settingService }))
+    .register(ITerminalService, terminalService)
+    .register(IManagedWorktreeService, managedWorktreeService)
     .register(ISettingService, settingService)
     .register(IOnboardingRecordService, onboardingRecordService)
     .register(ICredentialService, credentialService)

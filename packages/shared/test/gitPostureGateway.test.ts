@@ -649,7 +649,8 @@ describe("git posture gateway: read posture ACode additions (R4-8: show-ref / wo
     denied("read", ["worktree", "add", "--no-checkout", "/tmp/x", "b"]);
     denied("read", ["worktree", "remove", "/tmp/x"]);
     denied("read", ["worktree", "prune"]);
-    denied("read", ["worktree", "list", "-z"]);
+    // R4-10a（上游 v4 A1）：-z 已进 worktree list 读形闭集（NUL 分隔解析）。
+    assert.deepEqual(allowed("read", ["worktree", "list", "-z"]), ["worktree", "list", "-z"]);
   });
 });
 
@@ -740,5 +741,46 @@ describe("git posture gateway: clone posture (R3 clone 行/R4-9, 第 10 档)", (
     denied("clone", ["checkout", "u"]);
     const argv = ["clone", "--depth", "1", "u", "d"];
     assert.deepEqual(allowed("clone", argv), argv);
+  });
+});
+
+describe("git posture gateway: managed-worktree additions (R4-10, 上游 v4 A1)", () => {
+  test("worktree list -z 读形通过；其余写形仍归 infra", () => {
+    assert.deepEqual(allowed("read", ["worktree", "list", "--porcelain", "-z"]), [
+      "worktree",
+      "list",
+      "--porcelain",
+      "-z",
+    ]);
+    denied("read", ["worktree", "list", "--porcelain", "-v"]);
+    denied("read", ["worktree", "prune"]);
+  });
+
+  test("cat-file -t <sha>:<path> 类型探测形；控制字符/畸形拒绝", () => {
+    assert.deepEqual(allowed("read", ["cat-file", "-t", `${SHA}:packages/ui`]), [
+      "cat-file",
+      "-t",
+      `${SHA}:packages/ui`,
+    ]);
+    assert.deepEqual(
+      allowed("read", ["cat-file", "-t", `${SHA64}:sub dir/file.ts`]).length,
+      3,
+    );
+    denied("read", ["cat-file", "-t", `HEAD:packages`]);
+    denied("read", ["cat-file", "-t", `${SHA}:`]);
+    denied("read", ["cat-file", "-t", `${SHA}:a${String.fromCharCode(0)}b`]);
+    denied("read", ["cat-file", "-t", `${SHA}:a`, "--"]);
+  });
+
+  test("populate checkout --detach <sha> 物化形通过并注入防御旗标", () => {
+    assert.deepEqual(allowed("populate", ["checkout", "--detach", SHA]), [
+      "checkout",
+      "--quiet",
+      "--no-recurse-submodules",
+      "--detach",
+      SHA,
+    ]);
+    denied("populate", ["checkout", "--detach"]);
+    denied("populate", ["checkout", "--orphan", "x"]);
   });
 });

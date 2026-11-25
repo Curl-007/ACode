@@ -84,6 +84,9 @@ import type {
 } from "@acode/contracts";
 import { HYDRATION_TRACE_ID } from "./projection-state.js";
 import { resolveWorkspaceRefFromId } from "./mapper.js";
+import { workspaceRefWithCwd } from "./workspace.js";
+import { projectIdFromDirectory } from "../app/paths.js";
+import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@acode/adapters/config";
 import { buildLiveWorkspaceConfigStateV4 } from "./v4-workspace-config.js";
 import {
   hasSessionModelProvider,
@@ -1031,6 +1034,7 @@ export function createConversationV4Gateway(
     // 语义决策（draft persistence / firstInput 走原生 prompt turn）在原生 handler。
     createSessionRecord: async ({
       workspaceId,
+      cwd,
       mcpServers,
       offPeakToolEnabled,
       dynamicWorkflowEnabled,
@@ -1057,7 +1061,10 @@ export function createConversationV4Gateway(
       // shared parser 统一兼容 WSL legacy 与显式 user identity；非远程格式继续按
       // 本地 workspacePath 处理。
       const created = await createSessionRecordForV4(context, {
-        workspace: resolveWorkspaceRefFromId(workspaceId),
+        // cwd：受管 worktree 任务属于项目 workspace（key 不变），执行路径是 worktree（上游 v4 A1）。
+        workspace: cwd
+          ? workspaceRefWithCwd(resolveWorkspaceRefFromId(workspaceId), cwd)
+          : resolveWorkspaceRefFromId(workspaceId),
         // 缺省一律 deferred（draft 不进 sqlite）；提升时机归原生 prompt-turn /
         // legacy sendPrompt。M2-3 起 Host 可显式带 immediate（导入修复路径，
         // spec m2-3-session-readwrite.md §2.1 缺省翻转登记）。
@@ -1139,6 +1146,21 @@ export function createConversationV4Gateway(
       const { goalBoundary, revisionAtDecision, sourceCommandId, target } = options;
       const record = context.sessions.get(sessionId);
       if (!record) throw new Error("proto.sessionNotFound");
+      // 受管 worktree fork（上游 v4 A1）：先校验再读历史——远程 workspace 在任何持久化
+      // 之前经 workspaceRefWithCwd 结构化拒绝（WorktreeCwdLocalOnlyError）。
+      // 权限与记忆的项目身份按映射回源仓库的 trust identity 派生（specs/managed-worktree-port.md §1.8）。
+      const targetCwd = options.targetCwd
+        ? {
+            directory: workspaceRefWithCwd(record.workspace, options.targetCwd.cwd).workspacePath,
+            projectID: projectIdFromDirectory(
+              await resolveWorkspaceHookTrustIdentityForWorkspace({
+                workspacePath: options.targetCwd.cwd,
+                ...(context.deps.env ? { env: context.deps.env } : {}),
+              }),
+            ),
+            worktreeCreation: options.targetCwd.worktreeCreation,
+          }
+        : undefined;
       const store = context.deps.sessionStore;
       if (!store) throw new Error("fault.command.stableForkStoreUnavailable");
       const messages = await store.messages({ sessionID: sessionId as SessionId });
@@ -1167,6 +1189,7 @@ export function createConversationV4Gateway(
         sourceCommandId,
         revisionAtDecision,
         traceContext: record.traceContext,
+        ...(targetCwd ? { targetCwd } : {}),
       });
       await registerCommittedForkBestEffort(context, record, fork, {
         commandId: sourceCommandId,

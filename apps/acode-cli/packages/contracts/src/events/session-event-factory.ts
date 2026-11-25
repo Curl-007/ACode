@@ -29,6 +29,7 @@ import type {
   CompactLifecyclePayload,
   MicrocompactBoundaryEventPayload,
   SessionCompactedPayload,
+  WorktreeCreatedPayload,
   SessionCreatedPayload,
   SessionForkedPayload,
   SessionModeChangedPayload,
@@ -137,6 +138,7 @@ export type SessionEventPayload =
   | SessionResumedPayload
   | SessionForkedPayload
   | SessionCompactedPayload
+  | WorktreeCreatedPayload
   | SessionTitleUpdatedPayload
   | SessionModeChangedPayload
   | TurnStartedPayload

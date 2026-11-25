@@ -137,8 +137,10 @@ export const CONFIG_READ_FLAGS = new Set(["--get", "--show-scope", "--show-origi
 /** show-ref verify 形旗标闭集（spec R4-8）：仅存在性检查，列表/删除形不纳入。 */
 export const SHOW_REF_VERIFY_FLAGS = new Set(["--verify", "--quiet", "-q"]);
 
-/** worktree list 形旗标闭集（spec R4-8）：仅 `worktree list [--porcelain]`。 */
-export const WORKTREE_LIST_FLAGS = new Set(["--porcelain"]);
+/** worktree list 旗标闭集（R4-8/R4-10a）：`list [--porcelain] [-z]`。 */
+export const WORKTREE_LIST_FLAGS = new Set(["--porcelain", "-z"]);
+/** read cat-file 类型探测形（R4-10b）：`-t <sha40/64>:<path>`；控制字符由 hasControlChar 拒。 */
+export const CAT_FILE_TREEISH_PATH_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64}):.+$/;
 
 /** recurse-submodules 守卫覆盖的子命令（证据 :278-289 `be`，spec 威胁 5）。 */
 export const SUBMODULE_RECURSE_GUARDED_SUBCOMMANDS = new Set([
@@ -154,13 +156,9 @@ export const SUBMODULE_RECURSE_GUARDED_SUBCOMMANDS = new Set([
   "switch",
 ]);
 
-/** populate checkout 允许旗标（证据 :290 `xe`）。 */
+/** populate checkout 允许旗标（证据 :290 `xe`；--detach = R4-10c 受管 worktree 物化形）。 */
 export const POPULATE_CHECKOUT_FLAGS = new Set([
-  "--quiet",
-  "-q",
-  "--no-track",
-  "-B",
-  "--no-recurse-submodules",
+  "--quiet", "-q", "--no-track", "-B", "--detach", "--no-recurse-submodules",
 ]);
 
 /** read symbolic-ref 允许旗标（证据 :291 `Se`）。 */

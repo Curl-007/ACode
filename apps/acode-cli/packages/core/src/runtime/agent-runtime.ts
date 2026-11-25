@@ -154,6 +154,7 @@ import { initializeRuntimeModelSelection } from "./runtime-model-selection.js";
 import { initializeRuntimeSessionPersistence } from "./runtime-session-persistence.js";
 import { initializeRuntimePermissionGrant } from "./runtime-permission-grant.js";
 import { initializeRuntimeModelChangeTimeline } from "./runtime-model-change-timeline.js";
+import { initializeRuntimeWorktreeCreation } from "./runtime-worktree-creation.js";
 import { initializeRuntimeCacheDiagnostics } from "./runtime-cache-diagnostics.js";
 import { initializeRuntimeForegroundExecution } from "./runtime-foreground-execution.js";
 import { initializeRuntimeMessageProjection } from "./runtime-message-projection.js";
@@ -304,6 +305,7 @@ export class AgentRuntime {
   declare private readonly pendingInputDrains?: number;
   declare private readonly shuttingDown: boolean;
   declare private readonly pendingModelChangeTimeline?: PendingModelChangeTimeline;
+  declare private readonly pendingWorktreeCreation?: import("@acode/contracts").WorktreeCreationFact;
   private agentTelemetry: RuntimeTelemetryFacade;
 
   constructor(sessionId: SessionId, config: AgentRuntimeConfig, deps: AgentRuntimeDeps) {
@@ -390,6 +392,7 @@ export class AgentRuntime {
     initializeRuntimeSessionPersistence(runtime);
     initializeRuntimePermissionGrant(runtime);
     initializeRuntimeModelChangeTimeline(runtime);
+    initializeRuntimeWorktreeCreation(runtime);
     // R1-01 B1：cache 诊断 6 字段 owner，与上述 owner 同款——必须先于任何 method 读面。
     initializeRuntimeCacheDiagnostics(runtime);
     // R1-01 B2：foreground execution / promotion lease / turn file changes owner，同款。
@@ -554,6 +557,8 @@ export interface AgentRuntime {
       intent?: TurnInputIntentMetadata;
     },
   ): Promise<MessageId>;
+  /** 受管 worktree 创建事实（上游 v4 A1）：首轮之前记录一次，turn 持久化时消费。 */
+  recordPendingWorktreeCreation(fact: import("@acode/contracts").WorktreeCreationFact): void;
   recordPendingModelChange(input: {
     fromModel?: ModelSelection;
     fromModelLabel?: string;

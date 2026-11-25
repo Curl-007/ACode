@@ -5,6 +5,17 @@ import type { RemoteTargetSnapshot, RemoteWorkspaceSessionEntry } from "@acode/s
 import type { ProjectRoot } from "#src/project-storage/contract.js";
 import { ServiceChannels } from "@acode/shared";
 import { createServiceDescriptor } from "#src/descriptors.js";
+import {
+  requireNoArgs,
+  requireSingleParamsObject,
+} from "#src/rpc-argument-guards.js";
+import type { RpcArgumentValidator } from "@acode/rpc";
+
+const requireSingleString: RpcArgumentValidator = (args) => {
+  if (args.length !== 1 || typeof args[0] !== "string") {
+    throw new Error("expected a single string argument");
+  }
+};
 
 export interface RemoteProjectHost {
   id: string;
@@ -88,5 +99,15 @@ export const IRemoteProjectService = createServiceDescriptor<IRemoteProjectServi
       "refreshEntry",
       "removeEntry",
     ],
+    argumentValidators: {
+      readDirectory: requireNoArgs,
+      connectHost: requireSingleString,
+      saveHost: requireSingleParamsObject,
+      bindHost: requireSingleParamsObject,
+      removeHost: requireSingleString,
+      addEntry: requireSingleParamsObject,
+      refreshEntry: requireSingleParamsObject,
+      removeEntry: requireSingleString,
+    },
   },
 );

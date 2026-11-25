@@ -12,7 +12,8 @@ export function resolveEnabledProjectMemoryRoot(
   return resolveProjectMemoryRoot({
     cliStorageRoot: memory.cliStorageRoot,
     workspaceIdentity: memory.workspaceIdentity,
-    workspacePath,
+    // 受管 worktree 会话的项目记忆按映射回源仓库的路径派生（上游 v4 A1，§6.6.3）。
+    workspacePath: config.projectDirectory ?? workspacePath,
   });
 }
 

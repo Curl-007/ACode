@@ -246,7 +246,7 @@ modules:
     roots: [packages/services/src/remote-projects]
     managed: true
     owner: conversation
-    requires: [project-storage, services, shared]
+    requires: [project-storage, rpc, services, shared]
     publicEntrypoints:
       - packages/services/src/remote-projects/index.ts
       - packages/services/src/remote-projects/contract.ts
@@ -258,7 +258,7 @@ modules:
     roots: [packages/services/src/project]
     managed: true
     owner: conversation
-    requires: [project-storage, services, shared]
+    requires: [project-storage, rpc, services, shared]
     publicEntrypoints:
       - packages/services/src/project/index.ts
       - packages/services/src/project/contract.ts
@@ -278,6 +278,44 @@ modules:
       - packages/services/src/project-storage/startup-entry.ts
     layers: { adapters: "." }
     layerOrder: [adapters]
+  # managed-worktree：受管 worktree 目录布局 + Hook Trust identity 唯一 resolver
+  #（上游 v4 移植 A1，spec: managed-worktree-port.md）。CLI 与 Host 共用同一实现。
+  - id: managed-worktree-shared
+    roots: [packages/shared/src/managed-worktree]
+    managed: true
+    owner: shared-protocol
+    requires: [shared]
+    publicEntrypoints:
+      - packages/shared/src/managed-worktree/index.ts
+      - packages/shared/src/managed-worktree/contract.ts
+    # 单层 app（上游同款）：layout/trust-identity 用 node:path，fs 端口由调用方注入。
+    layers: { app: "." }
+    layerOrder: [app]
+  # managed-worktree-repo：受管 worktree 的 Git 端口（上游 v4 A1，
+  # spec: apps/acode-cli/specs/managed-worktree-port.md）。两步创建 + carry/copy 拆叶。
+  - id: managed-worktree-repo
+    roots: [packages/services/src/git/managed-worktree]
+    managed: true
+    owner: desktop
+    requires: [shared, services, managed-worktree-shared]
+    publicEntrypoints:
+      - packages/services/src/git/managed-worktree/index.ts
+      - packages/services/src/git/managed-worktree/contract.ts
+    # node:fs/path/crypto IO 归 adapters 单层（与 project-storage 同款）。
+    layers: { adapters: "." }
+    layerOrder: [adapters]
+  # managed-worktree-tasks：受管 worktree 生命周期唯一管理者（上游 v4 A1）。
+  # 创建记录内存态 + 删除租约；git/任务行/会话命令/终端查询经注入端口。
+  - id: managed-worktree-tasks
+    roots: [packages/services/src/managed-worktree-tasks]
+    managed: true
+    owner: desktop
+    requires: [shared, services, project-storage, managed-worktree-shared, managed-worktree-repo, rpc]
+    publicEntrypoints:
+      - packages/services/src/managed-worktree-tasks/index.ts
+      - packages/services/src/managed-worktree-tasks/contract.ts
+    layers: { app: "." }
+    layerOrder: [app]
   # sqlite-migrations：版本化 SQLite 迁移公共端口（上游 v4 移植 B2-a，
   # packages/services/specs/project-storage-port.md）。checksum 冻结 + 表级备份 + 单事务。
   - id: sqlite-migrations

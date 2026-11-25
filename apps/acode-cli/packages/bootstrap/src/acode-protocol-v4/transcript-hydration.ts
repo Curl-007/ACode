@@ -632,6 +632,21 @@ function isForkTimelineMessage(message: MessageWithParts): boolean {
   );
 }
 
+/** 受管 worktree 的创建结果（上游 v4 A1，specs/managed-worktree-port.md §1.6）；新建会话首轮前或 fork 分隔标记后。 */
+function worktreeCreationOfMessage(
+  message: MessageWithParts,
+):
+  | Extract<MessagePart, { type: "timeline"; timelineType: "worktree_creation" }>["worktreeCreation"]
+  | undefined {
+  if (getConversationMessageProjectionPolicy(message) !== "timelineOnly") return undefined;
+  for (const part of message.parts) {
+    if (part.type === "timeline" && part.timelineType === "worktree_creation") {
+      return part.worktreeCreation;
+    }
+  }
+  return undefined;
+}
+
 function synthesizeTextPart(
   part: Extract<MessagePart, { type: "text" }>,
   assistantMessageId: string,
@@ -1420,6 +1435,15 @@ function collectTurnOutput(options: {
           turnId,
         );
       }
+      // fork 到受管 worktree：fork 分隔与创建事实在同一条 timeline 宿主消息里。
+      const worktreeCreation = worktreeCreationOfMessage(message);
+      if (worktreeCreation) push(SessionEventType.WorktreeCreated, { ...worktreeCreation }, turnId);
+      index += 1;
+      continue;
+    }
+    const innerWorktreeCreation = worktreeCreationOfMessage(message);
+    if (innerWorktreeCreation) {
+      push(SessionEventType.WorktreeCreated, { ...innerWorktreeCreation }, turnId);
       index += 1;
       continue;
     }
@@ -1737,6 +1761,14 @@ export function synthesizeEventsFromMessages(
           targetMessageId: forkContext.targetMessageId,
         });
       }
+      const worktreeCreation = worktreeCreationOfMessage(message);
+      if (worktreeCreation) push(SessionEventType.WorktreeCreated, { ...worktreeCreation });
+      index += 1;
+      continue;
+    }
+    const worktreeCreation = worktreeCreationOfMessage(message);
+    if (worktreeCreation) {
+      push(SessionEventType.WorktreeCreated, { ...worktreeCreation });
       index += 1;
       continue;
     }

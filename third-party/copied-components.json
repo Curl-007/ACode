@@ -718,5 +718,47 @@
       "apps/acode-cli/packages/adapters/src/storage/session-store/repositories/session-purge.ts",
       "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-data/index.ts"
     ]
+  },
+  {
+    "id": "ZCode managed worktree",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch A1 (route 1 per user ruling: upstream semantics authoritative). Shared managed-worktree layout/trust-identity module and ManagedWorktree* types; v4 protocol createSession.cwd/worktreeCreation + forkAssistant.targetCwd + worktreeCreated timeline marker + worktreeCwd capability + session/releaseUnderDirectory; contracts WorktreeCreationFact/timeline part/WorktreeCreated event; core runtime-worktree-creation owner (CLI-05 I8), fork placement + permission migration (allow rules stripped) + projectDirectory identity consumption; adapters trust-identity/classifyLocalSessionDirectory; bootstrap workspaceRefWithCwd/resolveResumeWorkspaceRef, hydration replay, projection worktreeCreated row, host-only field gate + capability negotiation; services git/managed-worktree repo (two-step create: infra add --detach --no-checkout + populate checkout --detach per ACode git posture R4-10; check-ignore positional batch uses newline output + core.quotePath=false because git 2.46 rejects -z without --stdin), managed-worktree-tasks orchestration (creation-context/actions/flow/recovery/state leaves, removal gate), terminal cwd occupancy port, node.ts assembly with HOST_WORKTREE_COMMAND symbol stamp. ACode deviations: no sourceServers/connectionProfiles (remote cwd rejected); command send carries no projectId (project ownership via task-row reservation); quitBlocker reporter deferred. Upstream has no unit tests for these faces; node:test suites authored (layout, posture R4-10, removal gate, orchestration, real-git repo integration, workspace ref, owner, hydration, projection, capability, host-only fields, fork placement, release). Spec: apps/acode-cli/specs/managed-worktree-port.md.",
+    "roots": [
+      "packages/shared/src/managed-worktree",
+      "packages/shared/src/managed-worktree-types.ts",
+      "packages/services/src/git/managed-worktree",
+      "packages/services/src/managed-worktree-tasks",
+      "apps/acode-cli/packages/core/src/runtime/runtime-worktree-creation.ts"
+    ],
+    "scope": "Listed roots. Wiring edits in shared git.ts/acode-message-types/channels/acode-protocol-v4 (worktree-command/capabilities/command/rows/session-release/transport/index/workspace-runtime guarded parity), shared git-posture shapes/applyRead (R4-10 registered additions), contracts session-store-parts/session-event-*, core agent-runtime/types/internal-turn-methods/methods (session-fork/turn/timeline-persistence/config/events/index)/helpers/project-memory, adapters config-factory/config index, bootstrap create-app/v4-binder/server-operations/server/session-release/capabilities/cold-event-merge/transcript-hydration/product-projection/message-mapper/workspace/commands (types/session-mgmt/fork-edit-retry), services acodeAgent/acodeAgentService/worktreeCwdSupport/gitCommandProvider onOutput/terminal service/node.ts/accessor.ts/index.ts/project+remote-projects descriptor validators/rpc-argument-guards, client remoteServiceAccess are ACode integration seams; test suites are ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/managed-worktree/layout.ts",
+      "packages/shared/src/managed-worktree/trust-identity.ts",
+      "packages/shared/src/managed-worktree/contract.ts",
+      "packages/shared/src/managed-worktree-types.ts",
+      "packages/services/src/git/managed-worktree/gitWorktreeRepo.ts",
+      "packages/services/src/git/managed-worktree/worktree-list.ts",
+      "packages/services/src/git/managed-worktree/worktree-copy.ts",
+      "packages/services/src/git/managed-worktree/worktree-carry.ts",
+      "packages/services/src/git/managed-worktree/contract.ts",
+      "packages/services/src/managed-worktree-tasks/service.ts",
+      "packages/services/src/managed-worktree-tasks/creation-context.ts",
+      "packages/services/src/managed-worktree-tasks/creation-actions.ts",
+      "packages/services/src/managed-worktree-tasks/creation-flow.ts",
+      "packages/services/src/managed-worktree-tasks/creation-recovery.ts",
+      "packages/services/src/managed-worktree-tasks/creation-state.ts",
+      "packages/services/src/managed-worktree-tasks/removal.ts",
+      "packages/services/src/managed-worktree-tasks/removal-gate.ts",
+      "packages/services/src/managed-worktree-tasks/ports.ts",
+      "packages/services/src/managed-worktree-tasks/contract.ts",
+      "packages/services/src/acode-agent/worktreeCwdSupport.ts",
+      "apps/acode-cli/packages/core/src/runtime/runtime-worktree-creation.ts",
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-release.ts"
+    ]
   }
 ]

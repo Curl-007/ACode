@@ -2,6 +2,7 @@ import {
   ACODE_READ_SUBCOMMAND_ADDITIONS,
   BAD_REMOTE_REF_PATTERN,
   BRANCH_REF_PATTERN,
+  CAT_FILE_TREEISH_PATH_PATTERN,
   CONFIG_READ_FLAGS,
   EVIDENCE_READ_SUBCOMMANDS,
   LFS_LS_FILES_FLAGS,
@@ -278,7 +279,14 @@ export function applyReadPosture(parsed: ParsedGitArgs): string[] {
         rest.length === 2 &&
         (rest[0] === "commit" || rest[0] === "tree") &&
         SHA_PATTERN.test(rest[1] ?? "");
-      if (!batchCheck && !typedObject) {
+      // ACode 增补（spec R4-10b）：`-t <sha>:<path>` 只读类型探测（受管 worktree
+      // create 起点子目录存在性判定）；无网络、无写。
+      const typeProbe =
+        rest.length === 2 &&
+        rest[0] === "-t" &&
+        CAT_FILE_TREEISH_PATH_PATTERN.test(rest[1] ?? "") &&
+        !hasControlChar(rest[1] ?? "");
+      if (!batchCheck && !typedObject && !typeProbe) {
         return fail(`cat-file ${rest.join(" ")}`.trim());
       }
       return [...argv];

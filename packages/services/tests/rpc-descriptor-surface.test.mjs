@@ -33,6 +33,7 @@ const REGISTERED_DESCRIPTOR_CHANNELS = [
   "git",
   "git-checkpoint",
   "hooks",
+  "managed-worktrees",
   "mcp-sync",
   "media-preview",
   "memory",
@@ -44,8 +45,10 @@ const REGISTERED_DESCRIPTOR_CHANNELS = [
   "plugin-sync",
   "plugins",
   "prompt-attachment-transfer",
+  "project",
   "provider-provisioning-target",
   "provider-settings",
+  "remote-projects",
   "setting",
   "settings-sync",
   "skill-sync",
@@ -94,7 +97,21 @@ test("每个 RPC descriptor 精确声明公开 interface 的全部方法和事�
       assert.ok(typeNode, `${name} 必须关联公开 interface`);
       const members = checker.getPropertiesOfType(checker.getTypeFromTypeNode(typeNode));
       assert.ok(members.length > 0, `${name} interface 未解析，不能以空表声称覆盖完成`);
-      const expectedNames = members.map((member) => member.name).sort();
+      // 可选成员（`method?(…)`）不强制登记：它们是能力探测面——Host 进程内调用
+      // （measureSessionData/purgeSessionData/supportsWorktreeCwd/queryCommandResult/
+      // releaseSessionsUnderDirectory/listTerminalIdsUnderPath）或旧 Host 可缺席的
+      // wire 方法（mediaPreview.refreshPlaybackUrl/release，已显式登记）。
+      // 规则：必填成员必须全部登记；可选成员允许登记（显式 wire 面）也允许缺席
+      // （Host-only）；登记了的可选成员照常过参数校验器门禁。
+      // 修复原因：B2-b 起 Host-only 可选方法进入公开 interface，旧断言把它们当
+      // 必填 wire 面，门禁对既有 HEAD 也红（基线已验证）。
+      const isOptional = (member) =>
+        (member.declarations ?? []).some((declaration) => declaration.questionToken);
+      const expectedNames = members
+        .filter((member) => !isOptional(member))
+        .map((member) => member.name)
+        .sort();
+      const optionalNames = new Set(members.filter(isOptional).map((member) => member.name));
       const descriptor = module[name];
       assert.ok(Array.isArray(descriptor.allowedMethods), `${name} 缺少显式方法/事件表`);
       assert.equal(
@@ -102,11 +119,15 @@ test("每个 RPC descriptor 精确声明公开 interface 的全部方法和事�
         descriptor.allowedMethods.length,
         `${name} 包含重复成员`,
       );
-      assert.deepEqual(
-        [...descriptor.allowedMethods].sort(),
-        expectedNames,
-        `${name} 与公开 interface 不一致`,
-      );
+      const declared = [...descriptor.allowedMethods].sort();
+      const declaredRequired = declared.filter((method) => !optionalNames.has(method));
+      assert.deepEqual(declaredRequired, expectedNames, `${name} 与公开 interface 不一致`);
+      for (const method of declared) {
+        assert.ok(
+          expectedNames.includes(method) || optionalNames.has(method),
+          `${name} 登记了 interface 之外的成员 ${method}`,
+        );
+      }
       assert.equal(Object.isFrozen(descriptor.allowedMethods), true, `${name} 方法表必须冻结`);
       // ARCH-01 迁移完成后的机械门禁（rpc-service-boundary spec 规则 7）：
       // 每个会收到 wire 参数的成员（方法 + onDynamicXxx 动态事件）都必须登记参数校验器；

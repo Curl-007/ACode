@@ -10,6 +10,21 @@ import type {
 import { ServiceChannels } from "@acode/shared";
 import type { FileEntry } from "@acode/shared";
 import { createServiceDescriptor } from "#src/descriptors.js";
+import {
+  requireIdWithOptionalHost,
+  requireIdsWithOptionalHost,
+  requireOptionalParamsObject,
+  requireSingleParamsObject,
+} from "#src/rpc-argument-guards.js";
+import type { RpcArgumentValidator } from "@acode/rpc";
+
+/** (task: ProjectTaskRef, hostId?: string)：首参对象 + 可选 hostId。 */
+const requireTaskWithOptionalHost: RpcArgumentValidator = (args) => {
+  requireSingleParamsObject(args.slice(0, 1));
+  if (args.length > 2 || (args.length === 2 && args[1] !== undefined && typeof args[1] !== "string")) {
+    throw new Error("expected (task, hostId?: string)");
+  }
+};
 import type { ProjectDataDeleteResult, ProjectDataMeasure } from "#src/project/data/contract.js";
 export type {
   ProjectDataDeleteResult,
@@ -87,4 +102,18 @@ export const IProjectService = createServiceDescriptor<IProjectService>(ServiceC
     "deleteProjectData",
     "resolveSessionDirectories",
   ],
+  argumentValidators: {
+    readDirectory: requireOptionalParamsObject,
+    readProjects: requireOptionalParamsObject,
+    readTree: requireOptionalParamsObject,
+    saveProject: requireSingleParamsObject,
+    deleteProject: requireIdWithOptionalHost,
+    restoreProject: requireIdWithOptionalHost,
+    moveTask: requireSingleParamsObject,
+    reorderProjects: requireIdsWithOptionalHost,
+    prepareSession: requireOptionalParamsObject,
+    measureProjectData: requireIdsWithOptionalHost,
+    deleteProjectData: requireIdWithOptionalHost,
+    resolveSessionDirectories: requireTaskWithOptionalHost,
+  },
 });

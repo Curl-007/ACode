@@ -426,6 +426,9 @@ export const V4_METHODS = {
   // 已不存在的会话按 0 字节成功。新方法偏斜安全：旧 CLI 返回 method-not-found。
   sessionDataMeasure: "v4/storage/sessionData/measure",
   sessionDataPurge: "v4/storage/sessionData/purge",
+  // 受管 worktree 卸载前的驻留会话释放（上游 v4 A1）：busy 整批不释放；只作用于已有进程。
+  // 新方法偏斜安全：旧 CLI 返回 method-not-found，Host 按未释放处理。
+  sessionReleaseUnderDirectory: "v4/session/releaseUnderDirectory",
   // 归档会话 header 冷读（specs/v4-session-header-meta.md）：只读、无状态、超时重发安全，
   // 与 usage query 同族。**不激活会话**（不经 getReadOnlyClient），只读持久层——
   // 为 header 兜底读拉起整个 agent 进程是不必要的成本，也违背「观察路径不改 session 生命周期」。

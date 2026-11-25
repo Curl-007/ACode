@@ -54,17 +54,25 @@ const createSessionRequestedConfigSchema = z.object({
 });
 
 // ── 命令 payload 全集 ──
+// 受管 worktree 命令 schema（上游 v4 A1）在 worktree-command.ts（400 行治理拆分）。
+export * from "./worktree-command.js";
+import { worktreeCreationRecordSchema, forkTargetCwdSchema } from "./worktree-command.js";
+
+
 export const commandPayloadSchemas = {
   // firstInput 缺省 → phase=draft 空会话；携带 → 直接 turnHeader+userInput rows。
   createSession: z.object({
     workspaceId: z.string(),
+    // 受管 worktree（上游 v4 A1）：cwd 与 workspace 不同，只允许本地；Host worktree 服务
+    // 盖章后才能携带，renderer 携带即拒。worktreeCreation 与 cwd 同时出现，CLI 写首轮 timeline。
+    cwd: z.string().trim().min(1).optional(),
+    worktreeCreation: worktreeCreationRecordSchema.optional(),
     firstInput: z
       .object({
         text: z.string(),
         attachments: z.array(attachmentRefSchema).optional(),
         modelSelection: modelSelectionSchema.optional(),
-        mode: submissionModeSchema.optional(),
-        planEnabled: z.boolean().optional(),
+        mode: submissionModeSchema.optional(), planEnabled: z.boolean().optional(),
       })
       .optional(),
     config: createSessionRequestedConfigSchema.optional(),
@@ -177,25 +185,25 @@ export const commandPayloadSchemas = {
     text: z.string(),
     displayText: z.string().optional(),
     modelSelection: modelSelectionSchema.optional(),
-    mode: submissionModeSchema.optional(),
-    planEnabled: z.boolean().optional(),
+    mode: submissionModeSchema.optional(), planEnabled: z.boolean().optional(),
     heldQueueDisposition: z.enum(["clearQueueAndSend", "keepQueueAndSend"]).optional(),
     expectedHeldQueueItemIds: z.array(z.string().min(1)).optional(),
   }),
-  stop: z.object({
-    // 来自 activeWorks；CLI 用它拒绝会误杀后续无关执行的迟到 Stop。
-    expectedForegroundExecutionId: z.string().min(1).optional(),
-  }),
+  // expectedForegroundExecutionId 来自 activeWorks；CLI 拒绝误杀后续执行的迟到 Stop。
+  stop: z.object({ expectedForegroundExecutionId: z.string().min(1).optional() }),
   // compact 是输入型维护命令：idle 时立即执行，busy/held 时进入 FIFO。
   // 因为 admission 与当前 revision 无关，不走 CAS；sourceCommandId 提供幂等边界。
   // instructions（M2-1 裁决 2026-10-28，默认裁决产品可推翻）：承载 legacy
   // session/compact 的 instructions 字段，不丢字段；CLI handler 消费接线属 M2-2，
   // 本批只落协议面（zod 缺省剥离未知键，旧 CLI 收到该字段静默丢弃，向后兼容）。
-  compact: z.object({
-    instructions: z.string().optional(),
-  }),
+  compact: z.object({ instructions: z.string().optional() }),
   // running 时对稳定 assistant row 可用。
-  forkAssistant: z.object({ target: conversationRowTargetSchema }),
+  // targetCwd（上游 v4 A1）：子会话留在同一 workspace，cwd 换成新的受管 worktree（§8.2）。
+  // 缺省 = 父会话 cwd。旧 CLI 静默丢弃，Host 必须先确认 capabilities.worktreeCwd。
+  forkAssistant: z.object({
+    target: conversationRowTargetSchema,
+    targetCwd: forkTargetCwdSchema.optional(),
+  }),
   applyFileRewind: z.object({ target: conversationRowTargetSchema }),
   editUserQuery: z.object({
     target: conversationRowTargetSchema,
@@ -206,10 +214,7 @@ export const commandPayloadSchemas = {
     workspaceMode: z.enum(["preserve", "rewind"]).optional(),
   }),
   retryTurn: z.object({ target: conversationRowTargetSchema }),
-  setAssistantFeedback: z.object({
-    target: conversationRowTargetSchema,
-    feedback: z.enum(["like", "dislike"]).nullable(),
-  }),
+  setAssistantFeedback: z.object({ target: conversationRowTargetSchema, feedback: z.enum(["like", "dislike"]).nullable() }),
   sendQueuedNow: z.object({ queueItemId: z.string() }),
   // 引用缺省保留原值；[] = 用户移除全部会话引用（specs/conversation-quote-context.md §4）。
   editQueueItem: z.object({ queueItemId: z.string(), newText: z.string(), conversationQuotes: conversationQuotesSchema.optional() }),
@@ -580,3 +585,6 @@ export const commandsQueryResultSchema = z
   })
   .strict();
 export type CommandsQueryResult = z.infer<typeof commandsQueryResultSchema>;
+
+/** CLI 读取命令记录失败（非「未执行」）；调用方不得据此做破坏性清理（上游 v4 A1 §3.5）。 */
+export const COMMAND_QUERY_UNAVAILABLE_REASON = "fault.command.queryUnavailable" as const;

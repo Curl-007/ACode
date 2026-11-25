@@ -39,6 +39,7 @@ import type { IWindowControllerService } from "./window-controller/windowControl
 import type { IOnboardingRecordService } from "./onboarding/onboardingRecord.js";
 import type { IProjectService } from "./project/contract.js";
 import type { IRemoteProjectService } from "./remote-projects/contract.js";
+import type { IManagedWorktreeService } from "./managed-worktree-tasks/contract.js";
 
 /** UI 层消费的统一服务接口 */
 export interface IServiceAccessor {
@@ -91,4 +92,6 @@ export interface IServiceAccessor {
   readonly projectService?: IProjectService;
   /** 远端项目入口缓存（上游 v4 B2）；旧 Host 缺省。 */
   readonly remoteProjectService?: IRemoteProjectService;
+  /** 受管 worktree 生命周期管理者（上游 v4 A1）；仅本地桌面 Host，旧 Host/远端缺省。 */
+  readonly managedWorktreeService?: IManagedWorktreeService;
 }

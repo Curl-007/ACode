@@ -393,6 +393,9 @@ export interface AgentRuntimeTurnMethods {
     toModelLabel: string;
   }): void;
   persistPendingModelChangeTimeline(traceContext: TraceContext): Promise<void>;
+  /** 受管 worktree 创建事实（上游 v4 A1）：首轮之前记录一次，persist 时消费。 */
+  recordPendingWorktreeCreation(fact: import("@acode/contracts").WorktreeCreationFact): void;
+  persistPendingWorktreeCreationTimeline(traceContext: TraceContext): Promise<void>;
   persistSyntheticUserNotice(
     messageID: MessageId,
     text: string,

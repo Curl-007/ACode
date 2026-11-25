@@ -55,9 +55,10 @@ import type {
   SelectionSideChatCreateOptions,
   StableConversationForkTarget,
   WorkspaceForkResult,
+  StableConversationForkTargetCwd,
 } from "../types.js";
 import { cloneModelSelection } from "../model-selection.js";
-import type { ModelSelection, SessionTaskType } from "@acode/contracts";
+import type { ModelSelection, PermissionRuleset, SessionTaskType } from "@acode/contracts";
 
 function stableForkError(message: string, context: Record<string, unknown> = {}): Error {
   return createCoreError(CoreErrorType.InvalidStateTransition, message, {
@@ -145,7 +146,20 @@ interface ForkIdentityMap {
   };
 }
 
-function buildForkedSessionInput(
+/**
+ * fork 到另一个 cwd（受管 worktree，上游 v4 A1）时的会话权限迁移规则：
+ * allow 规则来自用户"始终允许"沉淀，ruleContent 与父目录绑定，不跨目录继承；
+ * deny/ask 只会收紧权限，原样保留；mode/scope/version 等非规则字段原样保留。
+ */
+export function migrateForkPermissionToWorkspace(
+  permission: PermissionRuleset | undefined,
+): PermissionRuleset | undefined {
+  if (!permission || !("allow" in permission)) return permission;
+  const { allow: _pathBoundAllowRules, ...rest } = permission;
+  return rest;
+}
+
+export function buildForkedSessionInput(
   runtime: AgentRuntimeInternal,
   parentSession: SessionInfo,
   forkedSessionId: SessionId,
@@ -153,6 +167,8 @@ function buildForkedSessionInput(
   // overnight 隐藏 coordinator（specs/overnight-execution.md R1a）：**持久化身份**覆盖。
   // 只改落盘行（侧栏可见性的判据），不改运行期 config.taskType。
   hiddenCoordinatorTitle?: string,
+  // 受管 worktree fork（上游 v4 A1）：只换 cwd，workspaceID 沿用父会话。
+  targetCwd?: StableConversationForkTargetCwd,
 ): CreateSessionInput {
   const now = Date.now();
   // R1a 修复的既有缺陷：coordinator 的 fork 会话行以 taskType "fork" 落盘，而侧栏可见性
@@ -164,23 +180,38 @@ function buildForkedSessionInput(
   // 枚举 "fork"，改运行期值会连带关掉项目记忆等非目标行为。
   const persistedTaskType: SessionTaskType =
     hiddenCoordinatorTitle === undefined ? kind : "overnight_coordinator";
+  // fork 到受管 worktree：projectID 由 bootstrap 按映射后的源仓库路径派生；
+  // 会话级 allow 规则与父 cwd 绑定，不带入新目录（deny/ask 只收紧，原样保留）。
+  const placement = targetCwd
+    ? {
+        projectID: targetCwd.projectID,
+        directory: targetCwd.directory,
+        path: targetCwd.directory,
+        permission: migrateForkPermissionToWorkspace(parentSession.permission),
+      }
+    : {
+        projectID: parentSession.projectID,
+        directory: parentSession.directory,
+        path: parentSession.path,
+        permission: parentSession.permission,
+      };
   return {
     id: forkedSessionId,
-    projectID: parentSession.projectID,
+    projectID: placement.projectID,
     workspaceID: parentSession.workspaceID,
     parentID: runtime.sessionId,
     traceID: runtime.rootTraceContext.traceId,
     taskType: persistedTaskType,
     slug: `${slugify(parentSession.slug)}-${persistedTaskType}-${now.toString(36)}`.slice(0, 120),
-    directory: parentSession.directory,
-    path: parentSession.path,
+    directory: placement.directory,
+    path: placement.path,
     // coordinator 有自己的标题（含 duration 与 runId），不是「Fork of <父标题>」。
     title:
       hiddenCoordinatorTitle ??
       (kind === "selection_side_chat" ? "Selection side chat" : `Fork of ${parentSession.title}`),
     titleSource: "generated",
     version: parentSession.version,
-    permission: parentSession.permission,
+    permission: placement.permission,
     time: {
       created: now,
       updated: now,
@@ -397,6 +428,7 @@ function buildAtomicForkNotice(
     executionState?: ExecutionState;
     sourceCommandId: string;
     targetMessageId: MessageId;
+    targetCwd?: StableConversationForkTargetCwd;
   },
 ): MessageWithParts[] {
   const created = Date.now();
@@ -506,6 +538,24 @@ function buildAtomicForkNotice(
           restoredFileCount: 0,
           time: { start: created, end: created },
         },
+        // 受管 worktree fork（上游 v4 A1）：复制历史之后追加 "已创建 worktree" 事实。
+        ...(options.targetCwd
+          ? [
+              {
+                id: createPartId(`${String(noticePartId)}_worktree`),
+                sessionID: options.identities.childSessionId,
+                messageID: noticeId,
+                type: "timeline" as const,
+                timelineType: "worktree_creation" as const,
+                display: "worklog" as const,
+                status: "completed" as const,
+                anchorMessageId,
+                anchorTurnId: noticeTurnId,
+                worktreeCreation: { ...options.targetCwd.worktreeCreation },
+                time: { start: created, end: created },
+              },
+            ]
+          : []),
       ],
     },
   ];
@@ -609,6 +659,7 @@ async function commitAtomicConversationFork(
     sourceCommandId: string;
     targetMessageId: MessageId;
     target?: StableConversationForkTarget;
+    targetCwd?: StableConversationForkTargetCwd;
     traceContext: TraceContext;
     kind?: "fork" | "selection_side_chat";
   },
@@ -728,6 +779,7 @@ async function commitAtomicConversationFork(
         executionState,
         sourceCommandId: options.sourceCommandId,
         targetMessageId: options.targetMessageId,
+        ...(options.targetCwd ? { targetCwd: options.targetCwd } : {}),
       }),
     );
   }
@@ -759,7 +811,14 @@ async function commitAtomicConversationFork(
         }
       : undefined;
   const committedChild = await store.commitForkBundle({
-    child: buildForkedSessionInput(runtime, options.parentSession, childSessionId, kind),
+    child: buildForkedSessionInput(
+      runtime,
+      options.parentSession,
+      childSessionId,
+      kind,
+      undefined,
+      options.targetCwd,
+    ),
     messages: copiedMessages,
     copySources: {
       messages: Object.fromEntries(
@@ -1105,6 +1164,7 @@ export async function forkStableConversationAtMessage(
     target: options.target,
     targetMessageId: options.target.boundaryMessageId as MessageId,
     traceContext: options.traceContext ?? this.rootTraceContext,
+    ...(options.targetCwd ? { targetCwd: options.targetCwd } : {}),
   });
 }
 

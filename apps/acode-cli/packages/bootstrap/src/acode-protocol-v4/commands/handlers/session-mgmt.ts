@@ -40,6 +40,10 @@ async function createSession(
   if (!host.createSessionRecord) {
     throw new Error("v4 createSession requires host.createSessionRecord capability");
   }
+  // "已创建 worktree" 只描述 cwd 指向的 worktree；缺 cwd 时没有可绑定的目录（上游 v4 A1）。
+  if (payload.worktreeCreation && !payload.cwd) {
+    throw new V4InputAdmissionRejectedError("proto.invalidPayload", "worktreeCreation requires cwd");
+  }
   // 完全空的 firstInput 必须在创建 record 前拒绝，避免失败请求遗留无效 deferred session。
   if (
     payload.firstInput &&
@@ -49,6 +53,7 @@ async function createSession(
   }
   const { sessionId } = await host.createSessionRecord({
     workspaceId: payload.workspaceId,
+    ...(payload.cwd ? { cwd: payload.cwd } : {}),
     mcpServers: payload.mcpServers,
     offPeakToolEnabled: payload.offPeakToolEnabled,
     dynamicWorkflowEnabled: payload.dynamicWorkflowEnabled,
@@ -77,6 +82,12 @@ async function createSession(
     model: payload.model,
     thoughtLevel: payload.thoughtLevel,
   });
+  if (payload.worktreeCreation) {
+    // 首轮持久化会话后、TurnStarted 之前落盘并投影（上游 v4 A1，§6.6.4）。
+    requireRecord(host, sessionId).app.runtime.recordPendingWorktreeCreation(
+      payload.worktreeCreation,
+    );
+  }
   // createSession.config 消费——草稿态 UI 的先行选择（模型/思考深度/
   // 模式）在首发之前应用并补发事件，首条 turn 即用所选配置。必须在 firstInput 之前。
   // 应用失败不连坐会话创建（record 已建成，failed ACK 只会泄漏会话）：降级 warn，

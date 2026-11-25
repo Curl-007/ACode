@@ -453,6 +453,14 @@ export const timelineMarkerPayloadSchema = z.union([
     toModel: z.string(),
     toThought: z.string(),
   }),
+  // 受管 worktree 的创建结果（上游 v4 A1），出现在 worktree 任务第一轮（§6.6.4）。
+  z.object({
+    type: z.literal("worktreeCreated"),
+    path: z.string(),
+    sha: z.string(),
+    ref: z.string().nullable(),
+    output: z.string(),
+  }),
   z.object({
     type: z.literal("goalSet"),
     objective: z.string(),

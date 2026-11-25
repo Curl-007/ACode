@@ -48,6 +48,20 @@ export {
 export type { IServiceAccessor } from "./accessor.js";
 export { IProjectService } from "./project/contract.js";
 export { IRemoteProjectService } from "./remote-projects/contract.js";
+// 受管 worktree（上游 v4 A1，spec: apps/acode-cli/specs/managed-worktree-port.md）。
+export {
+  IManagedWorktreeService,
+  createManagedWorktreeService,
+  createWorktreeRemovalGate,
+  WORKTREE_REMOVING_ERROR,
+} from "./managed-worktree-tasks/index.js";
+export type {
+  ManagedWorktreeGroup,
+  ManagedWorktreeWorkspace,
+  ManagedWorktreeServicePorts,
+  StartManagedWorktreeCreationResult,
+  WorktreeRemovalGate,
+} from "./managed-worktree-tasks/index.js";
 export type {
   ProjectTree,
   ProjectTask,

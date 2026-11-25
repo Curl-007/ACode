@@ -2,6 +2,14 @@
 // Config Factory - Load and merge all config sources
 
 import { resolve } from "node:path";
+import { homedir } from "node:os";
+import { readFile, realpath, stat } from "node:fs/promises";
+import {
+  resolveWorkspaceHookTrustIdentity,
+  resolveManagedWorktreeRoot,
+  parseManagedWorktreePath,
+  type WorkspaceHookTrustIdentityFs,
+} from "@acode/shared/managed-worktree";
 import type {
   ConfigPort,
   HookConfigSource,
@@ -569,4 +577,97 @@ function summarizeOptionalProjectConfig(files: ProjectConfigFile[]): OptionalPat
     path,
     loaded: true,
   };
+}
+
+// ── Hook Trust identity（上游 v4 A1 移植，docs/specs/workspace-hook-trust.md D23）──
+// 唯一 resolver 在 @acode/shared/managed-worktree；这里只提供 Node 只读文件端口与数据根目录。
+
+const ACODE_DATA_BASE_DIR_ENV_KEY = "ACODE_DATA_BASE_DIR";
+
+/** 与 Host getDataBaseDir 同规则：ACODE_DATA_BASE_DIR 优先，空值回落 homedir。 */
+export function resolveACodeDataBaseDir(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return env[ACODE_DATA_BASE_DIR_ENV_KEY]?.trim() || homedir();
+}
+
+const nodeTrustIdentityFs: WorkspaceHookTrustIdentityFs = {
+  readFile: (path) => readFile(path, "utf8"),
+  realpath: (path) => realpath(path),
+  stat: async (path) => {
+    try {
+      const info = await stat(path);
+      return { isFile: info.isFile(), isDirectory: info.isDirectory() };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    }
+  },
+};
+
+/**
+ * 计算 workspace 的 Hook Trust identity。远程 identity 保留 host 命名空间、路径取执行目录；
+ * 本地受管 worktree 严格校验通过后归一为源仓库对应路径；其余返回 workspacePath。
+ */
+export function resolveWorkspaceHookTrustIdentityForWorkspace(input: {
+  workspacePath: string;
+  workspaceIdentity?: string;
+  env?: Record<string, string | undefined>;
+}): Promise<string> {
+  return resolveWorkspaceHookTrustIdentity(
+    {
+      workspacePath: input.workspacePath,
+      ...(input.workspaceIdentity ? { workspaceIdentity: input.workspaceIdentity } : {}),
+      dataBaseDir: resolveACodeDataBaseDir(input.env),
+    },
+    nodeTrustIdentityFs,
+  );
+}
+
+/** 本地会话目录相对 workspace 目录的文件系统关系，见 classifyLocalSessionDirectory。 */
+export type LocalSessionDirectoryRelation = "same" | "worktree" | "removed-worktree" | "other";
+
+/**
+ * 本地会话目录与 workspace 目录的文件系统关系（上游 v4 A1，docs/git/worktree.md §9.3）：
+ * same = 同一真实目录；worktree = 受管 worktree 严格映射回该目录；removed-worktree =
+ * 位于受管布局内但已不存在；other = 不属于。只做文件系统判定，不使用 projectID
+ * （有损 slug 不能作为会执行代码的冷恢复/激活路径的归属证明）。
+ */
+export async function classifyLocalSessionDirectory(input: {
+  directory: string;
+  workspacePath: string;
+  env?: Record<string, string | undefined>;
+}): Promise<LocalSessionDirectoryRelation> {
+  const directory = resolve(input.directory);
+  const workspacePath = resolve(input.workspacePath);
+  if (directory === workspacePath) return "same";
+  const [realDirectory, realWorkspace] = await Promise.all([
+    realpathOrNull(directory),
+    realpathOrNull(workspacePath),
+  ]);
+  if (realDirectory !== null && realDirectory === realWorkspace) return "same";
+  const dataBaseDir = resolveACodeDataBaseDir(input.env);
+  if (realDirectory === null) {
+    const managedRoot = resolveManagedWorktreeRoot(dataBaseDir);
+    const realManagedRoot = (await realpathOrNull(managedRoot)) ?? managedRoot;
+    return parseManagedWorktreePath(realManagedRoot, directory) ||
+      parseManagedWorktreePath(managedRoot, directory)
+      ? "removed-worktree"
+      : "other";
+  }
+  if (realWorkspace === null) return "other";
+  const mapped = await resolveWorkspaceHookTrustIdentity(
+    { workspacePath: directory, dataBaseDir },
+    nodeTrustIdentityFs,
+  );
+  if (mapped === directory) return "other";
+  return (await realpathOrNull(mapped)) === realWorkspace ? "worktree" : "other";
+}
+
+async function realpathOrNull(path: string): Promise<string | null> {
+  try {
+    return await realpath(path);
+  } catch {
+    return null;
+  }
 }

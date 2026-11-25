@@ -45,6 +45,14 @@ export interface SessionForkedPayload {
   forkPoint: number;
 }
 
+/** 与 WorktreeCreationFact 同形（上游 v4 A1）；事件层不依赖 session-store 端口类型。 */
+export interface WorktreeCreatedPayload {
+  path: string;
+  sha: string;
+  ref: string | null;
+  output: string;
+}
+
 export interface SessionCompactedPayload {
   compactBoundary: CompactBoundaryPayload;
   summary?: string;

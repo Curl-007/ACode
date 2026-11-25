@@ -25,6 +25,8 @@ export const SessionEventType = {
   SessionResumed: "session_resumed",
   SessionForked: "session_forked",
   SessionCompacted: "session_compacted",
+  /** 受管 worktree 创建结果（上游 v4 A1）：首轮之前到达，投影在轮顶落 worktreeCreated 标记。 */
+  WorktreeCreated: "worktree_created",
   SessionTitleUpdated: "session_title_updated",
   SessionModeChanged: "session_mode_changed",
   SessionEnded: "session_ended",

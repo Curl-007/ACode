@@ -74,6 +74,8 @@ export const ServiceChannels = {
   Project: "project",
   /** 远端项目入口缓存（上游 v4 B2）。 */
   RemoteProjects: "remote-projects",
+  /** 受管 worktree 生命周期唯一管理者（上游 v4 A1；仅本地桌面 Host）。 */
+  ManagedWorktrees: "managed-worktrees",
   MediaPreview: "media-preview",
   System: "system",
   Terminal: "terminal",

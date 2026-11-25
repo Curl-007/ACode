@@ -6,9 +6,16 @@ import { z } from "zod";
  */
 export const V4_CAPABILITY_KEYS = {
   independentPlanState: "independentPlanState",
+  // 会话 cwd 可与 workspace 不同（受管 worktree，上游 v4 A1）：createSession.cwd /
+  // worktreeCreation、forkAssistant.targetCwd、按 Host workspace key 冷恢复。
+  // 旧 CLI 会静默丢弃这些字段并把会话建在 workspace 目录，Host 必须先确认再发。
+  worktreeCwd: "worktreeCwd",
 } as const;
 
-export const v4CapabilityKeySchema = z.enum([V4_CAPABILITY_KEYS.independentPlanState]);
+export const v4CapabilityKeySchema = z.enum([
+  V4_CAPABILITY_KEYS.independentPlanState,
+  V4_CAPABILITY_KEYS.worktreeCwd,
+]);
 export type V4CapabilityKey = z.infer<typeof v4CapabilityKeySchema>;
 
 /** Strict, single-capability query. Unknown or misspelled keys are rejected. */

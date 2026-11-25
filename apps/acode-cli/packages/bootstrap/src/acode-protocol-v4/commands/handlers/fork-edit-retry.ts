@@ -310,6 +310,8 @@ async function forkAssistant(
     goalBoundary: resolution.goalBoundary,
     sourceCommandId: envelope.commandId,
     revisionAtDecision: envelope.baseRevision ?? 0,
+    // 受管 worktree fork（上游 v4 A1）：协议原样透传；校验与项目身份派生由宿主负责。
+    ...(payload.targetCwd ? { targetCwd: payload.targetCwd } : {}),
   });
   // fork 完成事实过去只在 session event/debug 中，生产默认 JSONL 无法直接检索。
   // child 已创建并完成宿主注册后再写 info，避免把被拒绝或失败的请求误记为成功。

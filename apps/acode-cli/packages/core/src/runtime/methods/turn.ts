@@ -499,6 +499,7 @@ export async function executeTurnCommand(
         });
         logResolvedTurnAttachments(this.logger, turnTraceContext, resolvedAttachments);
         await this.persistPendingModelChangeTimeline(turnTraceContext);
+        await this.persistPendingWorktreeCreationTimeline(turnTraceContext);
         if (options?.skipInputRecord !== true && options?.inputVisibility === "model-only") {
           const inputSource = options.inputSource ?? "goal-continuation";
           const userContent = buildUserContentFromTurn(input, resolvedAttachments);

@@ -1,4 +1,4 @@
-import type { RuntimeInputPresentation, CustomCommandInvocationMeta } from "@acode/contracts";
+import type { RuntimeInputPresentation, CustomCommandInvocationMeta, ProjectId } from "@acode/contracts";
 /* eslint-disable max-lines -- Runtime 类型集中承载 core/runtime 对外结构，拆分需要单独迁移。 */
 import { PermissionService, ToolScheduler } from "./deps.js";
 import type {
@@ -295,6 +295,11 @@ export interface AgentRuntimeConfig {
    *（旧 Host/旧配置缺省），off 时请求投影与注册面零行为变化。
    */
   toolSearchMode?: import("@acode/contracts").ToolSearchMode;
+  /**
+   * 派生项目身份（权限 project_id、项目记忆目录）使用的目录（上游 v4 A1）。受管 worktree
+   * 会话映射回源仓库中对应路径，与 Hook Trust 继承同一规则（§6.6.3）；缺省 = 工作区根。
+   */
+  projectDirectory?: string;
 
   // Context Builder config
   systemPrompt?: string;
@@ -795,6 +800,19 @@ export type StableConversationForkGoalBoundary = StableForkGoalBoundaryMetadata;
 
 export type StableConversationForkChildMetadata = ForkChildSessionMetadata;
 
+/**
+ * fork 到同一 workspace 下另一个 cwd（受管 worktree，上游 v4 A1，docs/git/worktree.md §8.2）。
+ * bootstrap 负责解析并校验；core 只写入子会话。
+ */
+export interface StableConversationForkTargetCwd {
+  /** 子会话 cwd，同时写入 session.directory / path。workspaceID 沿用父会话（本地为空）。 */
+  directory: string;
+  /** 权限与记忆使用的项目 ID：由 cwd 映射回源仓库路径派生（§6.6.3），映射失败时按 cwd。 */
+  projectID: ProjectId;
+  /** 追加在复制历史之后的 "已创建 worktree" 时间线事实。 */
+  worktreeCreation: import("@acode/contracts").WorktreeCreationFact;
+}
+
 export interface StableConversationForkOptions {
   forkedSessionId?: SessionId;
   modelSelection?: ModelSelection;
@@ -803,6 +821,7 @@ export interface StableConversationForkOptions {
   revisionAtDecision?: number;
   target: StableConversationForkTarget;
   traceContext?: TraceContext;
+  targetCwd?: StableConversationForkTargetCwd;
 }
 
 /** 从父会话稳定落盘边界创建隐藏副屏 child；不复制 goal/queue/阻塞运行态。 */

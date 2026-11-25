@@ -2,6 +2,7 @@ import { requestPluginReferenceCatalog } from "#src/acode-agent/pluginReferenceC
 /* oxlint-disable eslint(max-lines) -- ACode Protocol transport、通知 wiring 和 app-facing session 方法必须共享同一个 client/emitter 上下文。 */
 import { randomUUID } from "node:crypto";
 import { ensureIndependentPlanSupport } from "./independentPlanSupport.js";
+import { queryWorktreeCwdSupport } from "./worktreeCwdSupport.js";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { Emitter, Event } from "@acode/rpc";
@@ -24,7 +25,7 @@ import {
   mergeAutomationMutationToolDenylist,
   mergeOffPeakMutationToolDenylist,
 } from "#src/acode-agent/automationToolPolicy.js";
-import { ACODE_AGENT_RUNTIME_UNAVAILABLE_CODE } from "./acodeAgent.js";
+import { ACODE_AGENT_RUNTIME_UNAVAILABLE_CODE, HOST_WORKTREE_COMMAND } from "./acodeAgent.js";
 import type { ACodeProtocolRequestId, ModelSelection, ACodeMessageWithParts, ACodeSessionEvent, ACodeSessionRuntimePreferencesScope, ACodeStateUpdatedNotification, ACodeWorkspaceRef, ACodeSessionRuntimePreferencesResult } from "@acode/shared";
 import type {
   IACodeAgentService,
@@ -123,7 +124,7 @@ import type {
 } from "./acodeAgent.js";
 import { backgroundBashOutputResultSchema, v4BackgroundBashOutputParamsSchema, V4_WIRE_PROTOCOL_VERSION, PROTOCOL_V4_LIMITS, clientHelloSchema, commandAckSchema, commandPayloadSchemas, commandsQueryParamsSchema, commandsQueryResultSchema, conversationTopic, conversationTopicWireCandidateSchema, conversationTelemetryFactSchema, cuaPermissionObservationSchema, v4NetworkCaptureRecordsNotificationSchema, v4NetworkCaptureSetEnabledParamsSchema, v4NetworkCaptureSetEnabledResultSchema, V4_OVERNIGHT_COMPLETION_METHOD, v4OvernightCompletionNotificationSchema, sessionsIndexTopic, sessionsIndexTopicWireCandidateSchema, MAX_LEGACY_TASK_IDS_PER_SUBSCRIBE, V4_METHODS, V4_NOTIFICATIONS, v4AttachmentAbortResultSchema, v4AttachmentBeginResultSchema, v4AttachmentChunkResultSchema, v4AttachmentCommitResultSchema, v4AttachmentPreviewSourceParamsSchema, v4AttachmentPreviewSourceResultSchema, v4AttachmentReadParamsSchema, v4AttachmentReadResultSchema, v4ConversationAttachmentReadParamsSchema, v4ConversationAttachmentReadResultSchema, v4ConversationAttachmentStatParamsSchema, v4ConversationAttachmentStatResultSchema, v4ConnectionFlowResultSchema, v4ConversationFileChangesResultSchema, v4ConversationFileRewindPreviewResultSchema, v4ConversationRowsRangeResultSchema, v4ConversationPlansResultSchema, v4ConversationInputPredictionResultSchema, emptyInputPredictionResult, v4ConversationWorkflowRunEventsResultSchema, v4ConversationWorkflowRunArtifactDataResultSchema, v4ConversationWorkflowRunArtifactReadResultSchema, v4ConversationVisualizationReadResultSchema, v4ConversationWorkflowRunArtifactsResultSchema, v4ConversationWorkflowRunNodeResultResultSchema, v4ConversationWorkflowRunWorkspaceResultSchema, v4ConversationWorkflowRunsResultSchema, v4ConversationResyncResultSchema, v4ConversationSubscribeResultSchema, v4ConversationUsageResultSchema,
   v4SessionDataMeasureResultSchema,
-  v4SessionDataPurgeResultSchema, v4McpListResultSchema, v4ProcessChildProcessesResultSchema, v4ProviderTestModelConnectivityResultSchema, v4ProviderUpdateAccountConfigResultSchema, v4WorkspaceCancelGenerateTextResultSchema, v4WorkspaceGenerateTextResultSchema, v4WorkspaceHookTrustGrantResultSchema, v4WorkspacePresentationSchema, v4WorkspaceUpdateDynamicWorkflowPolicyResultSchema, v4WorkspaceUpdateInteractionPreferencesResultSchema, v4WorkspaceUpdateModelIoPreferencesResultSchema, v4WorkspaceUpdateOffPeakToolPolicyResultSchema, type V4ProcessChildProcess, type V4WorkspacePresentation, v4PluginsConfigureResultSchema, v4PluginsDescribeResultSchema, v4PluginsInstallResultSchema, v4PluginsListResultSchema, v4PluginsMarketplaceMutationResultSchema, v4PluginsOverviewResultSchema, v4PluginsResolveSuggestedReferenceResultSchema, v4PluginsRestoreBuiltinResultSchema, v4PluginsSetEnabledResultSchema, v4PluginsUninstallResultSchema, v4PluginsValidateResultSchema, v4SessionsIndexSubscribeResultSchema, v4SessionHeaderMetaResultSchema, v4SkillsReferenceCatalogResultSchema, v4UsageStatsResultSchema, v4WorkflowsDeleteResultSchema, v4WorkflowsGetResultSchema, v4WorkflowsListResultSchema, v4WorkflowsMoveResultSchema, v4WorkflowsRunsResultSchema, v4WorkflowsUpdateMetaResultSchema, v4WorkspaceConfigSubscribeResultSchema, workspaceConfigTopic, workspaceConfigTopicWireCandidateSchema, utf8JsonByteLength, ACODE_ATTACHMENT_FAULT_CODES, ACodeAttachmentFaultError, readPendingInteractionHints, type CommandAck, type CommandPayloadMap, type ConversationTopicWireCandidate, type ConversationTelemetryFact, type SessionsIndexTopicWireCandidate, type WorkspaceConfigTopicWireCandidate, type CommandEnvelope, type V4NetworkCaptureRecordsNotification, type V4OvernightCompletionNotification, v4SessionGoalQueryResultSchema, v4SessionDebugResultSchema, v4SessionsListResultSchema, v4SessionRuntimePreferencesResultSchema, v4InteractionRequestPermissionParamsSchema, v4InteractionRequestUserInputParamsSchema, v4InteractionRequestProviderRuntimeHeadersParamsSchema, v4InteractionRequestOfficialMcpAuthHeadersParamsSchema, v4InteractionBrowserListParamsSchema, v4InteractionBrowserExecuteParamsSchema, v4CuaOperationEventSchema, v4ProviderRuntimeHeadersCancelledSchema, v4AutomationCreateParamsSchema, v4AutomationUpdateParamsSchema, v4AutomationListParamsSchema, v4AutomationCheckTaskBindingParamsSchema, v4AutomationDeleteParamsSchema, v4OffPeakCreateParamsSchema, v4OffPeakListParamsSchema, type V4AutomationCheckTaskBindingParams, type V4AutomationCreateParams, type V4AutomationDeleteParams, type V4AutomationUpdateParams, type V4OffPeakCreateParams, type V4InteractionBrowserExecuteParams, type V4InteractionBrowserListParams, type V4CuaOperationEvent, type V4InteractionRequestOfficialMcpAuthHeadersParams, type V4InteractionRequestPermissionParams, type V4InteractionRequestProviderRuntimeHeadersParams, type V4InteractionRequestUserInputParams, type V4SavedWorkflowScope } from "@acode/shared/acode-protocol-v4";
+  v4SessionDataPurgeResultSchema, v4SessionReleaseUnderDirectoryResultSchema, v4McpListResultSchema, v4ProcessChildProcessesResultSchema, v4ProviderTestModelConnectivityResultSchema, v4ProviderUpdateAccountConfigResultSchema, v4WorkspaceCancelGenerateTextResultSchema, v4WorkspaceGenerateTextResultSchema, v4WorkspaceHookTrustGrantResultSchema, v4WorkspacePresentationSchema, v4WorkspaceUpdateDynamicWorkflowPolicyResultSchema, v4WorkspaceUpdateInteractionPreferencesResultSchema, v4WorkspaceUpdateModelIoPreferencesResultSchema, v4WorkspaceUpdateOffPeakToolPolicyResultSchema, type V4ProcessChildProcess, type V4WorkspacePresentation, v4PluginsConfigureResultSchema, v4PluginsDescribeResultSchema, v4PluginsInstallResultSchema, v4PluginsListResultSchema, v4PluginsMarketplaceMutationResultSchema, v4PluginsOverviewResultSchema, v4PluginsResolveSuggestedReferenceResultSchema, v4PluginsRestoreBuiltinResultSchema, v4PluginsSetEnabledResultSchema, v4PluginsUninstallResultSchema, v4PluginsValidateResultSchema, v4SessionsIndexSubscribeResultSchema, v4SessionHeaderMetaResultSchema, v4SkillsReferenceCatalogResultSchema, v4UsageStatsResultSchema, v4WorkflowsDeleteResultSchema, v4WorkflowsGetResultSchema, v4WorkflowsListResultSchema, v4WorkflowsMoveResultSchema, v4WorkflowsRunsResultSchema, v4WorkflowsUpdateMetaResultSchema, v4WorkspaceConfigSubscribeResultSchema, workspaceConfigTopic, workspaceConfigTopicWireCandidateSchema, utf8JsonByteLength, ACODE_ATTACHMENT_FAULT_CODES, ACodeAttachmentFaultError, readPendingInteractionHints, type CommandAck, type CommandPayloadMap, type ConversationTopicWireCandidate, type ConversationTelemetryFact, type SessionsIndexTopicWireCandidate, type WorkspaceConfigTopicWireCandidate, type CommandEnvelope, type V4NetworkCaptureRecordsNotification, type V4OvernightCompletionNotification, v4SessionGoalQueryResultSchema, v4SessionDebugResultSchema, v4SessionsListResultSchema, v4SessionRuntimePreferencesResultSchema, v4InteractionRequestPermissionParamsSchema, v4InteractionRequestUserInputParamsSchema, v4InteractionRequestProviderRuntimeHeadersParamsSchema, v4InteractionRequestOfficialMcpAuthHeadersParamsSchema, v4InteractionBrowserListParamsSchema, v4InteractionBrowserExecuteParamsSchema, v4CuaOperationEventSchema, v4ProviderRuntimeHeadersCancelledSchema, v4AutomationCreateParamsSchema, v4AutomationUpdateParamsSchema, v4AutomationListParamsSchema, v4AutomationCheckTaskBindingParamsSchema, v4AutomationDeleteParamsSchema, v4OffPeakCreateParamsSchema, v4OffPeakListParamsSchema, type V4AutomationCheckTaskBindingParams, type V4AutomationCreateParams, type V4AutomationDeleteParams, type V4AutomationUpdateParams, type V4OffPeakCreateParams, type V4InteractionBrowserExecuteParams, type V4InteractionBrowserListParams, type V4CuaOperationEvent, type V4InteractionRequestOfficialMcpAuthHeadersParams, type V4InteractionRequestPermissionParams, type V4InteractionRequestProviderRuntimeHeadersParams, type V4InteractionRequestUserInputParams, type V4SavedWorkflowScope } from "@acode/shared/acode-protocol-v4";
 import {
   readTrustedACodeAgentV4Connection,
   readTrustedACodeAgentV4UnsubscribeRoute,
@@ -272,6 +273,21 @@ function buildWorkspaceRef(params: ACodeAgentWorkspaceTarget): ACodeWorkspaceRef
     remoteSessionId: params.remoteSessionId,
     workspaceKey: resolveWorkspaceKey(params),
   };
+}
+
+// ── 受管 worktree host-only 字段门（上游 v4 A1，specs/managed-worktree-port.md §1.9）──
+// Symbol 键无法经 RPC 序列化伪造：renderer 经 facade 转发时该键必然缺席。
+export function isHostWorktreeCommand(params: ACodeAgentConversationCommandParams): boolean {
+  return (params as { [HOST_WORKTREE_COMMAND]?: unknown })[HOST_WORKTREE_COMMAND] === true;
+}
+
+export function assertNoHostOnlyWorktreeFields(envelope: CommandEnvelope): void {
+  const payload = (envelope.payload ?? {}) as Record<string, unknown>;
+  const forbidden =
+    envelope.type === "createSession"
+      ? payload.cwd !== undefined || payload.worktreeCreation !== undefined
+      : envelope.type === "forkAssistant" && payload.targetCwd !== undefined;
+  if (forbidden) throw new Error("worktree.host-only-field");
 }
 
 // 已保存工作流的 target 是否带 workspace：项目档、以及
@@ -597,6 +613,15 @@ interface CreateACodeAgentServiceOptions extends Omit<
   resolveSessionRuntimePreferences?: (
     scope: ACodeSessionRuntimePreferencesScope,
   ) => Promise<ACodeSessionRuntimePreferencesResult>;
+  /**
+   * 受管 worktree 删除租约的会话操作闸门（上游 v4 A1，specs/managed-worktree-port.md §1.7）：
+   * 删除期间拒绝其中会话的新命令与冷订阅。node.ts 注入 createWorktreeRemovalGate 的
+   * runSessionOperation；缺省（纯 CLI/测试装配）不包裹，行为不变。
+   */
+  runSessionOperation?: <T>(
+    target: ACodeAgentSessionTarget,
+    operation: () => Promise<T>,
+  ) => Promise<T>;
   /** manual run 落库后由当前 host 直接派发；返回时 prompt 必须已被 session 接受。 */
   onAutomationManualRunRequested?: (params: {
     automation: ACodeAutomation;
@@ -3736,7 +3761,7 @@ export function createACodeAgentService(
     };
   }
 
-  return {
+  const service: IACodeAgentService & { disposeAllAndWait(): Promise<void> } = {
     async prepareStorage(params) {
       const client = await processManager.getClient(params);
       wireClient(client, params, "chat");
@@ -4079,6 +4104,24 @@ export function createACodeAgentService(
         getPluginManagementClient(),
       );
       return client.request(V4_METHODS.sessionDataPurge, params, v4SessionDataPurgeResultSchema);
+    },
+
+    async queryCommandResult(params) {
+      // 命令结果是 CLI 的事实；进程已退出时以只读方式拉起，读取持久化的命令记录（上游 v4 A1）。
+      const client = await getReadOnlyClient(params);
+      const result = await client.request(
+        V4_METHODS.commandsQuery,
+        commandsQueryParamsSchema.parse({ commands: [params.key] }),
+        commandsQueryResultSchema,
+      );
+      return result.results[0]?.result ?? "unknown";
+    },
+
+    async supportsWorktreeCwd(target) {
+      // 能力结果按连接缓存（worktreeCwdSupport.ts）；CLI 换代后 getClient 返回新连接，
+      // 结果随之重算。与 sendConversationCommandV4 的发送前门共用同一判定。
+      const client = await getClient(target);
+      return queryWorktreeCwdSupport(client);
     },
 
     async getTaskTokenUsage(params: ACodeAgentTaskTokenUsageParams) {
@@ -5121,6 +5164,17 @@ export function createACodeAgentService(
       return ack.result?.type === "closeSession" ? ack.result.closed : true;
     },
 
+    async releaseSessionsUnderDirectory(params) {
+      // 绝不为卸载拉起 CLI：没有进程时没有驻留会话（上游 v4 A1）。
+      const client = processManager.getExistingClient(params);
+      if (!client || client.isDisposed) return { released: [], busy: [] };
+      return await client.request(
+        V4_METHODS.sessionReleaseUnderDirectory,
+        { directory: params.directory },
+        v4SessionReleaseUnderDirectoryResultSchema,
+      );
+    },
+
     async setModel(params: ACodeAgentSetModelParams) {
       const startedAt = Date.now();
       const client = await getClient(params);
@@ -5590,6 +5644,14 @@ export function createACodeAgentService(
 
     async sendConversationCommandV4(params: ACodeAgentConversationCommandParams) {
       const client = await getClient(params);
+      // 受管 worktree host-only 字段门（上游 v4 A1）：未盖 HOST_WORKTREE_COMMAND 章的命令
+      // 不得携带 cwd/worktreeCreation/targetCwd；盖章命令还须确认 CLI 声明 worktreeCwd 能力，
+      // 否则旧 CLI 会静默丢弃字段并把会话建在 workspace 目录（fail-closed，不降级盲发）。
+      if (!isHostWorktreeCommand(params)) {
+        assertNoHostOnlyWorktreeFields(params.envelope);
+      } else if (!(await queryWorktreeCwdSupport(client))) {
+        throw new Error("proto.worktreeCwdUnsupported");
+      }
       const planPayload = params.envelope.payload as {
         planEnabled?: boolean;
         config?: { planEnabled?: boolean };
@@ -6307,5 +6369,33 @@ export function createACodeAgentService(
       automationTaskIndexRepo.close();
       disposeLocalState();
     },
+  };
+
+  // 删除 worktree 期间拒绝其中会话的新命令与冷订阅，避免在正被删除的目录里启动 turn
+  // 或恢复会话（上游 v4 A1，specs/managed-worktree-port.md §1.7）。
+  const runSessionOperation = options?.runSessionOperation;
+  if (runSessionOperation) {
+    const send = service.sendConversationCommandV4.bind(service);
+    service.sendConversationCommandV4 = (params) => {
+      const sessionId = params.envelope.sessionId;
+      return sessionId
+        ? runSessionOperation(sessionTargetOf(params, sessionId), () => send(params))
+        : send(params);
+    };
+    const subscribe = service.subscribeConversationV4.bind(service);
+    service.subscribeConversationV4 = (params) =>
+      runSessionOperation(sessionTargetOf(params, params.sessionId), () => subscribe(params));
+  }
+  return service;
+}
+
+function sessionTargetOf(
+  workspace: { workspacePath: string; workspaceIdentity?: string },
+  sessionId: string,
+): ACodeAgentSessionTarget {
+  return {
+    workspacePath: workspace.workspacePath,
+    ...(workspace.workspaceIdentity ? { workspaceIdentity: workspace.workspaceIdentity } : {}),
+    sessionId,
   };
 }

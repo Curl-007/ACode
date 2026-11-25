@@ -24,6 +24,8 @@ export const v4WorkspaceSessionModeSchema = z.enum([
   "build",
   "edit",
   "yolo",
+  // A6b guarded 协作档（上游 v4，用户裁决以上游为准）：与中立 session-types 叶逐字同步。
+  "guarded",
   "auto",
   "dontAsk",
 ]);

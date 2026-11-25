@@ -1,6 +1,6 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
-// Modified by ACode: brand rename; CreatingRows/useTaskWorktreePlacement 随 B2-c 侧栏批次
-// （依赖 viewWorktreeCreation store 面与 useIndexedTaskMeta，登记于 managed-worktree-port.md §7）。
+// Modified by ACode: brand rename; B2-c 追加 useTaskWorktreePlacement（会话 cwd 与受管 worktree 位置）；
+// CreatingRows 侧栏行依赖项目侧栏（B2），仍待立项。
 // Spec: apps/acode-cli/specs/managed-worktree-port.md.
 export type * from "./contract.js";
 export { ForkDestinationMenu } from "./ForkDestinationMenu.js";
@@ -16,6 +16,10 @@ export {
 export { formatManagedWorktreeError } from "./managedWorktreeErrors.js";
 export { formatWorktreeLabel } from "./worktreeLabel.js";
 export { useWorktreeSupport, type WorktreeSupport } from "./useWorktreeSupport.js";
+export {
+  useTaskWorktreePlacement,
+  type TaskWorktreePlacement,
+} from "./useTaskWorktreePlacement.js";
 export {
   useManagedWorktreeCreations,
   useManagedWorktreeSettlements,

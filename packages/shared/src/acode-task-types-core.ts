@@ -285,6 +285,16 @@ export interface ACodeTaskMeta {
    * 导致任务列表、快照和日志互相串读。这里补充 workspaceIdentity 参与隔离。
    */
   workspaceIdentity?: string;
+  /**
+   * 任务运行所在的受管 worktree 根目录（上游 v4 B2-c）。只在 worktree 任务上出现；
+   * 此时 `cwd` 位于该 worktree 内，不是 workspacePath。
+   */
+  worktreeRoot?: string;
+  /**
+   * 任务 cwd（tasks-index `root_path`）。只在与 workspacePath 不同时出现（worktree 任务）；
+   * 按 cwd 工作的界面（Git、diff、文件树、终端、编辑器）必须用它。
+   */
+  cwd?: string;
   /** app-owned workspace 分类；缺省为 project，不参与 workspaceKey。 */
   workspacePurpose?: import("./workspacePurpose.js").WorkspacePurpose;
   createdAt: number;

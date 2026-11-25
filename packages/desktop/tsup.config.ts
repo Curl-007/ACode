@@ -191,6 +191,8 @@ export default defineConfig([
       "preload/index": "src/preload/index.ts",
       "preload/resourceManager": "src/preload/resourceManager.ts",
       "preload/cuaPermissionPanel": "src/preload/cuaPermissionPanel.ts",
+      // MCP Apps 沙箱 guest 的 preload（上游 v4 B5-b）：只把 init 端口转交给 relay shell。
+      "preload/pluginSandbox": "src/preload/pluginSandbox.ts",
     },
     outDir: "out",
     format: "cjs",

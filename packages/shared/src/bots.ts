@@ -21,6 +21,8 @@ import type {
 import { acodeInteractionRequestOriginSchema, acodePermissionResponseSchema, type ACodeInteractionRequestOrigin, type ACodePermissionResponse } from "./acode-interaction-types.js";
 import type { Locale } from "./protocol.js";
 import { channelContentPartsSchema } from "./channel-mention.js";
+import { conversationQuotesSchema } from "./conversationSelection.js";
+import { acodeProtocolTraceSchema } from "./acode-protocol-envelope.js";
 
 export const botProviders = [
   "telegram",
@@ -204,28 +206,116 @@ export interface BotsConfigFile {
 
 /** 群聊/话题会话记录（B4）：唯一 owner 是 Host 的 bots 状态文件。 */
 export interface BotGroupSession {
+  /** 话题预备状态（B4-b）：每条待接入话题输入的阶段。 */
+  preparation?: BotTopicPreparation[];
   chatId: string;
   chatMode?: "group" | "topic";
   threadId?: string;
   conversationThreadId?: string | null;
   rootMessageId?: string;
+  /** 话题标题与链接（B4-b）：话题会话的展示字段。 */
+  topicTitle?: string;
+  topicUrl?: string;
+  /** 仅群默认记录拥有此配置；话题按群授权检查读取。 */
+  historyEnabled?: boolean;
+  /** 仅成功接收首次输入后接入；leave 后保留任务但停止普通消息触发。 */
+  topicActive?: boolean;
+  /** 话题别名 → 任务与根消息（B4-b）：按别名继续话题。 */
+  topicAliases?: Record<string, { taskId: string; rootMessageId: string }>;
   name: string;
   ownerId: string;
   enabled: boolean;
   taskIds: string[];
+  /** 任务 → 工作区（B4-b）：群内多任务可能落在不同工作区。 */
+  taskWorkspaces?: Record<string, { workspacePath: string; workspaceIdentity?: string }>;
   currentOptions: BotCurrentOptions;
   initiatorId?: string;
   authorizationId?: string;
   deliveries?: Record<string, BotGroupDelivery>;
+  /** 自动回复连击防护（B4-b）：连续自动回复的计数与已处理消息。 */
+  autoReplyGuard?: BotAutoReplyGuard;
+  /** 后台话题历史游标（B4-b）。 */
+  backgroundHistory?: BotBackgroundHistory;
   inputs?: Record<
     string,
     {
       taskId: string;
+      /** 可信 Host 注入的输入来源（B4-b）：channel-reply 从这里解析可信目标，必填。 */
+      source: BotGroupInputSource;
       admission?: "pending" | "accepted" | "rejected";
       progress?: BotGroupInputProgress;
     }
   >;
 }
+
+/** 自动回复连击防护（B4-b）：连续自动回复上限 5，超出后停止自动接话。 */
+export const botAutoReplyGuardSchema = z
+  .object({
+    consecutive: z.number().int().min(0).max(5),
+    messageIds: z.array(z.string().min(1)),
+  })
+  .strict();
+export type BotAutoReplyGuard = z.infer<typeof botAutoReplyGuardSchema>;
+
+/** 后台话题历史游标（B4-b）：revision 变化即需要重新拉取。 */
+export const botBackgroundHistorySchema = z
+  .object({ revision: z.string().min(1), checkpoint: z.string().min(1).optional() })
+  .strict();
+export type BotBackgroundHistory = z.infer<typeof botBackgroundHistorySchema>;
+
+/** 话题预备状态（B4-b）：preparing → waitingStop → 接入，或 failed。 */
+export const botTopicPreparationSchema = z
+  .object({
+    contentParts: channelContentPartsSchema.optional(),
+    messageId: z.string().min(1),
+    senderName: z.string(),
+    text: z.string(),
+    status: z.enum(["preparing", "waitingStop", "failed"]),
+    error: z.string().optional(),
+  })
+  .strict();
+export type BotTopicPreparation = z.infer<typeof botTopicPreparationSchema>;
+
+/** Bot 自身身份（B4-b）：展示用，不授予执行权限。 */
+export const botIdentitySchema = z
+  .object({ name: z.string().min(1), openId: z.string().min(1).optional() })
+  .strict();
+
+/** 话题历史材料索引（B4-b）：CLI 只收轻量索引，原文留在 Host 归档与文本附件。 */
+export const botTopicHistorySourceSchema = z
+  .object({
+    checkpoint: z.string().min(1).max(256),
+    hasGap: z.boolean(),
+    messageCount: z.number().int().min(0).max(201),
+    resourceMessages: z
+      .array(
+        z
+          .object({
+            messageId: z.string().min(1).max(256),
+            count: z.number().int().min(1).max(1000),
+          })
+          .strict(),
+      )
+      .max(201),
+  })
+  .strict();
+
+/** 话题批次里的单条输入（B4-b）：attachmentIndexes 指向 Host 归档的附件顺序。 */
+export const botTopicInputMessageSchema = z
+  .object({
+    contentParts: channelContentPartsSchema.optional(),
+    messageId: z.string().min(1),
+    senderId: z.string().min(1),
+    senderName: z.string(),
+    mentionedBot: z.boolean().optional(),
+    text: z.string(),
+    conversationQuotes: conversationQuotesSchema.optional(),
+    attachmentIndexes: z.array(z.number().int().nonnegative()),
+  })
+  .strict();
+export type BotTopicInputMessage = z.infer<typeof botTopicInputMessageSchema>;
+
+
 
 export interface BotState {
   botId: string;
@@ -562,6 +652,10 @@ export const botGroupDeliverySchema = z
     id: z.string().min(1),
     taskId: z.string().min(1),
     sourceCommandId: z.string().min(1).optional(),
+    /** 发送时的应用与授权快照（B4-b）：回执与审计按它判定归属。 */
+    appId: z.string().min(1).optional(),
+    authorizationId: z.string().min(1).optional(),
+    trace: acodeProtocolTraceSchema.optional(),
     text: z.string(),
     replyToMessageId: z.string().optional(),
     mentionedUserIds: z.array(z.string().min(1)).max(200).optional(),
@@ -614,6 +708,70 @@ export const botTopicContextSchema = z
   })
   .strict();
 export type BotTopicHistoryBatch = z.infer<typeof botTopicContextSchema>;
+
+/**
+ * 可信 Host 注入的输入来源（B4-b）：身份展示不能反向授予执行权限。
+ * 话题批次的边界与作用域在 schema 层就钉死（见 superRefine）。
+ */
+export const botGroupInputSourceSchema = z
+  .object({
+    botIdentity: botIdentitySchema.optional(),
+    appId: z.string().min(1).optional(),
+    contentParts: channelContentPartsSchema.optional(),
+    authorizationId: z.string().min(1).optional(),
+    botId: z.string().min(1),
+    provider: z.enum(["feishu", "lark"]),
+    chatId: z.string().min(1),
+    threadId: z.string().min(1).optional(),
+    rootMessageId: z.string().optional(),
+    senderId: z.string().min(1),
+    senderName: z.string(),
+    mentionedBot: z.boolean().optional(),
+    messageId: z.string().min(1),
+    messages: z.array(botTopicInputMessageSchema).min(1).max(200).optional(),
+    topicContext: botTopicContextSchema.optional(),
+    topicHistory: botTopicHistorySourceSchema.optional(),
+  })
+  .strict()
+  .superRefine((source, ctx) => {
+    if (
+      source.messages &&
+      (!source.threadId ||
+        source.messages.at(-1)?.messageId !== source.messageId ||
+        new Set(source.messages.map((message) => message.messageId)).size !==
+          source.messages.length)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["messages"],
+        message: "Topic batch boundary mismatch",
+      });
+    }
+    if (
+      source.topicHistory &&
+      (!source.threadId || source.topicHistory.checkpoint !== source.messageId)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["topicHistory"],
+        message: "Topic history scope mismatch",
+      });
+    }
+    if (
+      source.topicContext &&
+      (!source.threadId ||
+        source.topicContext.checkpoint !== source.messageId ||
+        source.topicContext.messages.some(
+          (message) => message.chatId !== source.chatId || message.threadId !== source.threadId,
+        ))
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["topicContext"],
+        message: "Topic context scope mismatch",
+      });
+  });
+export type BotGroupInputSource = z.infer<typeof botGroupInputSourceSchema>;
 
 export const botGroupInputStatusSchema = z.enum([
   "waiting",

@@ -127,7 +127,7 @@ import {
   resolveWorkspaceDragExpanded,
   workspaceVerticalListSortingStrategy,
 } from "@/lib/workspaceSidebarDrag.js";
-import { createPortal } from "react-dom";
+import { createPortal } from "react-dom"; import { NavPrimarySlot } from "@/extension-slots/index.js";
 
 export { applyWorkspaceTriggerSelection } from "@/WorkspaceSidebar/workspaceSidebarSelection.js";
 export { WorkspaceSidebarCollapsedRail } from "@/WorkspaceSidebar/WorkspaceSidebarCollapsedRail.js";
@@ -1104,7 +1104,7 @@ export const WorkspaceSidebar = memo(function WorkspaceSidebarComponent({
               <Blocks className="size-4" />
               {intl.formatMessage({ id: "workspace.openPluginsSettings" })}
             </Button>
-          </div>
+            <NavPrimarySlot /></div>
 
           <div className="relative flex min-h-0 flex-1 flex-col">
             <StickyGroupHeaderSlot header={groupedStickyHeader} />

@@ -110,7 +110,7 @@
 | A2b context 查询/预演面 | 📋 裁决登记（依赖 B1 Extension Host contextPump） | apps/acode-cli/specs/context-composition-port-assessment.md |
 | A6b guarded 协作模式 | ✅ 已移植+测试（2026-11-25 用户裁决「以上游为准」；320 用例） | apps/acode-cli/specs/guarded-collaboration-mode-port.md |
 | C2 office-runtime | 📋 裁决登记（被 B5+B1 阻断，随两者立项） | apps/acode-cli/specs/office-runtime-port-assessment.md |
-| B1 Extension Host | 🚧 B1-a 已落地+测试（2026-11-25 裁决以上游为准）：shared 协议面+扩展进程+Main 监管器+Window Host 服务（静态表/能力网关/env/settings/视图中转），17 例单测全过；B1-b UI 插槽、B1-c pumps（随 A2b）、B1-d sessions+grants（随 B3）后续批 | apps/acode-cli/specs/extension-host-port.md |
+| B1 Extension Host | 🚧 B1-a/B1-b 已落地+测试（2026-11-25 裁决以上游为准）：shared 协议面+扩展进程+Main 监管器+Window Host 服务（静态表/能力网关/env/settings/视图中转），B1-b UI 插槽（composer.status/启动页/nav.primary/扩展视图 tab/env+workbench 报告）与示例插件已落；B1-c pumps（随 A2b）、B1-d sessions+grants（随 B3）后续批 | apps/acode-cli/specs/extension-host-port.md |
 | B2–B5 大特性域 | 📋 未立项（C2/A2b 依赖在此） | 本表 B 组 |
 | D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |
 

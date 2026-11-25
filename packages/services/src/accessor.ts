@@ -94,4 +94,8 @@ export interface IServiceAccessor {
   readonly remoteProjectService?: IRemoteProjectService;
   /** 受管 worktree 生命周期管理者（上游 v4 A1）；仅本地桌面 Host，旧 Host/远端缺省。 */
   readonly managedWorktreeService?: IManagedWorktreeService;
+  /** 扩展门面（上游 v4 B1）；仅本地桌面 Window Host，Web/手机远控缺省（插槽不显示）。 */
+  readonly extensionsService?: import("@acode/services").IExtensionsService;
+  /** 扩展视图门面（上游 v4 B1）；同上。 */
+  readonly extensionViewsService?: import("@acode/services").IExtensionViewsService;
 }

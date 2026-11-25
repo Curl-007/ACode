@@ -7015,6 +7015,18 @@ const zhCN: Record<string, string> = {
   "settings.usageStatusbar.title": "用量状态栏",
   "settings.usageStatusbar.description": "在输入框下方显示生成速度、上下文与今日用量等信息。",
   "settings.usageStatusbar.totalLabel": "显示用量状态栏",
+  // 扩展插槽（上游 v4 B1-b）
+  "extensions.launcher.title": "扩展",
+  "extensions.launcher.stopped": "扩展已停止",
+  "extensions.launcher.reload": "重新加载",
+  "extensions.state.failed": "激活失败",
+  "extensions.state.invalid": "清单非法",
+  "extensions.state.incompatible": "不兼容",
+  "extensions.state.reasonWithPath": "{path}：{reason}",
+  "extensions.nav.stopped": "已停止",
+  "extensions.nav.badge.dot": "未读",
+  "extensions.nav.badge.count": "{count} 条未读",
+  "extensions.view.failed": "扩展视图打开失败",
 };
 
 export default zhCN;

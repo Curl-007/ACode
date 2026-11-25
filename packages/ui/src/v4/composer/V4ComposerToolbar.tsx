@@ -40,6 +40,7 @@ import type {
 import { ModelConfigSelect, type ModelSelectGroup } from "@/ModelConfigSelect.js";
 import { Button } from "@/components/ui/button.js";
 import { ChatContextUsage } from "@/chat-input-toolbar/display.js";
+import { ComposerStatusSlot } from "@/extension-slots/index.js";
 import {
   hasChatCodingPlanUsageRemaining,
   type ChatCodingPlanUsageRemainingConfig,
@@ -1083,6 +1084,12 @@ function V4ComposerModelControlsImpl({
         data-usage-used={usage?.contextWindow?.usedTokens ?? ""}
         data-usage-max={usage?.contextWindow?.maxTokens ?? ""}
         className="hidden"
+      />
+      {/* 扩展 composer.status 插槽（上游 v4 B1-b）：上下文用量圆环左边；仅桌面本机 Host 有内容。 */}
+      <ComposerStatusSlot
+        workspacePath={workspacePath}
+        workspaceIdentity={workspaceIdentity}
+        sessionId={sessionId}
       />
       <ChatContextUsage
         codingPlanUsageRemaining={codingPlanUsageRemaining}

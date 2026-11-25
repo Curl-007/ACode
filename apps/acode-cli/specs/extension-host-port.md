@@ -104,6 +104,16 @@ Electron Main
   services/test/extensionWindowHost.test.ts（5）全过；descriptor 面快照与 overnight 导入桩同步登记。
   浏览器安全：Host 侧实现（含 node: 导入）不进 services 根 barrel 与 extensions/index barrel，
   renderer 只经 descriptor/类型面；A1 的 managed-worktree-tasks 同规则在本批一并修剪。
-- B1-b：UI 插槽渲染 + 视图 MCP 面 + env/settings 能力 + context-inspector 示例。
+- B1-b（本批，已实施）：UI 插槽渲染 + 视图 MCP 面 + env/settings 能力 + context-inspector 示例。
+  落地清单：packages/ui/src/extension-slots（12 文件：store/selectors/hooks/Provider/
+  ComposerStatusSlot/ExtensionLauncherSection/NavPrimarySlot/ExtensionViewPane/reporter），
+  壳层接线（App Provider + V4ComposerToolbar 插槽 + 启动页分区 + WorkspaceSidebar 导航插槽 +
+  AnimatedSidePanePanel 扩展视图 tab + useAppPanels 打开函数 + workspaceSidePane tab 类型），
+  services/client accessor 扩展双门面字段，i18n 12 键 × en-US/zh-CN。
+  示例：examples/plugins/context-inspector（env/settings/composer.status/视图四能力演示；
+  build.mjs esbuild 打包，dist 不入 git）；真激活端到端验证通过（activate→命令→views.open）。
+  适配差异：扩展视图用 sandbox iframe + postMessage 桥（B5 换 Main 登记沙箱 <webview>）；
+  启动页行复用 ACode 侧栏按钮样式；workbench 报告单窗格；god-component ratchet 未上调。
+  测试：ui/test/extensionSlots.test.ts（5 例）全过，ui 全量 1258 过。
 - B1-c（随 A2b）：contextPump + generationPump + models 能力。
 - B1-d（随 B3）：sessions 能力 + grants 授权 + plugin-api 类型包。

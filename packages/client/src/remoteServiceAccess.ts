@@ -106,6 +106,8 @@ export class RemoteServiceAccess implements DisposableServiceAccessor {
   readonly projectService?: import("@acode/services").IProjectService;
   readonly remoteProjectService?: import("@acode/services").IRemoteProjectService;
   readonly managedWorktreeService?: import("@acode/services").IManagedWorktreeService;
+  readonly extensionsService?: import("@acode/services").IExtensionsService;
+  readonly extensionViewsService?: import("@acode/services").IExtensionViewsService;
 
   /** 底层传输的一次性释放边界（client+protocol+socket 的收口），由连接工厂注入；缺省时 dispose 为 no-op。 */
   private readonly transport?: IDisposable;
@@ -129,6 +131,14 @@ export class RemoteServiceAccess implements DisposableServiceAccessor {
     this.managedWorktreeService = ProxyChannel.toService<
       import("@acode/services").IManagedWorktreeService
     >(channelClient.getChannel("managed-worktrees"));
+    // 扩展门面（上游 v4 B1）：仅本地桌面 Window Host 注册；旧 Host / Web / 手机远控
+    // proxy 调用失败，UI 插槽按能力检测不显示。
+    this.extensionsService = ProxyChannel.toService<import("@acode/services").IExtensionsService>(
+      channelClient.getChannel("extensions"),
+    );
+    this.extensionViewsService = ProxyChannel.toService<
+      import("@acode/services").IExtensionViewsService
+    >(channelClient.getChannel("extension-views"));
     // Host 已注册 media-preview channel，但遗漏 renderer proxy 时，PreviewPane
     // 会静默回退到 8 MiB 的 file.readMediaPreview，导致大 MP4 无法打开。
     this.mediaPreviewService = ProxyChannel.toService<IMediaPreviewService>(

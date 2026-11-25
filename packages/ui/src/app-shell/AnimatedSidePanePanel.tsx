@@ -109,7 +109,7 @@ import {
   useViewportInlineIntersectionSize,
   useWindowResizeSettling,
 } from "@/app-shell/useSidePaneViewportMetrics.js";
-import { useSidePaneTabStrip } from "@/app-shell/useSidePaneTabStrip.js";
+import { useSidePaneTabStrip } from "@/app-shell/useSidePaneTabStrip.js"; import { ExtensionViewPane, ExtensionLauncherSection } from "@/extension-slots/index.js";
 
 function SuspendedBrowserSidePaneContent({
   tab,
@@ -522,8 +522,7 @@ export function AnimatedSidePanePanel({
                   </span>
                 </button>
               );
-            })}
-          </div>
+            })}<ExtensionLauncherSection workspacePath={workspaceAbsPath} workspaceIdentity={workspaceIdentity} /></div>
         </div>
       </div>
     </div>
@@ -929,7 +928,8 @@ export function AnimatedSidePanePanel({
                             workspaceIdentity={workspaceIdentity}
                             onClose={() => onCloseTab(tab.id)}
                           />
-                        ) : tab.type === "developer-tools" ? (
+                        ) : tab.type === "extension-view" ? (
+                          <ExtensionViewPane tab={tab} visible={isVisible && tab.id === visibleActiveTabId} target={{ workspacePath: workspaceAbsPath, ...(workspaceIdentity ? { workspaceIdentity } : {}), sessionId: sidePaneOwnerId }} /> ) : tab.type === "developer-tools" ? (
                           <ServiceProvider services={services}>
                             <DeveloperToolsPane
                               workspacePath={workspaceAbsPath}

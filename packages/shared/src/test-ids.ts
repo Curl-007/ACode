@@ -765,3 +765,8 @@ export const TID_START_PLAN_RECOMMENDATION_DIALOG = "start-plan-recommendation-d
 
 /** 用户反馈的诊断日志授权开关 */
 export const TID_FEEDBACK_LOGS_OPT_IN = "feedback-logs-opt-in";
+
+/** 扩展插槽（上游 v4 B1）：composer.status 条目。 */
+export const TID_EXTENSION_COMPOSER_STATUS = "extension-composer-status";
+/** nav.primary 扩展导航条目。 */
+export const TID_EXTENSION_NAV_PRIMARY = "extension-nav-primary";

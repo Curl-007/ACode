@@ -6,6 +6,7 @@ import { useACodeStore } from "@/store/StoreProvider.js";
 import { getVisibleTaskMetas, useACodeSessionStore } from "@/store/acodeSessionStore.js";
 import { useTaskQueryCacheStore } from "@/store/taskQueryCacheStore.js";
 import { useAppPanels } from "@/hooks/useAppPanels.js";
+import { ExtensionViewsProvider, useExtensionReporter } from "@/extension-slots/index.js";
 import { useGitAutoRefresh } from "@/hooks/useGitAutoRefresh.js";
 import { useGitRepository } from "@/hooks/useGitRepository.js";
 import { useAppKeyboard } from "@/hooks/useAppKeyboard.js";
@@ -195,6 +196,8 @@ export function App({
     workspaceIdentity,
   );
   const activeTaskId = workspaceShellACodeState.activeTaskId;
+  // 扩展 env/workbench 报告（上游 v4 B1-b）：能力 env.* 与视图作用域补全的数据源。
+  useExtensionReporter(workspaceAbsPath, workspaceIdentity);
   // 右侧栏按对话隔离的归属 id：草稿态 activeTaskId 为 null，用 draftSessionId 兜底
   //（draftSessionId 稳定、每个新对话唯一、发首条消息后会变成 activeTaskId），
   // 从而新建对话不会串到上一个对话/草稿留下的 tab，且草稿转正后 tab 归属无缝衔接。
@@ -225,6 +228,7 @@ export function App({
     handleOpenTreemapping,
     handleOpenWhiteboard,
     handleOpenDeveloperTools,
+    handleOpenExtensionView,
     handleOpenTerminalTab,
     handleOpenSubagentSession,
     handleOpenBackgroundBash,
@@ -1113,6 +1117,8 @@ export function App({
       {/* 反馈是应用级能力，必须固定走本机 base host；SSH session 连接中或断开时，
           workspace-scoped services 会切成断连代理，不能让反馈提交跟随远程 session 失效。 */}
       <FeedbackHost feedbackService={baseFeedbackService} platform={platform} />
+      {/* 扩展视图打开入口（上游 v4 B1-b）：插槽组件与能力 views.open 共用这条打开路径。 */}
+      <ExtensionViewsProvider onOpenViewTab={handleOpenExtensionView}>
       <WorkspaceShellLayout
         services={services}
         workspaceReadOnlyReason={workspaceReadOnlyReason}
@@ -1268,6 +1274,7 @@ export function App({
         // taskFindDialogProps 是对象 prop，内联创建会让 shell 在流式刷新中每轮都看到新引用。
         taskFindDialogProps={taskFindDialogProps}
       />
+      </ExtensionViewsProvider>
     </>
   );
 }

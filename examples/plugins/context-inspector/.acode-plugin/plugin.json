@@ -1,0 +1,33 @@
+{
+  "name": "context-inspector",
+  "version": "0.1.0",
+  "extension": {
+    "engines": { "acode": "^1.0.0" },
+    "main": "./dist/extension.js",
+    "activationEvents": ["onAvailable"],
+    "contributes": {
+      "commands": [
+        {
+          "id": "open-context",
+          "title": { "zh-CN": "查看运行环境", "en-US": "Inspect environment" }
+        }
+      ],
+      "views": [
+        {
+          "id": "context",
+          "title": { "zh-CN": "运行环境", "en-US": "Environment" },
+          "icon": "gauge"
+        }
+      ]
+    }
+  },
+  "slots": {
+    "composer.status": [
+      { "id": "locale", "icon": "globe", "target": { "command": "open-context" } }
+    ],
+    "sidePane.launcher": [{ "id": "open-view", "target": { "view": "context" } }],
+    "nav.primary": [
+      { "id": "nav", "icon": "gauge", "target": { "view": "context" } }
+    ]
+  }
+}

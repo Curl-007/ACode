@@ -36,6 +36,7 @@ import {
   openWorkflowWorkspaceSidePane,
   openWorkflowArtifactSidePane,
   activateDeveloperToolsSidePane,
+  activateExtensionViewSidePane,
   openBrowserSidePane,
   openOrActivateBrowserSidePaneByUrl,
   findBrowserSidePaneTabByUrl,
@@ -781,6 +782,35 @@ export function useAppPanels(options: {
       return next;
     });
   }, [commitOpenedSidePaneState, revealSidePaneForCurrentOwner, workspaceAbsPath]);
+
+  // 扩展视图标签（上游 v4 B1-b）：打开入口由 ExtensionViewsProvider 经 context 给插槽组件。
+  // 标题/图标由调用方从静态表解析好（Renderer 侧冻结），同一视图复用已开标签。
+  const handleOpenExtensionView = useCallback(
+    (tab: {
+      viewId: string;
+      title: string;
+      icon?: string;
+      appScoped?: true;
+    }) => {
+      revealSidePaneForCurrentOwner();
+      commitOpenedSidePaneState((current) => {
+        const next = activateExtensionViewSidePane(current, {
+          id: `extension-view:${tab.viewId}`,
+          type: "extension-view",
+          viewId: tab.viewId,
+          title: tab.title,
+          ...(tab.icon ? { icon: tab.icon } : {}),
+          ...(tab.appScoped ? { appScoped: true } : {}),
+          openedAt: Date.now(),
+        });
+        logger.info(
+          `[App] 打开扩展视图 view=${tab.viewId} workspace=${workspaceAbsPath} tabs=${next.tabs.length}`,
+        );
+        return next;
+      });
+    },
+    [commitOpenedSidePaneState, revealSidePaneForCurrentOwner, workspaceAbsPath],
+  );
 
   const handleOpenTerminalTab = useCallback(() => {
     if (isOfficeMode) return;
@@ -1613,6 +1643,7 @@ export function useAppPanels(options: {
     handleOpenTreemapping,
     handleOpenWhiteboard,
     handleOpenDeveloperTools,
+    handleOpenExtensionView,
     handleOpenTerminalTab,
     handleOpenModelTrajectory,
     handleOpenSubagentSession,

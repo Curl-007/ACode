@@ -7336,6 +7336,18 @@ const enUS: Record<string, string> = {
   "settings.usageStatusbar.description":
     "Show generation speed, context usage, today's totals, and more below the composer.",
   "settings.usageStatusbar.totalLabel": "Show usage status bar",
+  // 扩展插槽（上游 v4 B1-b）
+  "extensions.launcher.title": "Extensions",
+  "extensions.launcher.stopped": "Extensions stopped",
+  "extensions.launcher.reload": "Reload",
+  "extensions.state.failed": "Activation failed",
+  "extensions.state.invalid": "Invalid manifest",
+  "extensions.state.incompatible": "Incompatible",
+  "extensions.state.reasonWithPath": "{path}: {reason}",
+  "extensions.nav.stopped": "Stopped",
+  "extensions.nav.badge.dot": "Unread",
+  "extensions.nav.badge.count": "{count} unread",
+  "extensions.view.failed": "The extension view failed to open",
 };
 
 export default enUS;

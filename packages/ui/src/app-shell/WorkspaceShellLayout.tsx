@@ -90,9 +90,7 @@ import {
 import type { WorkspaceShellLayoutProps } from "@/app-shell/types.js";
 import { useTabStoreApi } from "@/store/TabStoreProvider.js";
 import { useACodeSessionStore } from "@/store/acodeSessionStore.js";
-import { DraftWorktreeControls } from "@/app-shell/DraftWorktreeControls.js";
-import { useWorktreeSettlementNavigation } from "@/app-shell/useWorktreeSettlementNavigation.js";
-import type { ComposerMentionPrefill } from "@/store/acodeSessionStoreTypes.js";
+import type { ComposerMentionPrefill } from "@/store/acodeSessionStoreTypes.js"; import { DraftWorktreeControls } from "@/app-shell/DraftWorktreeControls.js"; import { useWorktreeSettlementNavigation } from "@/app-shell/useWorktreeSettlementNavigation.js";
 
 const CONVERSATION_AUTO_COLLAPSE_SIDE_PANE_WIDTH_PX = 480;
 // WorkspaceShellLayout 是 memo 组件，默认 []/{} 会在缺省调用时每次创建新引用；
@@ -729,7 +727,6 @@ export const WorkspaceShellLayout = memo(function WorkspaceShellLayoutComponent(
       workspaceTabs,
     ],
   );
-  // 侧栏运行行：与 composer 徽标
   // 同一跳转——先选中会话，再开 run pane。没有 toolCallId 的 run（不该有）只选中会话。
   const handleOpenSidebarWorkflowRun = useCallback(
     (target: WorkflowRunOpenTarget) => {

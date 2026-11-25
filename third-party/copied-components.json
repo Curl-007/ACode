@@ -817,5 +817,27 @@
       "packages/services/src/extensions/viewRelay.ts",
       "packages/services/src/extensions/views/contract.ts"
     ]
+  },
+  {
+    "id": "ZCode extension slots UI + context-inspector example B1-b",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B1-b per user ruling 'upstream is authoritative'. ui/extension-slots (slots store with ref-counted subscriptions, slot selectors merging static table + contribution snapshot + host status, composer.status / sidePane.launcher / nav.primary slot components, extension view pane with sandboxed iframe + postMessage bridge, env/workbench reporter) and examples/plugins/context-inspector (env/settings/composer.status/view demo plugin) ported with brand rename. ACode deviations: no grants/activations/logs pane (later batches), extension view uses sandbox iframe instead of Main-registered sandbox webview (B5), launcher rows reuse ACode side-pane button styles (no SidePaneLauncherRow component), single-pane workbench report.",
+    "roots": [
+      "packages/ui/src/extension-slots",
+      "examples/plugins/context-inspector"
+    ],
+    "scope": "Listed roots. Wiring edits in shared git.ts/acode-message-types/channels/acode-protocol-v4 (worktree-command/capabilities/command/rows/session-release/transport/index/workspace-runtime guarded parity), shared git-posture shapes/applyRead (R4-10 registered additions), contracts session-store-parts/session-event-*, core agent-runtime/types/internal-turn-methods/methods (session-fork/turn/timeline-persistence/config/events/index)/helpers/project-memory, adapters config-factory/config index, bootstrap create-app/v4-binder/server-operations/server/session-release/capabilities/cold-event-merge/transcript-hydration/product-projection/message-mapper/workspace/commands (types/session-mgmt/fork-edit-retry), services acodeAgent/acodeAgentService/worktreeCwdSupport/gitCommandProvider onOutput/terminal service/node.ts/accessor.ts/index.ts/project+remote-projects descriptor validators/rpc-argument-guards, client remoteServiceAccess, ui ConversationRowView (fork destination menu + worktreeCreated marker)/SessionPane (forkToWorktree + draft worktree first-send + creation overlay + handoff)/WorkspaceShellLayout (settlement handling + composer toggle/branch picker)/store acodeSessionStoreTypes+WorkspaceSlice (draftWorktree/handoff/viewWorktreeCreation)/i18n locales (73 keys x2, brand-renamed) are ACode integration seams; test suites are ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/extension-slots/adapters/useExtensionSlots.ts",
+      "packages/ui/src/extension-slots/components/ExtensionLauncherSection.tsx",
+      "packages/ui/src/extension-slots/components/ExtensionViewPane.tsx",
+      "packages/ui/src/extension-slots/adapters/useExtensionReporter.ts",
+      "examples/plugins/context-inspector/src/extension.ts"
+    ]
   }
 ]

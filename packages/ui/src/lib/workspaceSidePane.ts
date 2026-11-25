@@ -77,6 +77,21 @@ export interface ModelTrajectorySidePaneTab {
   title?: string | null;
 }
 
+/** 扩展视图标签（上游 v4 B1-b）：视图全局 id 派生 id，同一视图在一个侧栏只开一个。 */
+export interface ExtensionViewSidePaneTab {
+  id: `extension-view:${string}`;
+  type: "extension-view";
+  viewId: string;
+  /** 打开时从静态表冻结的标题（LocalizedText 序列化为已解析字符串）。 */
+  title: string;
+  icon?: string;
+  /** 视图声明了 scope: "app"：切工作区不重建实例。 */
+  appScoped?: true;
+  ownerTaskId?: string | null;
+  workspaceKey?: string | null;
+  openedAt?: number;
+}
+
 export interface DeveloperToolsSidePaneTab {
   id: "developer-tools";
   type: "developer-tools";
@@ -591,6 +606,7 @@ export type WorkspaceSidePaneTab =
   | WhiteboardSidePaneTab
   | ModelTrajectorySidePaneTab
   | DeveloperToolsSidePaneTab
+  | ExtensionViewSidePaneTab
   | TerminalSidePaneTab
   | BrowserUseSidePaneTab
   | SubagentSessionSidePaneTab
@@ -733,6 +749,14 @@ function createModelTrajectorySidePaneTab(options: {
     taskId: options.taskId,
     title: options.title ?? null,
   };
+}
+
+/** 打开（或聚焦）扩展视图标签：同一视图复用已开的标签（上游 v4 B1-b）。 */
+export function activateExtensionViewSidePane(
+  current: WorkspaceSidePaneState | null,
+  tab: ExtensionViewSidePaneTab,
+): WorkspaceSidePaneState {
+  return activateSidePaneTab(current, tab);
 }
 
 function createDeveloperToolsSidePaneTab(): DeveloperToolsSidePaneTab {

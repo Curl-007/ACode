@@ -344,6 +344,17 @@ modules:
       - packages/services/src/managed-worktree-tasks/removal-gate.ts
     layers: { app: "." }
     layerOrder: [app]
+  # extension-slots：Renderer 插槽（上游 v4 B1-b）。层序 domain → app → adapters → components。
+  - id: extension-slots
+    roots: [packages/ui/src/extension-slots]
+    managed: true
+    owner: desktop
+    requires: [ui, shared, services, extension-host-protocol]
+    publicEntrypoints:
+      - packages/ui/src/extension-slots/index.ts
+      - packages/ui/src/extension-slots/contract.ts
+    layers: { domain: "domain", app: "app", adapters: "adapters", components: "components" }
+    layerOrder: [domain, app, adapters, components]
   # extensions：Window Host 扩展门面（上游 v4 B1-a，spec: apps/acode-cli/specs/extension-host-port.md）。
   # 静态表唯一 owner + 能力网关 + 视图中转；plugins 是 unmanaged services 子目录，深引同域合法。
   - id: extensions

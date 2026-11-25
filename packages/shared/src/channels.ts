@@ -480,6 +480,17 @@ export const PlatformChannels = {
    * main 是哑 sink：不 re-parse、不改写字节，只做大小上限校验与落盘。
    */
   SaveDiagnosticReport: "acode:save-diagnostic-report",
+  // ── MCP Apps 沙箱（上游 v4 B5-b）──
+  /** Renderer → Main：当前宿主窗口 webContents id（登记时作为 owner） */
+  PluginSandboxOwnerWebContentsId: "acode:plugin-sandbox-owner-web-contents-id",
+  /** Renderer → Main：为指定代际的 guest 保持可逆后台执行 */
+  PluginSandboxExecutionActive: "acode:plugin-sandbox-execution-active",
+  /** Renderer → Main：仅宿主操作可用的截图复制 */
+  PluginSandboxCopyImage: "acode:plugin-sandbox-copy-image",
+  /** Renderer → Main：释放沙箱（带 initId 时只释放捕获的登记） */
+  PluginSandboxDispose: "acode:plugin-sandbox-dispose",
+  /** Renderer → Main：消费一次性用户手势 */
+  PluginSandboxConsumeUserGesture: "acode:plugin-sandbox-consume-user-gesture",
 } as const;
 
 export type PlatformChannelName = (typeof PlatformChannels)[keyof typeof PlatformChannels];

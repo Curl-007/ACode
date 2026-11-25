@@ -237,9 +237,12 @@ import {
   WINDOWS_UPDATE_LOCK_RELEASE_GRACE_MS,
 } from "./windowsInstallResourceLocks.js";
 import { createExtensionHostSupervisor } from "./extensionHostSupervisor.js";
+import { PLUGIN_SANDBOX_PRIVILEGED_SCHEME, installPluginSandboxHost } from "./pluginSandbox/index.js";
 registerLocalMediaPreviewScheme(protocol);
 // 可视化卡片 vendored 钉版渲染库协议：privileged scheme 必须在 app ready 前注册。
 registerVisualizationVendorScheme(protocol);
+// MCP Apps 沙箱协议（上游 v4 B5-b）：同样必须在 app ready 前注册 privileged scheme。
+protocol.registerSchemesAsPrivileged([PLUGIN_SANDBOX_PRIVILEGED_SCHEME]);
 const localMediaPreviewPathRegistry = createLocalMediaPreviewPathRegistry();
 
 // e2e 由 Chromedriver 管理远程调试端口；如果这里继续固定到 9229，
@@ -2130,6 +2133,14 @@ app.whenReady().then(async () => {
   installBrowserRestoreBootstrapProtocol(
     session.fromPartition(EMBEDDED_BROWSER_PARTITION).protocol,
   );
+  // MCP Apps 沙箱（上游 v4 B5-b）：注册表、protocol handler、权限闸门与五条 renderer IPC。
+  // 必须在任何窗口创建前安装；sandbox 的资源目录随 renderer 构建产物。
+  installPluginSandboxHost({
+    preloadPath: join(import.meta.dirname, "../preload/pluginSandbox.cjs"),
+    rendererDir: join(import.meta.dirname, "../renderer"),
+    aliasDir: join(import.meta.dirname, "../plugin-sandbox"),
+    logger,
+  });
   // W1-4 关停证据链（specs/shutdown-keepawake-containment.md R4/R5）：读回并消费
   // 上次退出记录（读后即删）→ 为本次运行打 boot 点——进程被强杀/崩溃时该记录留存，
   // 下次启动即可归因「上次退出非干净」，消除读到更早一次干净记录的误归因。

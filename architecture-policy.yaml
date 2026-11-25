@@ -301,12 +301,23 @@ modules:
     roots: [packages/desktop/src/extension-host]
     managed: true
     owner: extension-host-process
-    requires: [extension-host-protocol, rpc, desktop]
+    requires: [extension-host-protocol, mcp-apps-protocol, rpc, desktop]
     publicEntrypoints:
       - packages/desktop/src/extension-host/index.ts
       - packages/desktop/src/extension-host/contract.ts
     layers: { adapters: "." }
     layerOrder: [adapters]
+  # plugin-sandbox：MCP Apps 沙箱的 Main 侧（上游 v4 B5-b，spec: apps/acode-cli/specs/mcp-apps-sandbox-port.md）。
+  # 注册表是沙箱内容与生命周期的唯一 owner；CSP/权限/protocol/guest 策略都在这里。
+  - id: plugin-sandbox
+    roots: [packages/desktop/src/main/pluginSandbox]
+    managed: true
+    owner: desktop
+    requires: [mcp-apps-protocol, shared, desktop]
+    publicEntrypoints:
+      - packages/desktop/src/main/pluginSandbox/index.ts
+    layers: { app: "." }
+    layerOrder: [app]
   # extension-host-protocol：扩展进程三方共用的纯 schema、类型与纯函数
   #（上游 v4 B1 P1/P2a，spec: apps/acode-cli/specs/extension-host-port.md）。
   - id: extension-host-protocol
@@ -321,6 +332,18 @@ modules:
     layerOrder: [domain]
   # plugin-host-queries：扩展进程的 App → CLI 插件只读查询线格式（上游 v4 B1-d 剩余批）。
   # 只放 schema 与类型；CLI 侧实现与 App 侧客户端随 B5-b 落地。
+  # mcp-apps-protocol：MCP Apps 协议包（上游 v4 B5-a）。纯 domain，零 IO。
+  - id: mcp-apps-protocol
+    roots: [packages/shared/src/mcp-apps]
+    managed: true
+    owner: shared-protocol
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/mcp-apps/index.ts
+      - packages/shared/src/mcp-apps/contract.ts
+    layers: { domain: "." }
+    layerOrder: [domain]
+  # plugin-host-queries：扩展进程的 App → CLI 插件只读查询线格式（上游 v4 B1-d 剩余批）。
   - id: plugin-host-queries
     roots: [packages/shared/src/plugin-host-queries]
     managed: true

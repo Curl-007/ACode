@@ -10,7 +10,7 @@
 | 片 | 内容 | 状态 |
 |---|---|---|
 | B2-a（本片） | shared/sqlite-migrations 模块（681 行）+ services/project-storage（2080 行）+ TaskIndexRepo/worker 装配 | ✅ 已实施 |
-| B2-b | services/project（1152 行，IProjectService + 自动归档 + 彻底删除数据）+ remote-projects（786 行） | 后续 |
+| B2-b | services/project（IProjectService + 自动归档 + 彻底删除数据）+ remote-projects + CLI sessionData 执行面 | ✅ 已实施 |
 | B2-c | ui/project-sidebar（96 文件 16.6k 行）+ windowHostController 投影交织 | 后续 |
 
 A1 managed-worktree 依赖本片 + B2-b 的 resolveSessionDirectories/prepareSession。
@@ -56,6 +56,23 @@ A1 managed-worktree 依赖本片 + B2-b 的 resolveSessionDirectories/prepareSes
    其余均 <400。sqlite-migrations 各文件 <400。
 7. **测试**：上游 project-storage 测试面核对后移植；本片新增 node:test 覆盖
    首次迁移/幂等/fork 继承/创建回执/远程单目录/checksum 冻结。
+
+## 3b. B2-b 实施记录（2026-11-25）
+
+- services/project 整包 + remote-projects（去 connection-membership：ACode 无
+  Source Server connectionProfiles 面，hostId 按 target 派生 remote-host-identity.ts）。
+- CLI sessionData 执行面：shared session-data 契约（measure/purge；deletionPreview/
+  Execute 归档永久删除 UI 面延后）、adapters session-data-files 端口 + sessions 仓储
+  owned-trees/referrers/purge（拆 session-purge.ts 叶）、bootstrap session-data
+  host 组装 + server 路由 + entrypoint files 装配、agent 服务 measure/purge 载体选择。
+- 装配：node.ts projectService/remoteProjectService/scheduler（start + 设置补扫 +
+  dispose 双路径）、accessor/client proxy、ServiceChannels.Project/RemoteProjects、
+  syncer.activeTaskRefs、settings.lastActiveWorkspace/remote workspacePurpose、
+  identity sourceServerId 解析。
+- 测试：projectService 6 用例 + session-data 5 用例（bootstrap 补 test script）。
+- 延后登记：connection-membership（Source Server profile 稳定身份）、
+  sessionDeletionPreview/Execute（归档永久删除 UI）、legacy-single-root 装配
+  （旧 Server 只读适配器已移植未接线）、B2-c 侧栏 UI。
 
 ## 4. 不做（本片）
 

@@ -50,7 +50,7 @@ export function runWithSessionResidencyFinalization<T>(
  * 又会并发碰同一 session 资源。因此同步摘除与异步 close 必须由 pool 的 in-flight gate
  * 组合成一个生命周期事务。
  */
-async function deactivateSessionRecord(
+export async function deactivateSessionRecord(
   context: ACodeProtocolAgentServerContext,
   sessionId: string,
 ): Promise<void> {
@@ -65,6 +65,21 @@ async function deactivateSessionRecord(
   await record.app.close?.();
   // 去激活后内存 event store 必须与“从未加载”等价。
   await record.eventStore.deleteSession(sessionId as SessionId);
+}
+
+/**
+ * 会话是否忙：驻留阻塞工作、待处理交互或排队命令；未加载返回 null（上游 v4 B2 移植）。
+ * 彻底删除会话数据按它判定运行中保留。
+ */
+export function readSessionBusyState(
+  context: ACodeProtocolAgentServerContext,
+  sessionId: string,
+): "busy" | "idle" | null {
+  const facts = createSessionResidentPoolHost(context).readResidencyFacts(sessionId);
+  if (!facts) return null;
+  return facts.hasResidencyBlockingWork || facts.hasPendingInteractions || facts.hasQueuedCommands
+    ? "busy"
+    : "idle";
 }
 
 export function createSessionResidentPoolHost(

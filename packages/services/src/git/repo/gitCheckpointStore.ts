@@ -20,6 +20,11 @@ function isGitCheckpointMeta(value: unknown): value is GitCheckpointMeta {
   );
 }
 
+/** 一个 workspace 的检查点目录（上游 v4 B2 移植）；项目数据删除按同一规则定位，不能另算 hash。 */
+export function getWorkspaceCheckpointDirectory(workspacePath: string, rootDir?: string): string {
+  return join(rootDir ?? join(getAppConfigDir(), "checkpoints"), getWorkspaceHash(workspacePath));
+}
+
 export class GitCheckpointStore {
   constructor(
     private readonly options?: {
@@ -34,7 +39,7 @@ export class GitCheckpointStore {
   }
 
   private checkpointDir(workspacePath: string): string {
-    return join(this.checkpointsDir, getWorkspaceHash(workspacePath));
+    return getWorkspaceCheckpointDirectory(workspacePath, this.options?.rootDir);
   }
 
   private checkpointFilePath(workspacePath: string, checkpointId: string): string {

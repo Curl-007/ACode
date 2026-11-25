@@ -551,6 +551,19 @@ export interface IACodeAgentService {
     params: ACodeAgentListSessionSubagentsParams,
   ): Promise<ACodeSessionSubagentsResult>;
   getAppUsageStats(params: ACodeAgentAppUsageParams): Promise<AppUsageSnapshot>;
+  /** 项目数据删除前的测量（上游 v4 B2）：只读，用本机已有 runtime 或管理面进程，不为某个项目拉起 Agent。 */
+  measureSessionData?(
+    params: import("@acode/shared/acode-protocol-v4").V4SessionDataParams,
+  ): Promise<import("@acode/shared/acode-protocol-v4").V4SessionDataMeasureResult>;
+  /**
+   * 彻底删除会话与目录记忆。workspace 已有 Agent 进程时交给它（它持有会话运行态，能判断运行中
+   * 并释放已加载会话）；否则交给管理面进程。只用于本机。
+   */
+  purgeSessionData?(
+    params: import("@acode/shared/acode-protocol-v4").V4SessionDataParams & {
+      workspace: ACodeAgentWorkspaceTarget;
+    },
+  ): Promise<import("@acode/shared/acode-protocol-v4").V4SessionDataPurgeResult>;
   getTaskTokenUsage(params: ACodeAgentTaskTokenUsageParams): Promise<ACodeTaskTokenUsageResult>;
   readSession(params: ACodeAgentReadSessionParams): Promise<ACodeSessionStateSnapshot>;
   /**

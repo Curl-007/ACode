@@ -2701,6 +2701,18 @@ export class ConversationV4Gateway {
   }
 
   /**
+   * 彻底删除（项目数据删除，上游 v4 B2）后从全部 sessions-index 投影中移除该会话。
+   * 会话未加载时没有注册表记录可查 workspace，所以遍历所有投影；会话 ID 全局唯一。
+   * 不移除会让已存在的投影在下次快照里带回该会话，Host 会把它当作新发现的会话重新登记。
+   */
+  forgetIndexedSession(sessionId: string): void {
+    for (const workspaceId of this.indexPublishers.keys()) {
+      if (this.indexPublishers.get(workspaceId)?.removeSession(sessionId))
+        this.flushIndex(workspaceId);
+    }
+  }
+
+  /**
    * Resident 容量去激活：与 disposeSession 相同的内存运行态清理，但**不**从 sessions-index
    * 移除会话（不发 session.removed）——去激活是纯内存优化，侧边栏列表项必须原样
    * 保留，再次订阅经冷恢复透明重建。

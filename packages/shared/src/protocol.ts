@@ -208,6 +208,8 @@ export interface LocalWorkspaceSessionEntry {
 
 export interface RemoteWorkspaceSessionEntry extends RemoteWorkspaceSessionSnapshot {
   kind: "remote";
+  /** 项目展示分类（上游 v4 B2）：远端入口与本地同语义；旧数据缺省为 project。 */
+  workspacePurpose?: WorkspacePurpose;
 }
 
 export type PersistedWorkspaceSessionEntry =
@@ -353,6 +355,8 @@ export interface AppSettings {
   lastWorkspaceSession?: PersistedWorkspaceSessionEntry[];
   /** 上次关闭时激活的 tab 索引 */
   lastActiveTabIndex?: number;
+  /** 最后活动 workspace（上游 v4 B2）：项目侧栏派生旧 settings 集合的活跃选择。 */
+  lastActiveWorkspace?: PersistedWorkspaceSessionEntry | null;
   /** 每个 workspace 的最后活跃 taskId，下次打开自动恢复 */
   lastActiveTaskByWorkspace?: Record<string, string>;
   /** 数据目录的根路径（替代 homedir），默认为 os.homedir()；.acode/v2 后缀不变 */

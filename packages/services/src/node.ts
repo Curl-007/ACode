@@ -9,7 +9,7 @@ import {
   NodeModelSelectionConfigRepository,
   PERSONAL_PROVIDER_CONFIG_FILE_NAME,
 } from "@acode/provider-node";
-import { getAppConfigDir as resolveAppConfigDir } from "./paths.js";
+import { getAppConfigDir as resolveAppConfigDir, getACodeDataRootDir } from "./paths.js";
 import {
   buildLocalMediaPreviewUrl,
   isProviderProvisioningAccountCredentialKey,
@@ -340,6 +340,15 @@ import { createLegacyTeamOrganizationResolver } from "./model-provider/legacyTea
 import { createObservableSettingService } from "./setting/observableSettingService.js";
 import { createCredentialService } from "./credential/credentialService.js";
 import { createBroadcastService } from "./broadcast/broadcastService.js";
+import {
+  createProjectService,
+  createProjectDataPort,
+  createTaskAutoArchiveScheduler,
+  shouldRescanTaskAutoArchive,
+  IProjectService,
+} from "./project/index.js";
+import { createRemoteProjectService, IRemoteProjectService } from "./remote-projects/index.js";
+import { getWorkspaceCheckpointDirectory } from "./git/repo/gitCheckpointStore.js";
 import { createACodeAgentService } from "./acode-agent/acodeAgentService.js";
 import type {
   ACodeAgentCommandResolver,
@@ -651,6 +660,8 @@ const providerProvisioningTriggerDisposers = new WeakMap<
 // （stdioDesktopPresentationSurface 单测稳定复现），Linux 的 unlink-while-open 语义掩盖了泄漏。
 // 与其它侧表一样按 ServiceCollection 登记并在 dispose 时统一 close。
 const sharedSqliteRepos = new WeakMap<ServiceCollection, ReadonlyArray<{ close(): void }>>();
+// 自动归档扫描器的 dispose（上游 v4 B2）：随服务集合退出停表与设置监听。
+const taskAutoArchiveDisposers = new WeakMap<ServiceCollection, () => void>();
 const accountRequestAuthServices = new WeakMap<ServiceCollection, IAccountRequestAuthService>();
 export type OffPeakRequestAuthBuilder = (
   ticketId: string,
@@ -2516,6 +2527,67 @@ export function createLocalServices(options: {
   const fileService = createFileService({
     workspaceFileSearchFilter: options?.workspaceFileSearchFilter,
   });
+  // ── Host 项目服务（上游 v4 B2-b 移植，spec: project-storage-port.md）──
+  const publishProjectChange = async () => {
+    // SQLite 已提交；旧字段只能在设置 owner 的锁内从最新目录派生。
+    await settingService.update({});
+    await broadcastService.send({ channel: "state:projects", payload: {} });
+  };
+  const remoteProjectService = createRemoteProjectService({
+    controller: !options?.projectStorageHostId || options.projectStorageHostId === "local",
+    database: () => taskIndexRepo.getOrganizationDatabase(),
+    afterChange: publishProjectChange,
+  });
+  const projectService = createProjectService({
+    directories: {
+      home: async () => (await systemService.info()).homedir,
+      read: (params) => fileService.readdir(params),
+    },
+    ownerHostId: options?.projectStorageHostId,
+    repository: () => taskIndexRepo.getProjectRepository(),
+    workspaceDirectory: join(getACodeDataRootDir(), "workspace"),
+    afterChange: publishProjectChange,
+    // acodeAgentService 在下方创建；端口只在命令执行时取用它（惰性闭包）。
+    data: {
+      repository: () => taskIndexRepo.getProjectDataRepository(),
+      port: createProjectDataPort({
+        agent: {
+          measure: (params) => {
+            if (!acodeAgentService.measureSessionData) throw new Error("project.data-unavailable");
+            return acodeAgentService.measureSessionData(params);
+          },
+          purge: (params) => {
+            if (!acodeAgentService.purgeSessionData) throw new Error("project.data-unavailable");
+            return acodeAgentService.purgeSessionData(params);
+          },
+        },
+        checkpointDirectory: (workspacePath) => getWorkspaceCheckpointDirectory(workspacePath),
+      }),
+    },
+  });
+
+  // 自动归档只由这里的定时扫描触发（上游 v4 B2：启动首轮 + 固定间隔 + 设置变更补扫）；
+  // readTree 与任务点击都不执行 archiveInactive。判据排除 syncer 观察到的非终态会话。
+  const taskAutoArchiveScheduler = createTaskAutoArchiveScheduler({
+    readPolicy: async () => {
+      const settings = await settingService.get();
+      if (!settings.taskAutoArchiveEnabled) return null;
+      const days = Math.max(1, Math.floor(settings.taskAutoArchiveOlderThanDays ?? 30));
+      return {
+        cutoff: Date.now() - days * 86_400_000,
+        activeTasks: acodeTaskIndexSyncer.activeTaskRefs(),
+      };
+    },
+    repository: () => taskIndexRepo.getProjectRepository(),
+    afterChange: async (archived) => {
+      // 自动归档直接改 sqlite，除广播项目变更外还要逐条发 task_archived：
+      // Controller 依赖任务事实流关闭已归档任务的 tab。
+      for (const task of archived) {
+        acodeTaskIndexSyncer.emitWorkspaceTaskListChanged(task, undefined, "task_archived");
+      }
+      await publishProjectChange();
+    },
+  });
   const mediaPreviewService = createMediaPreviewService({
     fileService,
     authorizeLocalMediaPreviewPath: options?.authorizeLocalMediaPreviewPath,
@@ -2526,6 +2598,8 @@ export function createLocalServices(options: {
   const sqliteReposToClose: Array<{ close(): void }> = [];
   const services = new ServiceCollection()
     .register(IFileService, fileService)
+    .register(IProjectService, projectService)
+    .register(IRemoteProjectService, remoteProjectService)
     .register(IMediaPreviewService, mediaPreviewService)
     .register(IGitService, gitService)
     .register(IGitCheckpointService, gitCheckpointService)
@@ -2715,6 +2789,19 @@ export function createLocalServices(options: {
   accountRequestAuthServices.set(services, accountRequestAuthService);
   offPeakRequestAuthBuilders.set(services, buildOffPeakRequestAuthForTicket);
 
+  // desktop-attached-remote 的组织态在远端 Host 库里，由远端自己的扫描器归档；本机不扫。
+  if (!isDesktopAttachedRemote) {
+    const stopSettingsRescan = settingService.onDidUpdate((event) => {
+      if (shouldRescanTaskAutoArchive(event.keys)) {
+        void taskAutoArchiveScheduler.scan().catch(() => {});
+      }
+    });
+    taskAutoArchiveScheduler.start();
+    taskAutoArchiveDisposers.set(services, () => {
+      stopSettingsRescan();
+      taskAutoArchiveScheduler.dispose();
+    });
+  }
   providerRuntimes.set(services, providerRuntime);
   providerProvisioningSources.set(services, providerProvisioningSource);
   providerProvisioningTriggerDisposers.set(services, providerProvisioningDisposers);
@@ -2782,6 +2869,8 @@ export function disposeServiceResources(services: ServiceCollection): void {
   if (managedCuaHelperHost) {
     void managedCuaHelperHost.stop().catch(() => {});
   }
+  taskAutoArchiveDisposers.get(services)?.();
+  taskAutoArchiveDisposers.delete(services);
   // 关闭共享 tasks-index sqlite 句柄（Windows 上悬着句柄会让后续目录清理撞 EBUSY）
   for (const repo of sharedSqliteRepos.get(services) ?? []) repo.close();
   sharedSqliteRepos.delete(services);
@@ -2820,6 +2909,8 @@ export async function disposeServiceResourcesAndWait(services: ServiceCollection
     await managedCuaHelperHost.stop().catch(() => {});
   }
   // 关闭共享 tasks-index sqlite 句柄（同 disposeServiceResources，异步收口路径也要释放）
+  taskAutoArchiveDisposers.get(services)?.();
+  taskAutoArchiveDisposers.delete(services);
   for (const repo of sharedSqliteRepos.get(services) ?? []) repo.close();
   sharedSqliteRepos.delete(services);
   providerRuntimes.get(services)?.dispose();

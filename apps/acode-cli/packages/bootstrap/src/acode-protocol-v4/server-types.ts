@@ -44,6 +44,8 @@ export interface ACodeProtocolAgentDependencies {
   /** 兼容旧测试/嵌入调用；新代码应通过 sessionResidentPoolOptions 设置 low-water。 */
   sessionResidentTargetCount?: number;
   sessionStore?: SessionStorePort;
+  /** 项目数据彻底删除的文件端口（上游 v4 B2）；entrypoint 装配注入。 */
+  sessionDataFiles?: import("@acode/adapters/storage").SessionDataFilesPort;
   version?: string;
   /** 受信 Host 管理的 Hook policy；workspace/project 配置不得覆盖。 */
   workspaceHookPolicyProvider?: WorkspaceHookPolicyProvider;

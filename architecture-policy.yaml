@@ -240,6 +240,30 @@ modules:
       [packages/model-option-map/src/contract.ts, packages/model-option-map/src/index.ts]
     layers: { domain: "." }
     layerOrder: [domain]
+  # remote-projects：远端项目入口缓存（上游 v4 移植 B2-b）。connection-membership
+  #（Source Server connectionProfiles 面）未移植，hostId 按 target 派生。
+  - id: remote-projects
+    roots: [packages/services/src/remote-projects]
+    managed: true
+    owner: conversation
+    requires: [project-storage, services, shared]
+    publicEntrypoints:
+      - packages/services/src/remote-projects/index.ts
+      - packages/services/src/remote-projects/contract.ts
+    layers: { adapters: "." }
+    layerOrder: [adapters]
+  # project：Host 项目服务（上游 v4 移植 B2-b，packages/services/specs/project-storage-port.md）。
+  # 目录校验/prepareSession/自动归档调度/彻底删除数据；UI 只经 hooks 调用契约。
+  - id: project
+    roots: [packages/services/src/project]
+    managed: true
+    owner: conversation
+    requires: [project-storage, services, shared]
+    publicEntrypoints:
+      - packages/services/src/project/index.ts
+      - packages/services/src/project/contract.ts
+    layers: { adapters: "." }
+    layerOrder: [adapters]
   # project-storage：Host 项目组织态持久化（上游 v4 移植 B2-a，
   # packages/services/specs/project-storage-port.md）。tasksDatabase 仍归 session 模块
   #（ACode 既有边界，不随上游合并 roots）；本模块只含 project-storage 目录。

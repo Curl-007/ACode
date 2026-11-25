@@ -12,6 +12,7 @@ export * from "./tool-media-ref.js";
 export * from "./create-workflow-display.js";
 export * from "./workflow-observation-display.js";
 export * from "./snapshot.js";
+export * from "./session-data/index.js";
 export * from "./workflow-runs.js";
 export * from "./workflow-runs-reducer.js";
 // workflowRuns 的键级增量（diff / apply / 规范键序）；op 本身在 delta.js。

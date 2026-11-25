@@ -37,6 +37,8 @@ import type { IFeedbackService } from "./feedback/feedback.js";
 import type { IPromptAttachmentTransferService } from "./prompt-attachment-transfer/promptAttachmentTransfer.js";
 import type { IWindowControllerService } from "./window-controller/windowController.js";
 import type { IOnboardingRecordService } from "./onboarding/onboardingRecord.js";
+import type { IProjectService } from "./project/contract.js";
+import type { IRemoteProjectService } from "./remote-projects/contract.js";
 
 /** UI 层消费的统一服务接口 */
 export interface IServiceAccessor {
@@ -85,4 +87,8 @@ export interface IServiceAccessor {
   readonly settingsSyncService: ISettingsSyncService;
   readonly feedbackService: IFeedbackService;
   readonly promptAttachmentTransferService: IPromptAttachmentTransferService;
+  /** Host 项目组织态服务（上游 v4 B2）；旧 Host/远端缺省，UI 按能力检测降级。 */
+  readonly projectService?: IProjectService;
+  /** 远端项目入口缓存（上游 v4 B2）；旧 Host 缺省。 */
+  readonly remoteProjectService?: IRemoteProjectService;
 }

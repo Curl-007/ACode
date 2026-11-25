@@ -70,6 +70,10 @@ import type {
 /** RPC 服务频道名。与 ServiceDescriptor.channelName 对应。 */
 export const ServiceChannels = {
   File: "file",
+  /** Host 项目组织态服务（上游 v4 B2）。 */
+  Project: "project",
+  /** 远端项目入口缓存（上游 v4 B2）。 */
+  RemoteProjects: "remote-projects",
   MediaPreview: "media-preview",
   System: "system",
   Terminal: "terminal",

@@ -93,6 +93,8 @@ export interface ACodeTaskIndexReadyEvent {
 }
 
 export interface ACodeTaskIndexSyncer {
+  /** 仅观察已经存在的订阅，不为自动归档创建 runtime（上游 v4 B2）。 */
+  activeTaskRefs(): Array<{ workspacePath: string; workspaceIdentity?: string; taskId: string }>;
   /**
    * 幂等地为指定 workspace 建立 v4 后台摄入订阅（sessions-index + workspace-config），
    * 把 CLI 权威投影的会话终态/标题/配置目录落到 task index sqlite 与 workspace 广播。
@@ -1785,6 +1787,14 @@ export function createACodeTaskIndexSyncer(
   }
 
   return {
+    /** 仅观察已经存在的订阅，不为自动归档创建 runtime 或第二份 phase 状态（上游 v4 B2）。 */
+    activeTaskRefs() {
+      return [...workspaceIngests.values()].flatMap((state) =>
+        [...state.summaries.values()]
+          .filter((summary) => !isTerminalPhase(summary.phase))
+          .map((summary) => ({ ...state.target, taskId: summary.sessionId })),
+      );
+    },
     ensureWorkspaceSubscription,
 
     ensureSessionSubscription(

@@ -21,7 +21,7 @@ import type {
   ACodeTaskListResult,
 } from "#src/session/acodeTaskListTypes.js";
 import { getACodeDataRootDir, getTasksIndexDatabasePath } from "#src/paths.js";
-import { projectStorage, type ProjectMigrationContext } from "#src/project-storage/index.js";
+import { createProjectDataRepository, projectStorage, type ProjectMigrationContext } from "#src/project-storage/index.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { join } from "node:path";
 import { runTasksDatabaseMigrations } from "#src/session/tasksDatabase/migrations.js";
@@ -142,6 +142,18 @@ export class TaskIndexRepo {
     backfillOffPeakTaskMarkers(this.getDatabase());
     backfillOffPeakGroupMemberships(this.getDatabase());
     cleanupDeletedTaskGroupingReferences(this.getDatabase());
+  }
+
+  /** Host 装配层共用迁移后的组织库（上游 v4 B2）；UI 只能通过 project 服务访问。 */
+  async getOrganizationDatabase() {
+    await this.ensureReady();
+    return this.getDatabase();
+  }
+  async getProjectRepository() {
+    return projectStorage.repository(await this.getOrganizationDatabase(), this.storageHostId);
+  }
+  async getProjectDataRepository() {
+    return createProjectDataRepository(await this.getOrganizationDatabase(), this.storageHostId);
   }
 
   private getDatabase(): DatabaseSyncInstance {

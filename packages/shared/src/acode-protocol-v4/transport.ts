@@ -422,6 +422,10 @@ export const V4_METHODS = {
   // 故收敛为 v4 query 而非 host 直连；旧词 usage/stats、session/usage 就此消费清零。
   usageStats: "v4/usage/stats",
   conversationUsage: "v4/conversation/usage",
+  // 项目数据彻底删除（上游 v4 B2；schema 在 session-data/）：measure 只读；purge 幂等，
+  // 已不存在的会话按 0 字节成功。新方法偏斜安全：旧 CLI 返回 method-not-found。
+  sessionDataMeasure: "v4/storage/sessionData/measure",
+  sessionDataPurge: "v4/storage/sessionData/purge",
   // 归档会话 header 冷读（specs/v4-session-header-meta.md）：只读、无状态、超时重发安全，
   // 与 usage query 同族。**不激活会话**（不经 getReadOnlyClient），只读持久层——
   // 为 header 兜底读拉起整个 agent 进程是不必要的成本，也违背「观察路径不改 session 生命周期」。

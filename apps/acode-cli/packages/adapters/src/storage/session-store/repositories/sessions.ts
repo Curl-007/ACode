@@ -155,6 +155,13 @@ export async function updateSession(
   return mustGetSession(db, input.id);
 }
 
+// 项目数据彻底删除（上游 v4 B2）：owned trees / 附件引用 / purge 在 session-purge.ts。
+export {
+  listOwnedSessionTrees,
+  listArtifactReferrers,
+  purgeSessions,
+} from "./session-purge.js";
+
 export function getSession(
   db: DatabaseSync,
   sessionID: SessionId,

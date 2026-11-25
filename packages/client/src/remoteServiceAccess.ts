@@ -103,6 +103,8 @@ export class RemoteServiceAccess implements DisposableServiceAccessor {
   readonly settingsSyncService: ISettingsSyncService;
   readonly feedbackService: IFeedbackService;
   readonly promptAttachmentTransferService: IPromptAttachmentTransferService;
+  readonly projectService?: import("@acode/services").IProjectService;
+  readonly remoteProjectService?: import("@acode/services").IRemoteProjectService;
 
   /** 底层传输的一次性释放边界（client+protocol+socket 的收口），由连接工厂注入；缺省时 dispose 为 no-op。 */
   private readonly transport?: IDisposable;
@@ -112,6 +114,14 @@ export class RemoteServiceAccess implements DisposableServiceAccessor {
     this.transport = transport;
     this.fileService = ProxyChannel.toService<IFileService>(
       channelClient.getChannel(IFileService.channelName),
+    );
+    // 项目服务（上游 v4 B2）：Host 已注册 channel；旧 Host 无此 channel 时 proxy 调用
+    // 会失败，UI 按 projectService 能力检测（readProjects 试探）降级。
+    this.projectService = ProxyChannel.toService<import("@acode/services").IProjectService>(
+      channelClient.getChannel("project"),
+    );
+    this.remoteProjectService = ProxyChannel.toService<import("@acode/services").IRemoteProjectService>(
+      channelClient.getChannel("remote-projects"),
     );
     // Host 已注册 media-preview channel，但遗漏 renderer proxy 时，PreviewPane
     // 会静默回退到 8 MiB 的 file.readMediaPreview，导致大 MP4 无法打开。

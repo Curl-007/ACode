@@ -691,5 +691,32 @@
       "packages/services/src/project-storage/startup-entry.ts",
       "packages/services/src/project-storage/module.ts"
     ]
+  },
+  {
+    "id": "ZCode project service and session data deletion",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B2-b. services/project (IProjectService: directory validation, prepareSession cwd fixing with primary-root recheck, draft idempotency, restore, auto-archive scheduler, project data measure/delete with shared-directory deduction) and remote-projects entry cache ported with brand rename; connection-membership (Source Server connectionProfiles) deferred, hostId derived from target. CLI session-data execution face: shared session-data contract (measure/purge; deletionPreview/Execute deferred), adapters session-data-files port and sessions repository owned-trees/artifact-referrers/purge (split session-purge.ts leaf), bootstrap session-data host assembly + server routes + entrypoint files wiring, agent service carrier selection. ACode deviations: settings extended with lastActiveWorkspace and remote workspacePurpose; identity parser exposes sourceServerId; syncer gains activeTaskRefs; project/index split remote-identities leaf (400-line gate). Upstream has no unit tests for these faces; node:test suites authored. Spec: packages/services/specs/project-storage-port.md.",
+    "roots": [
+      "packages/services/src/project",
+      "packages/services/src/remote-projects",
+      "packages/shared/src/acode-protocol-v4/session-data",
+      "apps/acode-cli/packages/adapters/src/storage/session-data-files",
+      "apps/acode-cli/packages/adapters/src/storage/session-store/repositories/session-purge.ts",
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-data"
+    ],
+    "scope": "Listed roots. Wiring edits in shared channels/protocol/remote-workspace-identity, services node.ts/accessor/index/taskIndexRepo/acodeTaskIndexSyncer/gitCheckpointStore, client remoteServiceAccess, adapters sessions repository/sqlite-session-store/storage index, contracts session-store-port, bootstrap server-types/server/v4-gateway/session-residency/entrypoint are ACode integration seams; test suites are ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/services/src/project/index.ts",
+      "packages/services/src/project/contract.ts",
+      "packages/services/src/remote-projects/index.ts",
+      "packages/services/src/remote-projects/contract.ts",
+      "apps/acode-cli/packages/adapters/src/storage/session-store/repositories/session-purge.ts",
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-data/index.ts"
+    ]
   }
 ]

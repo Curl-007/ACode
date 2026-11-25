@@ -46,6 +46,17 @@ export {
 
 // Accessor
 export type { IServiceAccessor } from "./accessor.js";
+export { IProjectService } from "./project/contract.js";
+export { IRemoteProjectService } from "./remote-projects/contract.js";
+export type {
+  ProjectTree,
+  ProjectTask,
+  ProjectTaskRef,
+  VirtualProject,
+  ProjectRoot,
+  SaveProjectInput,
+  ProjectDirectories,
+} from "./project/contract.js";
 export {
   createConversationTelemetryService,
   type ConversationTelemetryWorkspaceTarget,

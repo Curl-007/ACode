@@ -496,6 +496,20 @@ export class SqliteSessionStore
     return sessionRepository.updateSession(this.db, input);
   }
 
+  // ── 项目数据彻底删除（上游 v4 B2 移植）──
+  async listOwnedSessionTrees(sessionIDs: SessionId[]): Promise<Map<SessionId, SessionId[]>> {
+    return sessionRepository.listOwnedSessionTrees(this.db, sessionIDs);
+  }
+
+  async listArtifactReferrers(sessionIDs: SessionId[]): Promise<Map<SessionId, SessionId[]>> {
+    return sessionRepository.listArtifactReferrers(this.db, sessionIDs);
+  }
+
+  async purgeSessions(sessionIDs: SessionId[]): Promise<void> {
+    this.throwBeforeWrite();
+    sessionRepository.purgeSessions(this.db, sessionIDs);
+  }
+
   async getSession(sessionID: SessionId): Promise<SessionInfo | null> {
     return sessionRepository.getSession(this.db, sessionID);
   }

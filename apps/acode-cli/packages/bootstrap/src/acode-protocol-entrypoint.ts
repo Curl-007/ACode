@@ -2,7 +2,9 @@
    overnight-completion 出口（onOvernightCompletion → connection.send）必须落在 createACodeApp 调用处
    与既有 onToolExecResource 同族，任何一行新增都会越界。头注豁免以恢复门禁信号；拆分重构超出本批范围
    （与 server.ts / v4-bridge.ts / app/types.ts 等同款基线豁免一致）。 */
-import { createConfig } from "@acode/adapters/config";
+import { createConfig, resolvePath } from "@acode/adapters/config";
+import { createNodeSessionDataFiles } from "@acode/adapters/storage";
+import { getCliStorageRoot, getProjectMemoryRoot } from "./app/paths.js";
 import { createNodeModelSelectionFacade } from "@acode/provider-node";
 import { createNodeLoggerFactory } from "@acode/adapters/logging";
 import {
@@ -317,6 +319,17 @@ export async function runACodeProtocolAgent(
       mcpPort,
       mcpTelemetry: mcpTelemetryTracker,
       sessionStore,
+      // 项目数据彻底删除的文件端口（上游 v4 B2）：与会话运行时的记忆解析同一函数，
+      // 删除的正是 CLI 读写的那个目录。
+      sessionDataFiles: createNodeSessionDataFiles({
+        cliStorageRoot: getCliStorageRoot(resolvePath(configResult.config.storage.dir)),
+        memoryRoot: ({ workspacePath, workspaceIdentity }) =>
+          getProjectMemoryRoot(
+            getCliStorageRoot(resolvePath(configResult.config.storage.dir)),
+            workspacePath,
+            workspaceIdentity,
+          ),
+      }),
       syncAccountProviderConfig: activeProviderRegistryRuntime.syncAccountProviderConfig,
       refreshProviderRegistry: async (reason) => {
         await activeProviderRegistryRuntime.runtime.registryService.refresh(reason);

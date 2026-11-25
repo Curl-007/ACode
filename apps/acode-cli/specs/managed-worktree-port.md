@@ -98,3 +98,15 @@ renderer → Host(capability+stamp 校验) → v4 forkAssistant(targetCwd)
 - git posture R4-10 三形状增补（spec git-posture-gateway.md 先落档）。
 - 测试：shared 布局 6 + posture R4-10 正反例；services removal gate 5 + 编排 5 + 能力协商 3 + 真 git repo 集成 5；CLI owner 3 + workspace 6 + hydration 3 + projection 2 + capability 2。全部通过。
 - 台账 ZCode managed worktree 条目（27 项）；收口表 A1 行更新。
+
+## B2-c 侧栏创建中行（2026-11-26 落地）
+
+- `ManagedWorktreeCreatingRows`：行集合只来自 Host 的创建记录（`useManagedWorktreeCreations`），
+  按 `workspacePath` 过滤；没有记录时整段不渲染。不在 renderer 推算阶段或进度。
+- 点击：切到该 workspace（`activateTabByPath`，不存在时 `addTab`），并在主区
+  `viewWorktreeCreation(workspacePath, creation.id)` 展示这条记录；活动态 = 同 workspace 且
+  `activeTaskId === null` 且 `draftWorktreeCreationId === creation.id`。
+- 呈现：`phase === "failed"` 用警示图标 + `git.managedWorktree.creation.failed`，其余用转圈 +
+  `git.managedWorktree.creation.sidebarRow`；标题优先用 `promptText`，缺省用 forkTitle。
+- 位置：`WorkspaceSidebarItem` 的 `CollapsibleContent` 内、`TaskList` 之前。
+- 验收：`packages/ui/test/worktreeCreatingRows.test.ts`（5 例）。

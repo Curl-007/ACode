@@ -776,3 +776,6 @@ export const TID_EXTENSION_GRANT_DIALOG = "extension-grant-dialog";
 export const TID_EXTENSION_ENABLE_CONFIRM_DIALOG = "extension-enable-confirm-dialog";
 /** 安装后激活确认对话框。 */
 export const TID_EXTENSION_ACTIVATION_DIALOG = "extension-activation-dialog";
+
+/** B2-c：侧栏「正在创建 worktree」行（docs/git/worktree.md §3.3）。 */
+export const TID_WORKTREE_CREATING_ROW = "worktree-creating-row";

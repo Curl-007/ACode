@@ -1,0 +1,78 @@
+// Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
+// Modified by ACode: brand rename；B2-c 侧栏「正在创建 worktree」行（spec: managed-worktree-port.md §3.3）。
+// 行集合只来自 Host 的创建记录；点击后切到该 workspace 并在主区展示这条记录。
+import { LoaderCircle, TriangleAlertIcon } from "lucide-react";
+import { memo, useCallback } from "react";
+import type { ManagedWorktreeCreation } from "@acode/shared";
+import { TID_WORKTREE_CREATING_ROW } from "@acode/shared";
+import { cn } from "@/components/lib/utils.js";
+import { useACodeIntl } from "@/i18n/IntlProvider.js";
+import { useTabStoreApi } from "@/store/TabStoreProvider.js";
+import { useACodeSessionStore } from "@/store/acodeSessionStore.js";
+import { useManagedWorktreeCreations } from "./useManagedWorktreeCreations.js";
+
+/** 侧栏项目下的创建中任务行；没有创建记录时整段不渲染（不留空壳）。 */
+export const ManagedWorktreeCreatingRows = memo(function ManagedWorktreeCreatingRows({
+  workspacePath,
+}: {
+  workspacePath: string;
+}) {
+  const creations = useManagedWorktreeCreations().filter(
+    (creation) => creation.workspacePath === workspacePath,
+  );
+  if (creations.length === 0) return null;
+  return (
+    <>
+      {creations.map((creation) => (
+        <CreatingRow key={creation.id} creation={creation} />
+      ))}
+    </>
+  );
+});
+
+function CreatingRow({ creation }: { creation: ManagedWorktreeCreation }) {
+  const { intl } = useACodeIntl();
+  const tabStore = useTabStoreApi();
+  const viewWorktreeCreation = useACodeSessionStore((state) => state.viewWorktreeCreation);
+  const active = useACodeSessionStore((state) => {
+    const workspace = state.getWorkspaceState(creation.workspacePath);
+    return workspace.activeTaskId === null && workspace.draftWorktreeCreationId === creation.id;
+  });
+  const open = useCallback(() => {
+    const tabs = tabStore.getState();
+    if (!tabs.activateTabByPath(creation.workspacePath)) tabs.addTab(creation.workspacePath);
+    viewWorktreeCreation(creation.workspacePath, creation.id);
+  }, [creation.id, creation.workspacePath, tabStore, viewWorktreeCreation]);
+  const failed = creation.phase === "failed";
+  const title =
+    creation.promptText?.trim() ||
+    intl.formatMessage({ id: "git.managedWorktree.creation.forkTitle" });
+  return (
+    <div className="py-px">
+      <button
+        type="button"
+        data-testid={TID_WORKTREE_CREATING_ROW}
+        data-phase={creation.phase}
+        onClick={open}
+        className={cn(
+          "flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-ui-base",
+          active ? "bg-selected" : "hover:bg-surface-hover",
+        )}
+      >
+        <span className="min-w-0 flex-1 truncate text-foreground">{title}</span>
+        <span className="flex shrink-0 items-center gap-1 text-ui-sm text-foreground-subtle">
+          {failed ? (
+            <TriangleAlertIcon className="size-3.5 text-destructive" />
+          ) : (
+            <LoaderCircle className="size-3.5 animate-spin" />
+          )}
+          {intl.formatMessage({
+            id: failed
+              ? "git.managedWorktree.creation.failed"
+              : "git.managedWorktree.creation.sidebarRow",
+          })}
+        </span>
+      </button>
+    </div>
+  );
+}

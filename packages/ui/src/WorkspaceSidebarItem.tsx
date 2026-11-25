@@ -87,6 +87,7 @@ import {
 } from "@/lib/workspaceRemovalSafety.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { toast } from "@/components/ui/toast.js";
+import { ManagedWorktreeCreatingRows } from "@/managed-worktrees/ManagedWorktreeCreatingRows.js";
 
 export type SortableBindings = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners">;
 
@@ -1078,6 +1079,8 @@ export const WorkspaceSidebarItem = memo(function WorkspaceSidebarItem({
         </BorderBeam>
 
         <CollapsibleContent>
+          {/* B2-c：创建中的 worktree 行排在任务列表之前，只来自 Host 的创建记录。 */}
+          <ManagedWorktreeCreatingRows workspacePath={tab.workspacePath} />
           <TaskList
             workspacePath={tab.workspacePath}
             remoteSessionId={tab.remoteSessionId}

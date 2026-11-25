@@ -117,5 +117,9 @@
 | B2–B3 其余 | 📋 未立项（C2/A2b 依赖在此） | 本表 B 组 |
 | D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |
 
-门禁：typecheck 三段 / lint 0 errors / 架构 --changed new 0 / 各包测试全绿
-（services gitPostureGatewayWiring「read 档重写」1 例为既有失败，基线已验证与本批无关）。
+门禁（2026-11-25 本批实测）：lint 0 errors / architecture --changed new 0 / knip:gate 绿 /
+ledger inputs 全绿 / typecheck 三段通过 / build-cli / lint-cli 通过；各包测试：
+shared 517、services 686、desktop 471、session-control 8、bootstrap 31、core 631 全过。
+既有失败：services gitPostureGatewayWiring「read 档重写」1 例（基线已验证与本批无关）。
+本批另修复了分支内遗留的三处门禁红灯（knip 治理工件未登记、typecheck 清单断言落后、
+design 插件缺 tier 且描述漂移），见 5167b3c0。

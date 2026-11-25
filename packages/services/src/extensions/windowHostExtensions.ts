@@ -141,7 +141,7 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
         connection ? { gen: connection.gen, host: connection.host } : null,
     },
   );
-  const { workbench, env, views, settings, grants, handlers } = backends;
+  const { workbench, env, views, settings, grants, drafts, handlers } = backends;
 
   const detach = (reason: string) => {
     const current = connection;
@@ -304,6 +304,10 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     async ackViewOpen(ack) {
       views.ackOpen(ack);
     },
+    onDynamicDraftRequests: () => drafts.onRequests,
+    async ackDraftRequest(ack) {
+      drafts.ack(ack);
+    },
   };
 
   return {
@@ -356,6 +360,7 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
       grants.dispose();
       detach("window host disposed");
       views.dispose();
+      drafts.dispose();
       workbench.dispose();
       env.dispose();
       settings.dispose();

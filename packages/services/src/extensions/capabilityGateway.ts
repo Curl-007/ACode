@@ -20,7 +20,9 @@ import {
   isProtocolCompatible,
 } from "@acode/shared/extension-host";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
+import type { WorkbenchState } from "#src/extensions/workbenchState.js";
 import type { EnvState } from "#src/extensions/envState.js";
+import type { ExtensionDraftRelay } from "#src/extensions/draftRelay.js";
 import type { SettingsBackend } from "#src/extensions/settingsBackend.js";
 import type { ExtensionViewRelay } from "#src/extensions/viewRelay.js";
 import type { ContextPump } from "#src/extensions/contextPump.js";
@@ -72,8 +74,9 @@ export type CapabilityHandler<K extends CapabilityId> =
 /** 处理函数表：少写一个能力就编译失败。 */
 export type CapabilityHandlerMap = { [K in CapabilityId]: CapabilityHandler<K> };
 
-/** 处理函数按后端分派：调现有服务（settings）、Renderer 报告（env）、视图中转（views.open）。 */
+/** 处理函数按后端分派：调现有服务（settings）、Renderer 报告（env/workbench）、视图中转（views.open）。 */
 export interface CapabilityBackends {
+  workbench: WorkbenchState;
   env: EnvState;
   settings: SettingsBackend;
   views: ExtensionViewRelay;
@@ -82,6 +85,8 @@ export interface CapabilityBackends {
   models: ModelsBackend;
   /** B1-d：会话能力处理函数（读/写/交互经 sessionsBackend，订阅类显式 unavailable）。 */
   sessions: SessionCapabilityHandlers;
+  /** B1-d 剩余批：workbench.startDraft 的 Renderer 中继。 */
+  drafts: ExtensionDraftRelay;
 }
 
 export function createCapabilityHandlers(backends: CapabilityBackends): CapabilityHandlerMap {
@@ -90,6 +95,15 @@ export function createCapabilityHandlers(backends: CapabilityBackends): Capabili
     "context.onDidChange": () => backends.context.onDidChange,
     "models.onDidGenerate": () => backends.generation.onDidGenerate,
     "models.list": () => backends.models.list(),
+    // 屏幕上的会话：owner 是 Renderer 的 workbench 报告，Window Host 只持最近一份。
+    "workbench.visibleSessions": async () => backends.workbench.sessions(),
+    // 订阅后的第一个事件是整份列表（重新订阅也一样），之后只在列表变化时推。
+    "workbench.onDidChange": () => (listener) => {
+      listener({ sessions: backends.workbench.sessions() });
+      return backends.workbench.onDidChangeSessions((sessions) => listener({ sessions }));
+    },
+    // 请 Renderer 开预填草稿并等回执（上游 §18.1 H2）；插件 id 只用于日志归因。
+    "workbench.startDraft": (input, call) => backends.drafts.requestStart(call.pluginId, input),
     // 语言只在 Renderer：还没有报告过时没有可信的值，按 host-unavailable 处理（与 views.open 相同）。
     "env.get": async () => {
       const env = backends.env.current();

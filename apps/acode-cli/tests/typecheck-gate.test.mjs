@@ -215,6 +215,7 @@ test("默认清单覆盖三个入口且 packages 是 barrier", async () => {
     "packages/provider",
     "packages/provider-node",
     "packages/shared",
+    "packages/plugin-api",
     "packages/harness-sdk",
     "packages/services",
     "packages/client",

@@ -139,6 +139,27 @@ Electron Main
     通道）、`settings.update`/`grants.request`/`notifications.show`（要 Renderer 侧对话框与系统
     通知中继）。这些都返回 `unavailable`，不会返回空数据或假成功。
   - **后续批**：plugin-api 类型包、grants 授权 UI、上述中继与连接镜像。
+- B1-d 剩余批（2026-11-26 落地）：
+  - **协议面**：`mention.ts`（composer.mention 查询入参与三态结果）、`sessionActions.ts`
+    （由能力表推导的会话动作入参/返回）、`plugin-host-queries`（plugins/readUserOptions 与
+    plugins/mentionItems 线格式，含限额与稳定错误码）、`workbench.startDraft` 的 schema 与
+    三个 `workbench.*` 能力（visibleSessions/onDidChange/startDraft，backend=renderer）。
+  - **plugin-api 类型包**：`@acode/plugin-api` 四个入口（contract/manifest/sessions/protocol-v4）
+    全部 type-only，零运行时代码；版本钉在 `EXTENSION_API_VERSION`（1.1.0），由测试钉住。
+    ACode 差异：v4 行协议没有 unreadable 降级行，故不转出 `WireConversationRow`/
+    `UnreadableConversationRow`。
+  - **workbench 三能力接线**：`workbench.visibleSessions`/`onDidChange` 读 Renderer 报告的
+    workbenchState（首帧整份列表，草稿换模型不算列表变化）；`workbench.startDraft` 经
+    `draftRelay` + `IExtensionViewsService.onDynamicDraftRequests/ackDraftRequest` 请 Renderer
+    开预填草稿（不自动发送），无监听者直接 `host-unavailable`，最后一个监听者退订让在途请求失败。
+    Renderer 侧 `ExtensionViewsProvider` 收到请求后走 `onCreateTask({ initialPrompt })`，
+    只读工作区回 `ok=false`。
+  - 验收：`packages/shared/test/extensionHostMention.test.ts`（6 例，含 schema 边界）、
+    `packages/plugin-api/test/version.test.ts`（2 例）、
+    `packages/services/test/extensionDraftRelay.test.ts`（5 例）、
+    `packages/services/test/extensionWorkbenchCapabilities.test.ts`（5 例）。
+  - **仍未落**：grants 授权 UI、`settings.update`/`grants.request`/`notifications.show` 的
+    Renderer 中继、会话列表泵与会话镜像（仍显式 `unavailable`）。
 
 ## 10. B5 MCP Apps 沙箱（分阶段）
 

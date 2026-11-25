@@ -15,6 +15,14 @@ import { resolveLocalizedText } from "@/extension-slots/domain/slotSelectors.js"
 export interface ExtensionViewsProviderProps {
   /** 壳层打开（或聚焦）扩展视图标签：标题与图标由这里从静态表冻结。 */
   onOpenViewTab(tab: { viewId: string; title: string; icon?: string; appScoped?: true }): void;
+  /**
+   * workbench.startDraft：开一个预填文字的新草稿（不自动发送）。
+   * 返回 false 表示当前窗口不能新建草稿（例如只读工作区），Window Host 按失败回执。
+   */
+  onStartDraft?(request: {
+    text: string;
+    workspace?: { workspacePath: string; workspaceIdentity?: string };
+  }): boolean;
   children: ReactNode;
 }
 
@@ -23,7 +31,11 @@ export interface ExtensionViewsProviderProps {
  * - openView（启动页条目）：按静态表取标题/图标，壳层打开标签；没有该视图时返回 false。
  * - 能力 views.open（扩展进程请 Renderer 打开）：订阅打开请求，打开后 ack 回执。
  */
-export function ExtensionViewsProvider({ onOpenViewTab, children }: ExtensionViewsProviderProps) {
+export function ExtensionViewsProvider({
+  onOpenViewTab,
+  onStartDraft,
+  children,
+}: ExtensionViewsProviderProps) {
   const { locale } = useACodeIntl();
   const service = useExtensionsService();
   const viewsService = useExtensionViewsService();
@@ -63,6 +75,48 @@ export function ExtensionViewsProvider({ onOpenViewTab, children }: ExtensionVie
     });
     return () => subscription.dispose();
   }, [viewsService, openView]);
+
+  // 能力 workbench.startDraft 的请求：开预填草稿（与插件市场「试用」同一条新建任务路径），
+  // 只写草稿不自动发送；窗口不能新建时回 ok=false，原因进回执。
+  useEffect(() => {
+    if (!viewsService) return;
+    const subscription = viewsService.onDynamicDraftRequests(undefined)((request) => {
+      let ok = false;
+      let error: string | undefined;
+      try {
+        ok = onStartDraft
+          ? onStartDraft({
+              text: request.text,
+              ...(request.workspace
+                ? {
+                    workspace: {
+                      workspacePath: request.workspace.workspacePath,
+                      ...(request.workspace.workspaceIdentity?.trim()
+                        ? { workspaceIdentity: request.workspace.workspaceIdentity }
+                        : {}),
+                    },
+                  }
+                : {}),
+            })
+          : false;
+        if (!ok) error = "this window cannot start a draft";
+      } catch (cause) {
+        error = cause instanceof Error ? cause.message : String(cause);
+      }
+      void viewsService
+        .ackDraftRequest({
+          requestId: request.requestId,
+          ok,
+          ...(error ? { error } : {}),
+        })
+        .catch((cause: unknown) => {
+          logger.lifecycle.warn("[extension-slots] draft ack failed", {
+            message: cause instanceof Error ? cause.message : String(cause),
+          });
+        });
+    });
+    return () => subscription.dispose();
+  }, [viewsService, onStartDraft]);
 
   const value = useMemo(() => ({ openView }), [openView]);
   return <ExtensionViewsContext.Provider value={value}>{children}</ExtensionViewsContext.Provider>;

@@ -146,6 +146,8 @@
         "src/extension-host/module.ts",
         "src/mcp-apps/module.ts",
         "src/mcp-apps/contract.example.ts",
+        "src/plugin-host-queries/module.ts",
+        "src/plugin-host-queries/contract.example.ts",
         "src/managed-worktree/module.ts",
         "src/managed-worktree/contract.example.ts",
         "src/sqlite-migrations/module.ts",
@@ -157,6 +159,10 @@
     "packages/session-control": {
       // 架构 context 消费模块清单与契约示例；生产 API 经 package.json exports。
       "entry": ["src/module.ts", "src/contract.example.ts"],
+    },
+    "packages/plugin-api": {
+      // 纯类型包：入口经 package.json exports 被插件作者消费，测试经 workspace 链接读。
+      "entry": ["src/module.ts"],
     },
     "packages/design-runtime": {
       // 架构 context 消费模块清单与契约示例；生产 API 经 src/index.ts。

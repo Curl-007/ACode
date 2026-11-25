@@ -23,6 +23,7 @@ import { createSessionsBackend, type SessionsBackend } from "#src/extensions/ses
 import { createSessionCapabilityHandlers } from "#src/extensions/capabilitySessions.js";
 import { createAuditLog, type AuditLog } from "#src/extensions/auditLog.js";
 import { createGrantsStore, type GrantsStore } from "#src/extensions/grantsStore.js";
+import { createExtensionDraftRelay, type ExtensionDraftRelay } from "#src/extensions/draftRelay.js";
 
 export interface ExtensionBackendsDeps {
   pluginManagement: Pick<IPluginManagementService, "listPlugins" | "configurePlugin">;
@@ -50,6 +51,7 @@ export interface ExtensionBackends {
   settings: SettingsBackend;
   grants: GrantsStore;
   audit: AuditLog;
+  drafts: ExtensionDraftRelay;
   sessions: SessionsBackend & { abortPluginAll(pluginIds: readonly string[]): void };
   handlers: CapabilityHandlerMap;
 }
@@ -106,7 +108,10 @@ export function createExtensionBackends(
       for (const pluginId of pluginIds) sessions.abortPlugin(pluginId);
     },
   });
+  // workbench.startDraft 的 Renderer 中继（B1-d 剩余批）：没有窗口在听时直接 host-unavailable。
+  const drafts = createExtensionDraftRelay({ logger: deps.logger });
   const handlers = createCapabilityHandlers({
+    workbench,
     env,
     settings,
     views,
@@ -114,6 +119,17 @@ export function createExtensionBackends(
     generation: generationPump,
     models,
     sessions: createSessionCapabilityHandlers({ sessions }),
+    drafts,
   });
-  return { workbench, env, views, settings, grants, audit, sessions: withAbortAll, handlers };
+  return {
+    workbench,
+    env,
+    views,
+    settings,
+    grants,
+    audit,
+    drafts,
+    sessions: withAbortAll,
+    handlers,
+  };
 }

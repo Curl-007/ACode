@@ -7,6 +7,7 @@ import type {
   ExtensionViewInput,
   ExtensionViewRequestMethod,
   ResolvedScope,
+  WorkspaceRef,
 } from "@acode/shared/extension-host";
 import { createServiceDescriptor } from "#src/descriptors.js";
 import { requireOptionalParamsObject, requireSingleParamsObject } from "#src/rpc-argument-guards.js";
@@ -71,6 +72,27 @@ export interface ExtensionViewOpenAck {
 }
 
 /**
+ * workbench.startDraft（上游 §18.1 H2）：Window Host 请 Renderer 开一个预填文字的
+ * 新草稿（与插件市场「试用」同一条新建任务路径），不自动发送。Renderer 接手后用 ackDraftRequest 回执。
+ */
+export interface ExtensionDraftRequest {
+  requestId: string;
+  /** 发起的插件（日志归因）。 */
+  pluginId: string;
+  /** 预填文字：去掉首尾空白后不为空，最长 4000 字符。 */
+  text: string;
+  /** 省略时用当前工作区。 */
+  workspace?: WorkspaceRef;
+}
+
+export interface ExtensionDraftAck {
+  requestId: string;
+  /** 窗口已接手请求（不等草稿准备完）；只读工作区等不能新建草稿时为 false。 */
+  ok: boolean;
+  error?: string;
+}
+
+/**
  * Window Host 的扩展视图门面，也承载请 Renderer 执行的请求（views.open）。
  * 只在桌面本机 Host 注册：不进入远程 workspace RPC 合同、source-settings 与手机白名单。
  */
@@ -84,6 +106,9 @@ export interface IExtensionViewsService {
   /** views.open 的打开请求；没有订阅者时 views.open 直接返回 host-unavailable。 */
   onDynamicViewOpenRequests(input?: undefined): Event<ExtensionViewOpenRequest>;
   ackViewOpen(ack: ExtensionViewOpenAck): Promise<void>;
+  /** workbench.startDraft 的请求；没有订阅者时直接返回 host-unavailable，最后一个订阅者退订时在途请求失败。 */
+  onDynamicDraftRequests(input?: undefined): Event<ExtensionDraftRequest>;
+  ackDraftRequest(ack: ExtensionDraftAck): Promise<void>;
 }
 
 export const IExtensionViewsService = createServiceDescriptor<IExtensionViewsService>(
@@ -96,6 +121,8 @@ export const IExtensionViewsService = createServiceDescriptor<IExtensionViewsSer
       "onDynamicViewNotifications",
       "onDynamicViewOpenRequests",
       "ackViewOpen",
+      "onDynamicDraftRequests",
+      "ackDraftRequest",
     ],
     argumentValidators: {
       prepareView: requireSingleParamsObject,
@@ -104,6 +131,8 @@ export const IExtensionViewsService = createServiceDescriptor<IExtensionViewsSer
       onDynamicViewNotifications: requireSingleParamsObject,
       onDynamicViewOpenRequests: requireOptionalParamsObject,
       ackViewOpen: requireSingleParamsObject,
+      onDynamicDraftRequests: requireOptionalParamsObject,
+      ackDraftRequest: requireSingleParamsObject,
     },
   },
 );

@@ -1,0 +1,24 @@
+{
+  "name": "@acode/plugin-api",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Type definitions for ACode plugin extensions.",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./sessions": "./src/sessions.ts",
+    "./protocol-v4": "./src/protocol-v4.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@acode/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

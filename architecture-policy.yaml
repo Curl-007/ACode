@@ -313,12 +313,38 @@ modules:
     roots: [packages/shared/src/extension-host]
     managed: true
     owner: shared-protocol
-    requires: [shared]
+    requires: [plugin-host-queries, shared]
     publicEntrypoints:
       - packages/shared/src/extension-host/index.ts
       - packages/shared/src/extension-host/contract.ts
     layers: { domain: "." }
     layerOrder: [domain]
+  # plugin-host-queries：扩展进程的 App → CLI 插件只读查询线格式（上游 v4 B1-d 剩余批）。
+  # 只放 schema 与类型；CLI 侧实现与 App 侧客户端随 B5-b 落地。
+  - id: plugin-host-queries
+    roots: [packages/shared/src/plugin-host-queries]
+    managed: true
+    owner: shared-protocol
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/plugin-host-queries/index.ts
+      - packages/shared/src/plugin-host-queries/contract.ts
+    layers: { domain: "." }
+    layerOrder: [domain]
+  # plugin-api：插件作者用的类型包（上游 v4 B1-d 剩余批，spec: extension-host-port.md §10）。
+  # 只转出 extension-host-protocol 与 v4 协议的类型，零运行时代码。
+  - id: plugin-api
+    roots: [packages/plugin-api/src]
+    managed: true
+    owner: shared-protocol
+    requires: [extension-host-protocol, shared]
+    publicEntrypoints:
+      - packages/plugin-api/src/contract.ts
+      - packages/plugin-api/src/manifest.ts
+      - packages/plugin-api/src/sessions.ts
+      - packages/plugin-api/src/protocol-v4.ts
+    layers: { contract: "." }
+    layerOrder: [contract]
   # managed-worktree-repo：受管 worktree 的 Git 端口（上游 v4 A1，
   # spec: apps/acode-cli/specs/managed-worktree-port.md）。两步创建 + carry/copy 拆叶。
   - id: managed-worktree-repo

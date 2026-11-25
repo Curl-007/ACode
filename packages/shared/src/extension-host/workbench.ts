@@ -47,3 +47,22 @@ export function toWorkbenchSessions(report: WorkbenchReport): WorkbenchSession[]
     focused,
   }));
 }
+
+// —— workbench.startDraft（上游 §18.1 H2）：请 Renderer 开一个预填文字的新草稿，不自动发送 ——
+
+/** 预填文字的上限，与 composer.mention 候选项的 insertText 相同。 */
+export const WORKBENCH_DRAFT_TEXT_MAX_LENGTH = 4000;
+
+/**
+ * `text` 去掉首尾空白后不能为空（空白文字时 Root 不预填，草稿是空的）。`workspace` 省略时用当前工作区；
+ * 指定时按 Root 的新建任务规则解析（继承该工作区当前任务的项目）。
+ */
+export const workbenchStartDraftInputSchema = z.strictObject({
+  text: z
+    .string()
+    .max(WORKBENCH_DRAFT_TEXT_MAX_LENGTH)
+    .refine((text) => text.trim().length > 0, { message: "text must not be blank" }),
+  workspace: workspaceRefSchema.optional(),
+});
+export type WorkbenchStartDraftInput = z.infer<typeof workbenchStartDraftInputSchema>;
+

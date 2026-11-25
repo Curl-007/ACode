@@ -4,7 +4,7 @@
 // domain 层：扩展进程、Window Host、Renderer 三方共用的纯 schema、类型与纯函数，不依赖任何进程。
 export const extensionHostProtocolModule = {
   id: "extension-host-protocol",
-  requires: ["shared", "session-control"],
+  requires: ["plugin-host-queries", "shared", "session-control"],
   provides: ["extension-host-protocol"],
   publicEntrypoints: ["index.ts", "contract.ts"],
 } as const;

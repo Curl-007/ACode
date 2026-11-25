@@ -25,6 +25,7 @@ const ROOT_PROJECTS = [
   "packages/provider",
   "packages/provider-node",
   "packages/shared",
+  "packages/plugin-api",
   "packages/harness-sdk",
   "packages/services",
   "packages/client",

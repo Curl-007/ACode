@@ -1022,5 +1022,29 @@
     "modifiedFiles": [
       "packages/shared/src/channel-mention.ts"
     ]
+  },
+  {
+    "id": "ZCode extension-host B1-d remainder: mention, sessionActions, plugin-host-queries, plugin-api, workbench capabilities (B1-d remainder)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451), batch B1-d remainder per user ruling 'upstream is authoritative'. Ports the composer mention query contract, the session-action type derivation from the capability table, the plugin-host-queries wire format (readUserOptions and mentionItems limits/error codes), the type-only plugin-api package, and the three workbench capabilities (visibleSessions, onDidChange, startDraft) with their draft relay. ACode deviations: brand rename zcode -> acode throughout; plugin-api re-exports only types ACode actually has (the v4 row protocol has no unreadable downgrade row, so WireConversationRow/UnreadableConversationRow are not re-exported); startDraft goes through IExtensionViewsService draft requests and ACode's onCreateTask initialPrompt path rather than upstream's draft store. Grant UI, settings.update/grants.request/notifications.show relays and session list/mirror pumps remain explicit unavailable.",
+    "roots": [
+      "packages/shared/src/extension-host/mention.ts",
+      "packages/shared/src/extension-host/sessionActions.ts",
+      "packages/shared/src/plugin-host-queries",
+      "packages/plugin-api/src",
+      "packages/services/src/extensions/draftRelay.ts"
+    ],
+    "scope": "Listed roots and their contracts. Capability table additions, workbench schema additions, extension gateway/backends wiring, views contract draft request/ack and the renderer provider wiring are ACode integration seams. Tests are ACode-authored (node:test) covering mention query/result states, plugin-host-queries boundaries, startDraft blank/limit rules, plugin-api version pinning and type-only entries, draft relay lifecycle and the workbench capability handlers. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/extension-host/mention.ts",
+      "packages/shared/src/extension-host/sessionActions.ts",
+      "packages/shared/src/plugin-host-queries/contract.ts",
+      "packages/plugin-api/src/protocol-v4.ts"
+    ]
   }
 ]

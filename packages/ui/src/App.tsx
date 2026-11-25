@@ -553,6 +553,21 @@ export function App({
     },
     [onCreateTask, workspaceReadOnlyReason],
   );
+  /** workbench.startDraft：开预填草稿（不自动发送）；只读工作区不能新建，回 false。 */
+  const handleStartExtensionDraft = useCallback(
+    (request: {
+      text: string;
+      workspace?: { workspacePath: string; workspaceIdentity?: string };
+    }): boolean => {
+      if (workspaceReadOnlyReason) return false;
+      onCreateTask({
+        initialPrompt: request.text,
+        ...(request.workspace ? { targetWorkspace: request.workspace } : {}),
+      });
+      return true;
+    },
+    [onCreateTask, workspaceReadOnlyReason],
+  );
   const handleToggleTerminalIfWritable = useCallback(() => {
     if (!workspaceReadOnlyReason) {
       handleToggleTerminal();
@@ -1122,7 +1137,10 @@ export function App({
           workspace-scoped services 会切成断连代理，不能让反馈提交跟随远程 session 失效。 */}
       <FeedbackHost feedbackService={baseFeedbackService} platform={platform} />
       {/* 扩展视图打开入口（上游 v4 B1-b）：插槽组件与能力 views.open 共用这条打开路径。 */}
-      <ExtensionViewsProvider onOpenViewTab={handleOpenExtensionView}>
+      <ExtensionViewsProvider
+        onOpenViewTab={handleOpenExtensionView}
+        onStartDraft={handleStartExtensionDraft}
+      >
       <WorkspaceShellLayout
         services={services}
         workspaceReadOnlyReason={workspaceReadOnlyReason}

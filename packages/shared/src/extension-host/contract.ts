@@ -1,6 +1,6 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
-// Modified by ACode: brand rename；B1-d 追加 grants/sessions/interactions/notifications 协议面
-// （mention/sessionActions 随 P2c）。
+// Modified by ACode: brand rename；B1-d 追加 grants/sessions/interactions/notifications 协议面，
+// B1-d 剩余批追加 mention/sessionActions。
 // extension-host-protocol 的公开契约：只放 schema、类型与纯函数。
 export * from "./manifest.js";
 export * from "./manifestSlots.js";
@@ -23,3 +23,5 @@ export * from "./grants.js";
 export * from "./sessions.js";
 export * from "./interactions.js";
 export * from "./notifications.js";
+export * from "./mention.js";
+export * from "./sessionActions.js";

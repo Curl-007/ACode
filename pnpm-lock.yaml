@@ -971,6 +971,16 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
 
+  packages/plugin-api:
+    dependencies:
+      '@acode/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
   packages/provider:
     dependencies:
       '@acode/shared':

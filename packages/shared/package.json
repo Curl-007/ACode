@@ -28,7 +28,8 @@
     "./extension-host": "./src/extension-host/index.ts",
     "./app-control": "./src/app-control/contract.ts",
     "./app-control/navigation": "./src/app-control/navigation.ts",
-    "./mcp-apps": "./src/mcp-apps/index.ts"
+    "./mcp-apps": "./src/mcp-apps/index.ts",
+    "./plugin-host-queries": "./src/plugin-host-queries/index.ts"
   },
   "scripts": {
     "lint": "oxlint",

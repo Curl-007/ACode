@@ -12,6 +12,7 @@ import { extensionSettingsSchema, extensionSettingsUpdateSchema } from "./settin
 import { scopeInputSchema } from "./slots.js";
 import { extensionGrantSchema, type CapabilityGrant, type ExtensionProtocolName } from "./grants.js";
 import { notificationsShowInputSchema, notificationsShowResultSchema } from "./notifications.js";
+import { workbenchSessionSchema, workbenchStartDraftInputSchema } from "./workbench.js";
 import { EXTENSION_SESSION_CAPABILITIES } from "./capabilities-sessions.js";
 
 export interface CapabilityDef {
@@ -105,6 +106,31 @@ export const EXTENSION_CAPABILITIES = {
     input: extensionSettingsUpdateSchema,
     output: z.undefined(),
     backend: "service",
+    grant: "none",
+  },
+  // 屏幕上的会话：owner 是 Renderer（workbench 报告）。
+  "workbench.visibleSessions": {
+    kind: "call",
+    input: z.undefined(),
+    output: z.array(workbenchSessionSchema),
+    backend: "renderer",
+    grant: "none",
+  },
+  // 订阅后的第一个事件是整份列表。
+  "workbench.onDidChange": {
+    kind: "subscribe",
+    input: z.undefined(),
+    output: z.strictObject({ sessions: z.array(workbenchSessionSchema) }),
+    backend: "renderer",
+    grant: "none",
+  },
+  // 请 Renderer 开一个预填文字的新草稿并等回执（上游 §18.1 H2）：走新建任务同一条路径，不自动发送。
+  // 回执表示窗口已接手；没有窗口时 host-unavailable。
+  "workbench.startDraft": {
+    kind: "call",
+    input: workbenchStartDraftInputSchema,
+    output: z.undefined(),
+    backend: "renderer",
     grant: "none",
   },
   // 请宿主弹授权对话框：只问本插件清单声明的档位；已授予或没有声明时不弹。

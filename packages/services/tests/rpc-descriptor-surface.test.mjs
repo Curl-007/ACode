@@ -27,6 +27,9 @@ const REGISTERED_DESCRIPTOR_CHANNELS = [
   "credential",
   "cua-permission",
   "cua-pip-session",
+  // 扩展 Window Host 门面（上游 v4 B1；仅 desktop local host 注册，不进远程白名单）
+  "extension-views",
+  "extensions",
   "feedback",
   "file",
   "file-watcher",

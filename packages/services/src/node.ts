@@ -337,8 +337,6 @@ import { createTerminalService } from "./terminal/terminalService.js";
 import { createGitWorktreeRepo } from "./git/managed-worktree/index.js";
 import { createGitCommandProvider } from "./git/providers/gitCommandProvider.js";
 import {
-  createManagedWorktreeService,
-  createWorktreeRemovalGate,
   IManagedWorktreeService,
 } from "./managed-worktree-tasks/index.js";
 import { HOST_WORKTREE_COMMAND } from "./acode-agent/acodeAgent.js";
@@ -428,6 +426,11 @@ import { createMcpSyncService } from "./mcp-sync/mcpSyncService.js";
 import { createPluginSyncService } from "./plugin-sync/pluginSyncService.js";
 import { createPluginsService } from "./plugins/pluginsService.js";
 import { createPluginManagementService } from "./plugins/pluginManagementService.js";
+import type { ExtensionWindowToMainMessage } from "@acode/shared/extension-host";
+import { createWindowHostExtensions } from "./extensions/windowHostExtensions.js";
+import { createManagedWorktreeService } from "./managed-worktree-tasks/service.js";
+import { createWorktreeRemovalGate } from "./managed-worktree-tasks/removal-gate.js";
+import { IExtensionsService, IExtensionViewsService, type WindowHostExtensions } from "./extensions/index.js";
 import { createSubagentsService } from "./subagents/subagentsService.js";
 import { createCommandsService } from "./commands/commandsService.js";
 import { createHooksService } from "./hooks/hooksService.js";
@@ -1301,6 +1304,9 @@ function cuaHelperStartErrorDetail(error: unknown): string {
  * @param options.parentPort - Electron host process 的 parentPort，
  *        用于 BroadcastService 跨窗口中转。传 null 则广播为空操作。
  */
+/** 扩展门面句柄侧表（disposeServiceResources 统一回收）。 */
+const windowHostExtensionsByCollection = new WeakMap<ServiceCollection, WindowHostExtensions>();
+
 export function createLocalServices(options: {
   parentPort?: Parameters<typeof createBroadcastService>[0];
   /** Host 装配层注入的设置权威；与网络 transport 必须来自同一 Window Host 生命周期。 */
@@ -1351,6 +1357,12 @@ export function createLocalServices(options: {
     trigger: Exclude<ProviderProvisioningTrigger, "environment-online">,
   ) => void;
   serviceAuthorityMode?: ServiceAuthorityMode;
+  /** 扩展 Window Host 桥（上游 v4 B1；仅 desktop local host 注入）：L0 控制消息出口与就绪回调。 */
+  extensionWindowBridge?: {
+    postToMain(message: ExtensionWindowToMainMessage): void;
+    /** createLocalServices 完成后调用：读静态表并请 Main 牵线。 */
+    onReady(handle: WindowHostExtensions): void;
+  };
   cuaProductMcpServerResolver?: CuaProductMcpServerResolver;
   agentRuntimeContext?: {
     getDeviceMid?: () => string | undefined;
@@ -2558,6 +2570,20 @@ export function createLocalServices(options: {
     await settingService.update({});
     await broadcastService.send({ channel: "state:projects", payload: {} });
   };
+  // 扩展 Window Host 门面（上游 v4 B1）：只在 desktop local host 装配（桥由 Host 注入）。
+  // 静态表/能力网关/视图中转的唯一 owner；announceReady 由桥在集合建成后触发。
+  const windowHostExtensions = options?.extensionWindowBridge
+    ? createWindowHostExtensions({
+        pluginManagement: {
+          listPlugins: (params) => acodeAgentService.listPlugins(params),
+          configurePlugin: (params) => acodeAgentService.configurePlugin(params),
+        },
+        inventoryWorkspacePath:
+          options.acodeAgentSpawnFallbackCwd ?? resolveAppConfigDir(),
+        postToMain: (message) => options.extensionWindowBridge!.postToMain(message),
+      })
+    : null;
+
   // 终端实例需要同时注册给 renderer 与供 worktree 删除前的占用检查使用，必须是同一个实例。
   const terminalService = createTerminalService({
     settingService,
@@ -2668,6 +2694,17 @@ export function createLocalServices(options: {
     .register(ISystemService, systemService)
     .register(ITerminalService, terminalService)
     .register(IManagedWorktreeService, managedWorktreeService)
+    // 扩展门面只在 desktop local host 注册（无桥时两个频道不存在，远程白名单也不含它们）。
+    .register(
+      IExtensionsService,
+      windowHostExtensions?.service ??
+        (new Proxy({}, { get: () => () => { throw new Error("extensions are only available on the desktop local host"); } }) as never),
+    )
+    .register(
+      IExtensionViewsService,
+      windowHostExtensions?.viewsService ??
+        (new Proxy({}, { get: () => () => { throw new Error("extension views are only available on the desktop local host"); } }) as never),
+    )
     .register(ISettingService, settingService)
     .register(IOnboardingRecordService, onboardingRecordService)
     .register(ICredentialService, credentialService)
@@ -2814,7 +2851,14 @@ export function createLocalServices(options: {
     .register(IPluginSyncService, pluginSyncService)
     .register(IPluginsService, createPluginsService({ isDesktopRuntime: true }))
     // 设置页插件管理薄服务——plugins/* 旧协议词的 host 侧唯一消费点。
-    .register(IPluginManagementService, createPluginManagementService({ acodeAgentService }))
+    .register(
+      IPluginManagementService,
+      createPluginManagementService({
+        acodeAgentService,
+        // 插件变更成功 → 扩展静态表重读（上游 v4 B1；windowHostExtensions 在下方装配，闭包后取）。
+        onMutationSucceeded: (event) => windowHostExtensions?.refreshInventory(event),
+      }),
+    )
     .register(ISubagentsService, subagentsService)
     .register(ICommandsService, createCommandsService({ isDesktopRuntime: true }))
     .register(
@@ -2901,6 +2945,11 @@ export function createLocalServices(options: {
     },
   );
 
+  // 扩展门面就绪：读静态表并请 Main 牵线（只在 desktop local host）。
+  if (windowHostExtensions && options?.extensionWindowBridge) {
+    windowHostExtensionsByCollection.set(services, windowHostExtensions);
+    options.extensionWindowBridge.onReady(windowHostExtensions);
+  }
   // 见 sharedSqliteRepos 声明处注释：登记全部 tasks-index sqlite 句柄，dispose 链统一关闭
   sqliteReposToClose.push(taskIndexRepo);
   sharedSqliteRepos.set(services, sqliteReposToClose);
@@ -2911,6 +2960,9 @@ export function disposeServiceResources(services: ServiceCollection): void {
   // host process 退出前以前没有统一遍历本地服务做资源回收，
   // terminal/task wrapper 这类会拉起子进程的服务只能等宿主进程自己结束，时序上可能留下短暂残留。
   // 这里集中调用各服务的本地 disposeAll 钩子，把“退出 app = 回收所有托管资源”落成机械动作。
+  // 扩展 Window Host 门面（上游 v4 B1）：detach 连接并释放 env/settings/视图状态。
+  windowHostExtensionsByCollection.get(services)?.dispose();
+  windowHostExtensionsByCollection.delete(services);
   const disposableServices = [
     services.getOptional(ITerminalService),
     services.getOptional(IACodeTaskService),
@@ -2947,6 +2999,9 @@ export function disposeServiceResources(services: ServiceCollection): void {
 export async function disposeServiceResourcesAndWait(services: ServiceCollection): Promise<void> {
   // app 关闭时 host 需要等 agent 进程树完成 graceful + force 清理。
   // 旧的同步 dispose 会在 host 退出时丢掉强杀 timer，导致 acode-cli/app-server 变成孤儿进程。
+  // 扩展 Window Host 门面（上游 v4 B1）：detach 连接并释放 env/settings/视图状态。
+  windowHostExtensionsByCollection.get(services)?.dispose();
+  windowHostExtensionsByCollection.delete(services);
   const disposableServices = [
     services.getOptional(ITerminalService),
     services.getOptional(IACodeTaskService),

@@ -24,7 +24,8 @@
     "./workspace-hook-review-monotonicity": "./src/workspace-hook-review-monotonicity.ts",
     "./workspace-hook-trust-store-file": "./src/workspace-hook-trust-store-file.ts",
     "./sqlite-migrations": "./src/sqlite-migrations/index.ts",
-    "./managed-worktree": "./src/managed-worktree/index.ts"
+    "./managed-worktree": "./src/managed-worktree/index.ts",
+    "./extension-host": "./src/extension-host/index.ts"
   },
   "scripts": {
     "lint": "oxlint",

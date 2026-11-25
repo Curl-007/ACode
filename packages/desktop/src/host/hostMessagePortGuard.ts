@@ -1,4 +1,5 @@
 import { hostIncomingMessageSchema } from "@acode/shared";
+import { mainToExtensionWindowMessageSchema } from "@acode/shared/extension-host";
 
 interface CloseableTransferredPort {
   close(): void;
@@ -20,9 +21,15 @@ function closeTransferredPort(port: CloseableTransferredPort | undefined): void 
 /** schema invalid 时 transferred port 不会再被任何 ChannelServer 接管，必须就地关闭。 */
 export function parseHostIncomingMessageEvent(
   event: HostIncomingMessageEventLike,
-): ReturnType<typeof hostIncomingMessageSchema.safeParse> {
+):
+  | ReturnType<typeof hostIncomingMessageSchema.safeParse>
+  | ReturnType<typeof mainToExtensionWindowMessageSchema.safeParse> {
   // clean pnpm install 下 zod 会位于 @acode/shared 私有 node_modules；导出函数若
   // 依赖推断返回型，.d.ts 会引用不可移植的私有 ZodSafeParseResult 路径。
+  // 扩展 Window Host L0（上游 v4 B1）：pair/status/logs 由协议模块 schema 接收，
+  // 不进 shared 的 hostIncomingMessageSchema（避免 shared 反向依赖 extension-host-protocol）。
+  const extension = mainToExtensionWindowMessageSchema.safeParse(event.data);
+  if (extension.success) return extension;
   const result = hostIncomingMessageSchema.safeParse(event.data);
   if (!result.success) {
     for (const port of event.ports) closeTransferredPort(port);

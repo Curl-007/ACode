@@ -13,6 +13,8 @@ const buildReadyMarkers = [
   { name: "main", path: resolve(root, "out/.main-build-ready") },
   { name: "host", path: resolve(root, "out/.host-build-ready") },
   { name: "preload", path: resolve(root, "out/.preload-build-ready") },
+  // 扩展进程随 main 一起等待：监管器启动即 fork out/extension-host/index.js。
+  { name: "extension-host", path: resolve(root, "out/.extension-host-build-ready") },
 ];
 const waitLogIntervalMs = 3_000;
 const require = createRequire(import.meta.url);

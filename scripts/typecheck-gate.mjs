@@ -35,6 +35,7 @@ const ROOT_PROJECTS = [
   "packages/desktop/tsconfig.main.json",
   "packages/desktop/tsconfig.preload.json",
   "packages/desktop/tsconfig.scheduler.json",
+  "packages/desktop/tsconfig.extension-host.json",
 ];
 
 // 相对路径按 cwd=repoRoot 解析；用 node 直接跑 JS 入口，避开 Windows 上 .cmd shim

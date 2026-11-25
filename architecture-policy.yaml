@@ -291,6 +291,31 @@ modules:
     # 单层 app（上游同款）：layout/trust-identity 用 node:path，fs 端口由调用方注入。
     layers: { app: "." }
     layerOrder: [app]
+  # extension-host：扩展进程入口/注册表/ctx 运行时 + Main 监管器
+  #（上游 v4 B1 P1/P2a，spec: apps/acode-cli/specs/extension-host-port.md）。
+  # adapters 层：utilityProcess、MCP SDK、node 内置模块都在这一层；requires desktop（unmanaged 宿主）。
+  - id: extension-host
+    roots: [packages/desktop/src/extension-host]
+    managed: true
+    owner: extension-host-process
+    requires: [extension-host-protocol, rpc, desktop]
+    publicEntrypoints:
+      - packages/desktop/src/extension-host/index.ts
+      - packages/desktop/src/extension-host/contract.ts
+    layers: { adapters: "." }
+    layerOrder: [adapters]
+  # extension-host-protocol：扩展进程三方共用的纯 schema、类型与纯函数
+  #（上游 v4 B1 P1/P2a，spec: apps/acode-cli/specs/extension-host-port.md）。
+  - id: extension-host-protocol
+    roots: [packages/shared/src/extension-host]
+    managed: true
+    owner: shared-protocol
+    requires: [shared]
+    publicEntrypoints:
+      - packages/shared/src/extension-host/index.ts
+      - packages/shared/src/extension-host/contract.ts
+    layers: { domain: "." }
+    layerOrder: [domain]
   # managed-worktree-repo：受管 worktree 的 Git 端口（上游 v4 A1，
   # spec: apps/acode-cli/specs/managed-worktree-port.md）。两步创建 + carry/copy 拆叶。
   - id: managed-worktree-repo
@@ -314,6 +339,24 @@ modules:
     publicEntrypoints:
       - packages/services/src/managed-worktree-tasks/index.ts
       - packages/services/src/managed-worktree-tasks/contract.ts
+      # Host 装配入口（浏览器安全：node:crypto 实现不进 barrel；node.ts 专用）
+      - packages/services/src/managed-worktree-tasks/service.ts
+      - packages/services/src/managed-worktree-tasks/removal-gate.ts
+    layers: { app: "." }
+    layerOrder: [app]
+  # extensions：Window Host 扩展门面（上游 v4 B1-a，spec: apps/acode-cli/specs/extension-host-port.md）。
+  # 静态表唯一 owner + 能力网关 + 视图中转；plugins 是 unmanaged services 子目录，深引同域合法。
+  - id: extensions
+    roots: [packages/services/src/extensions]
+    managed: true
+    owner: desktop
+    requires: [shared, extension-host-protocol, rpc, services]
+    publicEntrypoints:
+      - packages/services/src/extensions/index.ts
+      - packages/services/src/extensions/contract.ts
+      - packages/services/src/extensions/views/contract.ts
+      # Host 装配入口（浏览器安全：实现只经此文件深引，不进 barrel；node.ts 专用）
+      - packages/services/src/extensions/windowHostExtensions.ts
     layers: { app: "." }
     layerOrder: [app]
   # sqlite-migrations：版本化 SQLite 迁移公共端口（上游 v4 移植 B2-a，

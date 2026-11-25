@@ -6,7 +6,21 @@ import { ACODE_OFFICIAL_PLUGIN_MARKETPLACE_ID, isOfficialServiceEnabled } from "
 import type { IACodeAgentService } from "../acode-agent/acodeAgent.js";
 import type { IPluginManagementService } from "./pluginManagement.js";
 
+/** 插件管理变更成功的信号（Window Host 侧，上游 v4 B1 extensions 重读静态表的触发源）。 */
+export interface PluginMutationSucceededEvent {
+  /** install、uninstall、update、restore、configure、reset_config、enable、disable、source_* 等。 */
+  action: string;
+  pluginId?: string;
+  scope?: "user" | "workspace";
+}
+
 interface PluginManagementServiceDependencies {
+  /**
+   * 插件清单「变了」的 Window Host 侧信号：安装、卸载、启停、配置等变更成功返回后调用。
+   * 扩展进程据此重读插件清单（spec: extension-host-port.md §6）；配置与重置还通知该插件的
+   * settings.onDidChange。dryRun 不触发。
+   */
+  onMutationSucceeded?: (event: PluginMutationSucceededEvent) => void;
   acodeAgentService: Pick<
     IACodeAgentService,
     | "listPlugins"
@@ -34,6 +48,28 @@ export function createPluginManagementService(
   dependencies: PluginManagementServiceDependencies,
 ): IPluginManagementService {
   const agent = dependencies.acodeAgentService;
+  // 变更成功信号（上游 v4 B1）：扩展静态表重读与 settings.onDidChange 的唯一触发源。
+  // dryRun 不触发；pluginId 取参数里的 pluginId ?? pluginName（uninstall 两者都可能有）。
+  const notify = (
+    action: string,
+    params: { pluginId?: string; pluginName?: string; scope?: "user" | "workspace" },
+  ) => {
+    const pluginId = params.pluginId ?? params.pluginName;
+    dependencies.onMutationSucceeded?.({
+      action,
+      ...(pluginId ? { pluginId } : {}),
+      ...(params.scope ? { scope: params.scope } : {}),
+    });
+  };
+  const mutated = <P extends { dryRun?: boolean; pluginId?: string; pluginName?: string; scope?: "user" | "workspace" }, R>(
+    action: string,
+    run: (params: P) => Promise<R>,
+  ) =>
+    async (params: P): Promise<R> => {
+      const result = await run(params);
+      if (!params.dryRun) notify(action, params);
+      return result;
+    };
   return {
     listPlugins: (params) => agent.listPlugins(params),
     getPluginReferenceCatalog: (params) => agent.getPluginReferenceCatalog(params),
@@ -62,15 +98,22 @@ export function createPluginManagementService(
     addPluginMarketplace: (params) => agent.addPluginMarketplace(params),
     removePluginMarketplace: (params) => agent.removePluginMarketplace(params),
     updatePluginMarketplace: (params) => agent.updatePluginMarketplace(params),
-    installPlugin: (params) => agent.installPlugin(params),
+    installPlugin: mutated("install", (params) => agent.installPlugin(params)),
     cancelPluginOperation: (params) => agent.cancelPluginOperation(params),
-    uninstallPlugin: (params) => agent.uninstallPlugin(params),
-    updatePlugin: (params) => agent.updatePlugin(params),
-    restoreBuiltinPlugin: (params) => agent.restoreBuiltinPlugin(params),
-    configurePlugin: (params) => agent.configurePlugin(params),
-    resetPluginConfig: (params) => agent.resetPluginConfig(params),
+    uninstallPlugin: mutated("uninstall", (params) => agent.uninstallPlugin(params)),
+    updatePlugin: mutated("update", (params) => agent.updatePlugin(params)),
+    restoreBuiltinPlugin: mutated("restore", (params) => agent.restoreBuiltinPlugin(params)),
+    configurePlugin: mutated("configure", (params) => agent.configurePlugin(params)),
+    resetPluginConfig: mutated("reset_config", (params) => agent.resetPluginConfig(params)),
     validatePlugin: (params) => agent.validatePlugin(params),
     describePlugin: (params) => agent.describePlugin(params),
-    setPluginEnabled: (params) => agent.setPluginEnabled(params),
+    setPluginEnabled: async (params) => {
+      const result = await agent.setPluginEnabled(params);
+      notify(params.enabled ? "enable" : "disable", {
+        pluginId: params.pluginId,
+        scope: params.scope,
+      });
+      return result;
+    },
   };
 }

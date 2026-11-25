@@ -1,0 +1,49 @@
+// Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
+// Modified by ACode: brand rename；draftModel 是 CLI 模型选择形状（models 能力随 B1-c，
+// 这里先用最小 record 承载，不经 workbench 能力暴露给扩展）。
+// 屏幕上的会话（spec: extension-host-port.md §6）。唯一 owner 是 Renderer：
+// Renderer 在窗格、草稿、焦点或草稿所选模型变化时报告，Window Host 只持最近一份报告。
+import { z } from "zod";
+import { workspaceRefSchema } from "./slots.js";
+
+const sessionIdSchema = z.string().min(1).max(200);
+
+/** 扩展经 workbench 能力读到的会话：不含草稿的所选模型。 */
+export const workbenchSessionSchema = z.strictObject({
+  sessionId: sessionIdSchema,
+  workspace: workspaceRefSchema,
+  isDraft: z.boolean(),
+  focused: z.boolean(),
+});
+export type WorkbenchSession = z.infer<typeof workbenchSessionSchema>;
+
+/** 产品最多 4 个分屏窗格；上限只防异常报告撑大消息。 */
+export const WORKBENCH_REPORT_MAX_SESSIONS = 16;
+
+/**
+ * Renderer → Window Host 的报告。草稿多带所选模型：草稿的模型只在 Renderer（发送前不下发 CLI），
+ * Window Host 只用它做 context 预演查询，不经 workbench 能力暴露给扩展。
+ */
+export const workbenchReportSessionSchema = z.strictObject({
+  sessionId: sessionIdSchema,
+  workspace: workspaceRefSchema,
+  isDraft: z.boolean(),
+  focused: z.boolean(),
+  draftModel: z.record(z.string(), z.unknown()).optional(),
+});
+export type WorkbenchReportSession = z.infer<typeof workbenchReportSessionSchema>;
+
+export const workbenchReportSchema = z.strictObject({
+  sessions: z.array(workbenchReportSessionSchema).max(WORKBENCH_REPORT_MAX_SESSIONS),
+});
+export type WorkbenchReport = z.infer<typeof workbenchReportSchema>;
+
+/** 报告里去掉只给 Window Host 用的字段，得到扩展可见的形状。 */
+export function toWorkbenchSessions(report: WorkbenchReport): WorkbenchSession[] {
+  return report.sessions.map(({ sessionId, workspace, isDraft, focused }) => ({
+    sessionId,
+    workspace,
+    isDraft,
+    focused,
+  }));
+}

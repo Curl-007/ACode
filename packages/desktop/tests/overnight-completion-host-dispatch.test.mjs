@@ -75,6 +75,8 @@ const noopRelay = { onStderr() {}, onStdout() {}, onStructuredLog() {}, flushRaw
 
 const imports = {
   "@acode/shared": realShared,
+  // 扩展 Window Host L0（上游 v4 B1）：desktopHostProcess 用它识别 Host→Main 的扩展控制消息。
+  "@acode/shared/extension-host": await import("@acode/shared/extension-host"),
   electron: electronStub,
   "./databaseStartupRelay.js": {
     bindDatabaseStartupRelay: () => ({ startupId: "db-startup-1", receive() {} }),

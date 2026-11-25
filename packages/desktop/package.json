@@ -42,6 +42,8 @@
     "@acode/shared": "workspace:*",
     "@acode/ui": "workspace:*",
     "@babel/runtime": "^7.24.5",
+    "@modelcontextprotocol/client": "2.3.1",
+    "@modelcontextprotocol/server": "2.3.1",
     "@fiahfy/icns": "^0.0.7",
     "@larksuiteoapi/node-sdk": "1.61.1",
     "@lydell/node-pty-linux-arm64": "1.2.0-beta.10",

@@ -76,6 +76,10 @@ export const ServiceChannels = {
   RemoteProjects: "remote-projects",
   /** 受管 worktree 生命周期唯一管理者（上游 v4 A1；仅本地桌面 Host）。 */
   ManagedWorktrees: "managed-worktrees",
+  /** 扩展门面（上游 v4 B1；仅本地桌面 Window Host，不进远程 workspace RPC）。 */
+  Extensions: "extensions",
+  /** 扩展视图与「请 Renderer 执行」回执通道（上游 v4 B1）。 */
+  ExtensionViews: "extension-views",
   MediaPreview: "media-preview",
   System: "system",
   Terminal: "terminal",

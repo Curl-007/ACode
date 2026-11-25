@@ -92,6 +92,8 @@ import type {
 } from "@acode/server/remote";
 import type { RemoteTarget } from "@acode/shared";
 import { wrapElectronPort } from "./electronPort.js";
+import type { ExtensionWindowToMainMessage, MainToExtensionWindowMessage } from "@acode/shared/extension-host";
+import type { WindowHostExtensions } from "@acode/services";
 import { createTaskRealtimeBridgeForHostInit } from "./taskRealtimeBridge.js";
 import { resolveRpcLogLevel } from "./rpcLogLevel.js";
 import { createHostWorkspaceTaskTracker } from "./hostWorkspaceTaskTracker.js";
@@ -1652,6 +1654,19 @@ process.on(
   }),
 );
 
+// 扩展 Window Host（上游 v4 B1）：桥在 createLocalServices 注入；L0 消息在下方消息循环分派。
+// onReady 由装配完成后触发：读静态表并请 Main 牵线（首个 Window Host 就绪时 Main 拉起扩展进程）。
+let activeWindowHostExtensions: WindowHostExtensions | null = null;
+const extensionWindowBridge = {
+  postToMain(message: ExtensionWindowToMainMessage) {
+    parentPort?.postMessage(message);
+  },
+  onReady(handle: WindowHostExtensions) {
+    activeWindowHostExtensions = handle;
+    handle.announceReady();
+  },
+};
+
 parentPort.on("message", async (e: Electron.MessageEvent) => {
   const result = parseHostIncomingMessageEvent(e);
   if (!result.success) {
@@ -1661,6 +1676,30 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
 
   const msg = result.data;
   const port = e.ports[0];
+  // 扩展 Window Host L0（上游 v4 B1）：pair 带一个 MessagePortMain，交给扩展门面接 L1。
+  if (
+    msg.type === "extension-host/pair" ||
+    msg.type === "extension-host/status" ||
+    msg.type === "extension-host/logs" ||
+    msg.type === "extension-host/logs-snapshot"
+  ) {
+    const control = msg as MainToExtensionWindowMessage;
+    if (control.type === "extension-host/pair") {
+      const extensionPort = port as Electron.MessagePortMain | undefined;
+      if (!extensionPort) {
+        logger.warn("extension-host pair without a port");
+        return;
+      }
+      activeWindowHostExtensions?.receiveControl(control, {
+        port: wrapElectronPort(extensionPort),
+        onClose: (listener) => extensionPort.once("close", listener),
+      });
+      return;
+    }
+    activeWindowHostExtensions?.receiveControl(control);
+    return;
+  }
+
   if (msg.type === HostMessageTypes.DatabaseStartupControl) {
     if (msg.control.action === "snapshot") databaseStartup?.coordinator.publish();
     else if (msg.control.action === "retry")
@@ -2246,6 +2285,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
           establishOwner: () => {
             const initializedServices = createLocalServices({
               parentPort,
+              extensionWindowBridge,
               settingService,
               prepareLegacyAccountConnections,
               hostApiNetworkTransport,

@@ -789,5 +789,33 @@
       "packages/ui/src/managed-worktrees/ManagedWorktreeCreationView.tsx",
       "packages/shared/src/test-ids-worktree.ts"
     ]
+  },
+  {
+    "id": "ZCode extension host (process + supervisor + window host services) B1-a",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B1-a per user ruling 'upstream is authoritative'. shared/extension-host protocol module (manifest two-step validation, static table, contribution table gen/rev, L0 control schemas, capability table P1/P2a subset), desktop extension process (runtime guards, activation transaction 10s, registry, capability client, window connection, MCP view host/server with inlined MCP Apps capability constants until B5), Main supervisor (crash budget 5min/3 restarts with 1/2/4s backoff, probe 5s x3, env allowlist, log ring buffer) and services/extensions window host facade (static table owner, capability gateway, env/settings backends, view relay) ported with brand rename. ACode deviations recorded in apps/acode-cli/specs/extension-host-port.md: no grants/sessions/pumps/mention/notifications/drafts (later batches), no sandbox registration (B5), plugins/readUserOptions deferred (B1-c), supervisor types kept in main tsconfig rootDir, host L0 schemas validated at desktop guards instead of shared/validation.ts (module dependency direction).",
+    "roots": [
+      "packages/shared/src/extension-host",
+      "packages/desktop/src/extension-host",
+      "packages/desktop/src/main/extensionHostSupervisor.ts",
+      "packages/desktop/src/main/extensionHostEnv.ts",
+      "packages/desktop/src/main/extensionHostLogBuffer.ts",
+      "packages/services/src/extensions"
+    ],
+    "scope": "Listed roots. Wiring edits in shared git.ts/acode-message-types/channels/acode-protocol-v4 (worktree-command/capabilities/command/rows/session-release/transport/index/workspace-runtime guarded parity), shared git-posture shapes/applyRead (R4-10 registered additions), contracts session-store-parts/session-event-*, core agent-runtime/types/internal-turn-methods/methods (session-fork/turn/timeline-persistence/config/events/index)/helpers/project-memory, adapters config-factory/config index, bootstrap create-app/v4-binder/server-operations/server/session-release/capabilities/cold-event-merge/transcript-hydration/product-projection/message-mapper/workspace/commands (types/session-mgmt/fork-edit-retry), services acodeAgent/acodeAgentService/worktreeCwdSupport/gitCommandProvider onOutput/terminal service/node.ts/accessor.ts/index.ts/project+remote-projects descriptor validators/rpc-argument-guards, client remoteServiceAccess, ui ConversationRowView (fork destination menu + worktreeCreated marker)/SessionPane (forkToWorktree + draft worktree first-send + creation overlay + handoff)/WorkspaceShellLayout (settlement handling + composer toggle/branch picker)/store acodeSessionStoreTypes+WorkspaceSlice (draftWorktree/handoff/viewWorktreeCreation)/i18n locales (73 keys x2, brand-renamed) are ACode integration seams; test suites are ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/desktop/src/extension-host/activation.ts",
+      "packages/desktop/src/extension-host/registry.ts",
+      "packages/desktop/src/main/extensionHostSupervisor.ts",
+      "packages/services/src/extensions/windowHostExtensions.ts",
+      "packages/services/src/extensions/settingsBackend.ts",
+      "packages/services/src/extensions/capabilityGateway.ts",
+      "packages/services/src/extensions/viewRelay.ts",
+      "packages/services/src/extensions/views/contract.ts"
+    ]
   }
 ]

@@ -1,0 +1,109 @@
+# Extension Host 移植实施 spec（上游 v4 B1，P1–P2 先行）
+
+- 状态：实施中。裁决：「需要裁决的 以上游为准」——B1 按上游语义实施；范围按上游阶段拆批（本批 P1 进程+插槽+P2a 视图/入口骨架，P3 会话操作授权随 B3 session-control，P4 示例/通知随对应能力）。
+- 上游参照：zai-org/ZCode v4.0.0（Apache-2.0，Copyright 2026 Z.AI Co., Ltd）
+  `docs/plugins/extension-host.md`（1722 行 spec）、`packages/shared/src/extension-host/`、
+  `packages/desktop/src/extension-host/`、`packages/services/src/extensions/`、
+  `packages/ui/src/extension-slots/`、`packages/plugin-api/`。
+- 台账：third-party/copied-components.json 增补 ZCode extension host 条目；许可快照复用 sha256 fa36dc31…40a49.txt。
+
+## 1. 进程拓扑与连接（上游 §3）
+
+```
+Electron Main
+ ├── Window Host            utilityProcess，每窗口一个 ──stdio──► CLI agent
+ ├── cron scheduler         utilityProcess，全 App 一个（现有）
+ └── 扩展进程               utilityProcess，全 App 一个（本批新增）
+```
+
+- L0 控制面：Main ⇄ 扩展进程、Main ⇄ Window Host 走 parentPort 普通消息（init/attach-window/probe/dispose、window-ready/reload/status/logs）。Main 不管业务。
+- L1 业务面：Main 建一对 MessageChannelMain，两端分别发 Window Host 与扩展进程，之后直连，跑双向 @acode/rpc：`extension-host`（Host 调扩展：setDeclarations/executeCommand/onDynamicContributions/openView/viewRequest/closeView/onDynamicViewNotifications）、`extension-window`（扩展调 Host：call/subscribe 两个通用能力入口）。
+- Main 同一时刻只给一个 Window Host 牵线；Host 重启/窗口重开走同一条。
+- RPC 形状纪律：不含函数/AbortSignal/类实例；取消一律显式 cancel 方法。
+
+## 2. 数据归属（唯一 owner）
+
+| 数据 | owner | 其他方 |
+|---|---|---|
+| 插件清单/启用状态/userConfig | CLI（plugins/list） | Host 读出推扩展声明；设置经 settings.* 能力 |
+| 静态声明（slots/commands/views/清单状态） | Host extensions 服务 | 带 rev 静态表推 Renderer；合法声明推扩展进程 |
+| 扩展运行状态 + 插槽动态值 | 扩展进程贡献表（gen/rev） | 快照整份替换 + 增量合入，Renderer 不推算 |
+| 扩展进程状态（starting/running/restarting/stopped） | Main 监管器 | parentPort 推 Host |
+| 扩展日志环形缓冲（2000 条） | Main 监管器 | 批次推 + logs-request 快照 |
+| App 环境（locale）/屏幕会话 | Renderer | 报告给 Host，扩展经 env/workbench 能力读 |
+| context 组成 | CLI buildContextUsageSnapshot | Host contextPump（A2b）按需拉取 |
+
+快照/增量共用 rev，每 gen 单调递增；接收方唯一合入规则 = applyContributionMessage（新 gen 替换、同 gen rev 更大才收、无底稿增量丢弃）。
+
+## 3. 清单与插槽（上游 §5/§6/§16.2）
+
+- plugin.json 顶层 `extension` 键（engines.acode/main/activationEvents/contributes.commands/views）+ 顶层 `slots` 条目。ACode 适配：`engines.zcode` → `engines.acode`；清单目录优先级 `.acode-plugin`、`.claude-plugin`、`.codex-plugin`。
+- 两步校验：先 engines probe（invalid/incompatible），再严格对象（未知字段带字段路径）。EXTENSION_API_VERSION 本批 1.0.0（P1/P2a 面；grants/protocols 声明字段保留 schema 但不启用会话能力）。
+- EXTENSION_SLOTS 唯一定义。本批 `composer.status`（command，session，1）与 `sidePane.launcher`（view，workspace，5）；`nav.primary`/`file.viewer`/`composer.mention` 随 P2b/P2c 批次。
+- 动态值 text≤40/tooltip≤200/visible，作用域 app/ws:/session:，合并优先级 会话>工作区>App。
+
+## 4. 扩展进程运行时（上游 §7/§12.2）
+
+- 不读 plugin.json；只收 Host setDeclarations 的合法声明。贡献表唯一 owner。
+- 激活事务：注册先缓存，成功一起生效；抛错或 10s 超时全弃，failed，本进程不再激活。
+- ctx 冻结；停用后调用抛 disposed；未捕获错误记日志归因插件；process.exit 抛错。
+- 激活时机：onAvailable（声明首现）/onCommand（首次执行）/onView（首次打开）。
+- 能力部分由能力表通用包装（call/subscribe，重连重订阅）；views.open 本地包装先校验视图 id。
+- 扩展视图：写法一 ViewDefinition（entry 每次打开读、路径不出插件根、onDidOpen 失败即打开失败）/写法二 McpServerLike 工厂；InMemoryTransport 连进程内 MCP Client；view.notify(uri) 只发订阅者；停用/断连关闭实例。
+
+## 5. Main 监管器（上游 §12.1）
+
+- 启动时机：首个 Window Host window-ready。gen 每次 +1，旧代际消息/连接/视图全废。
+- 崩溃预算：5 分钟内 3 次，退避 1s/2s/4s；第 4 次停止（stopped，不自动重启）。计划重启与重新加载不计预算；重新加载清零预算。
+- 存活探测：5s 一次，连续 3 次无回应判卡死，杀掉计预算。
+- env 白名单（EXTENSION_HOST_ENV_ALLOWLIST 监管器一处）：PATH/HOME/USERPROFILE/TMPDIR/TEMP/TMP/LANG/LC_ALL/LC_CTYPE/SystemRoot/windir/APPDATA/LOCALAPPDATA/NODE_ENV + ACODE_PROCESS_LABEL=extension-host。代理/NoProxy/证书只认设置页（readNetworkSettings 启动前读，HTTP(S)_PROXY 双大小写、NO_PROXY、NODE_EXTRA_CA_CERTS；日志只记来源不记地址）。
+- 退出：prepareAppQuit 并行收口，dispose 1s 预算，1.5s 强杀。
+- 日志：每行进 `~/.acode/v2/logs/<日期>.log`（[extension-host] 前缀）+ 监管器环形缓冲（2000 条，message≤4KB，seq 连续），批推 Host；logs-request 回快照。
+- 构建：照 cron scheduler 加 tsup 目标 + tsconfig.extension-host.json + dev ready 标记 + desktopRuntimeEnv 模块路径。
+
+## 6. Host extensions 服务（本批面）
+
+- 读 IPluginManagementService.listPlugins({configScope:"user"}) 过滤 enabled、非 workspace 启用、包已物化；读各插件 plugin.json 经 shared resolvePluginManifest 校验 → 静态表（rev）+ 扩展声明。
+- 变更信号来自插件管理服务成功返回（安装/卸载/启停/配置），重读重推；已激活声明变 → 扩展进程请求计划重启。
+- IExtensionsService（ServiceChannels.Extensions）：readStaticTable/onDynamicStaticTable/onDynamicContributions/executeCommand/openView/viewRequest/closeView/onDynamicViewNotifications/getHostStatus/reload/getLogs。
+- 能力网关 capabilityGateway：按能力表 dispatch call/subscribe；本批能力 env.get/env.onDidChange/views.open/settings.get/settings.onDidChange（context/models/workbench/sessions 随后批）。
+
+## 7. UI 插槽（本批面）
+
+- `composer.status`：ConversationComposer 内、V4ComposerModelControls 之前；只在设置 text 时显示；点击执行扩展命令；工具栏收起档位加在 "0" 之前。
+- `sidePane.launcher`：启动页「扩展」分区，复用 SidePaneLauncherRow；含问题行（invalid/incompatible/failed/不可用条目）与「扩展已停止+重新加载」行。
+- Renderer 合成：静态表 ⊕ 运行状态 ⊕ 动态值 → 插槽；只合入不维护第二份状态。
+- Web/手机远控不显示插槽。
+
+## 8. ACode 适配差异（Modified by ACode）
+
+- 品牌 engines.acode / ACODE_PROCESS_LABEL / .acode-plugin 目录 / ~/.acode 路径。
+- 本批无 P3：能力表不含 sessions.*、grants 授权流、notifications、plugin-api 类型包（随 B3）。
+- A2b context.get/onDidChange 依赖 CLI contextComposition v4 面（上游 schema 同名移植，见 context-composition-port-assessment.md），列 B1 第二批。
+- models.onDidGenerate 依赖 Host 遥测聚合（只读 CLI 事实，不新增埋点）；models.list 读 Model Selection View。
+- E2E：桌面 E2E 用隔离 HOME + plugins.dirs fixture（死循环/清单非法/版本不兼容/env 探测插件），放 packages/desktop/test/e2e/plugins/；无既有 E2E 命令面时如实登记未执行。
+
+## 9. 验收场景
+
+1. 清单两步校验：invalid 带路径、incompatible 带要求版本、重复 id/未知字段/激活事件引用未声明（shared 单测）。
+2. 静态表 resolve：无 extension 键/不可读/不可用条目只影响条目；findStaticView（shared 单测）。
+3. 贡献表合入：新 gen 替换、同 gen rev 单调、无底稿增量丢弃、patch 合并/清除（shared 单测）。
+4. 激活事务：成功注册一起生效、抛错/超时全弃 failed、ctx 冻结与 disposed（扩展进程单测）。
+5. 监管器：预算退避表、卡死判定、reload 清零、gen 递增（Main 单测）。
+6. 视图：entry 路径逃逸拒绝、onDidOpen 抛错打开失败、notify 按订阅路由（扩展进程单测）。
+7. Host 服务：声明过滤（workspace 启用/missing 包排除）、变更重推（services 单测）。
+
+## 10. 批次拆解
+
+- B1-a（本批，已实施）：shared 协议模块 + Main 监管器 + 扩展进程 runtime/registry + Host extensions 服务骨架 + 构建链 + 单测。
+  落地清单：packages/shared/src/extension-host（16 文件，含 workbench schema）、packages/desktop/src/extension-host
+  （10 文件，激活事务拆 activation.ts）、packages/desktop/src/main/extensionHost{Supervisor,Env,LogBuffer}.ts、
+  packages/services/src/extensions（11 文件，含 views/contract.ts 与 extensionsService.ts 拆叶）、
+  tsup extension-host 目标 + tsconfig + typecheck-gate 注册、desktop host/main L0 接线与退出屏障。
+  测试：shared/test/extensionHost.test.ts（6）、desktop/tests/extension-host.test.mjs（6）、
+  services/test/extensionWindowHost.test.ts（5）全过；descriptor 面快照与 overnight 导入桩同步登记。
+  浏览器安全：Host 侧实现（含 node: 导入）不进 services 根 barrel 与 extensions/index barrel，
+  renderer 只经 descriptor/类型面；A1 的 managed-worktree-tasks 同规则在本批一并修剪。
+- B1-b：UI 插槽渲染 + 视图 MCP 面 + env/settings 能力 + context-inspector 示例。
+- B1-c（随 A2b）：contextPump + generationPump + models 能力。
+- B1-d（随 B3）：sessions 能力 + grants 授权 + plugin-api 类型包。

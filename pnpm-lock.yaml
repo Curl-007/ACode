@@ -817,6 +817,12 @@ importers:
       '@lydell/node-pty-linux-x64':
         specifier: 1.2.0-beta.10
         version: 1.2.0-beta.10
+      '@modelcontextprotocol/client':
+        specifier: ^2.3.0
+        version: 2.3.1
+      '@modelcontextprotocol/server':
+        specifier: ^2.3.0
+        version: 2.4.0
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.9.1

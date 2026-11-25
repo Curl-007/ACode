@@ -233,6 +233,7 @@ import {
   snapshotWindowsPackagedResources,
   WINDOWS_UPDATE_LOCK_RELEASE_GRACE_MS,
 } from "./windowsInstallResourceLocks.js";
+import { createExtensionHostSupervisor } from "./extensionHostSupervisor.js";
 registerLocalMediaPreviewScheme(protocol);
 // 可视化卡片 vendored 钉版渲染库协议：privileged scheme 必须在 app ready 前注册。
 registerVisualizationVendorScheme(protocol);
@@ -782,6 +783,20 @@ const UPDATE_STATUS_WINDOW_READY_HEIGHT = UPDATE_STATUS_WINDOW_PROGRESS_HEIGHT -
 const UPDATE_STATUS_WINDOW_TRAFFIC_LIGHT_POSITION = { x: 10, y: 10 } as const;
 const mainSettingService = createSettingService();
 
+// 扩展进程监管器（上游 v4 B1，spec: extension-host-port.md §5）：全 App 唯一扩展 utilityProcess。
+// 首个 Window Host 就绪时拉起；设置页网络出口每次启动前读一次（改设置后「重新加载扩展」生效）。
+const extensionHostSupervisor = createExtensionHostSupervisor({
+  logger,
+  readNetworkSettings: async () => {
+    const settings = await mainSettingService.get();
+    return {
+      ...(settings.httpProxy ? { httpProxy: settings.httpProxy } : {}),
+      ...(settings.httpProxyNoProxy ? { noProxy: settings.httpProxyNoProxy } : {}),
+      ...(settings.httpProxyCaCertPath ? { caCertPath: settings.httpProxyCaCertPath } : {}),
+    };
+  },
+});
+
 // 官方服务开关：启动时读一次设置。settingService.get 会把开关投影到本进程策略（缺省全关），
 // 设置页变更由同一个 settingService.update 即时投影，这里不再单独维护第二份加载逻辑。
 void mainSettingService.get().catch((error) => {
@@ -1118,6 +1133,14 @@ async function prepareAppQuit(reason: string, kind: AppShutdownKind = "normal"):
         await cronSchedulerToDispose?.dispose();
       } catch (error) {
         logger.warn(`[app-quit] cron scheduler dispose failed (${reason}):`, error);
+      }
+    })(),
+    // 扩展进程（上游 v4 B1）：deactivate 共用 1 秒，1.5 秒后强杀，与 cron 同一并行屏障。
+    (async () => {
+      try {
+        await extensionHostSupervisor.dispose();
+      } catch (error) {
+        logger.warn(`[app-quit] extension host dispose failed (${reason}):`, error);
       }
     })(),
     // remote session、attachment 和 transport 都由窗口 Host 持有；这里先清理
@@ -1795,6 +1818,7 @@ function createWindowInstance(startupBootstrap: StartupWindowBootstrap = {}) {
           hostProcessLocalEnv,
           desktopContextPromptEnabled: resolveDesktopContextPromptEnabledForHost,
           logger,
+          extensionHostSupervisor,
           broadcastHub,
           taskRealtimeBus,
           windowHostProcessMap,

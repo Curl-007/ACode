@@ -1,0 +1,163 @@
+// Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
+// Modified by ACode: brand rename; P1/P2a 能力子集（context/models/workbench/sessions
+// 能力随后批，见 extension-host-port.md §10）。能力表是唯一定义：表里没有的能力就不存在。
+import { z } from "zod";
+import { EXTENSION_ERROR_CODES, type ExtensionError } from "./errors.js";
+import { extensionEnvSchema } from "./env.js";
+import { extensionLocalIdSchema } from "./manifest.js";
+import { extensionSettingsSchema } from "./settings.js";
+import { scopeInputSchema } from "./slots.js";
+
+export interface CapabilityDef {
+  kind: "call" | "subscribe";
+  /** 入参 schema；没有入参用 z.undefined()。 */
+  input: z.ZodType;
+  /** call 的返回，或 subscribe 的事件。 */
+  output: z.ZodType;
+  /** 后端三块：service（Host 服务）/pump（Host 泵）/renderer（Renderer 独有状态）。 */
+  backend: "service" | "pump" | "renderer";
+  /** 需要的档位（P3 随 B3）：none 不需要授权。 */
+  grant: "none";
+  /** 入参带必填 requestId（幂等键）；ctx 类型改可选，扩展进程补。 */
+  requestIdentity?: true;
+}
+
+/** 键是能力 id `<命名空间>.<名字>`，例如 `context.get`。 */
+export const EXTENSION_CAPABILITIES = {
+  // App 环境：Renderer 还没有报告过时抛 host-unavailable。
+  "env.get": {
+    kind: "call",
+    input: z.undefined(),
+    output: extensionEnvSchema,
+    backend: "renderer",
+    grant: "none",
+  },
+  // 订阅后的第一个事件是当前值（Renderer 已报告过时），之后只在变化时推。
+  "env.onDidChange": {
+    kind: "subscribe",
+    input: z.undefined(),
+    output: extensionEnvSchema,
+    backend: "renderer",
+    grant: "none",
+  },
+  // 插件设置：只给调用方自己的插件（网关注入插件 id）。值是 user 层有效值。
+  "settings.get": {
+    kind: "call",
+    input: z.undefined(),
+    output: extensionSettingsSchema,
+    backend: "service",
+    grant: "none",
+  },
+  // 本插件的 user 层设置保存或重置成功后推一次当前值。订阅后不推初始值。
+  "settings.onDidChange": {
+    kind: "subscribe",
+    input: z.undefined(),
+    output: extensionSettingsSchema,
+    backend: "service",
+    grant: "none",
+  },
+  // 请 Renderer 打开扩展视图并等回执。ctx 上的入口是本地部分的 ctx.views.open。
+  "views.open": {
+    kind: "call",
+    input: z.strictObject({ viewId: extensionLocalIdSchema, scope: scopeInputSchema.optional() }),
+    output: z.undefined(),
+    backend: "renderer",
+    grant: "none",
+  },
+} as const satisfies Record<string, CapabilityDef>;
+
+/** 由本地部分包装的能力：ctx 入口在 ExtensionLocalContext，先在扩展进程内校验 id 是否声明。 */
+export const LOCALLY_WRAPPED_CAPABILITIES = ["views.open"] as const;
+export type LocallyWrappedCapabilityId = (typeof LOCALLY_WRAPPED_CAPABILITIES)[number];
+
+export function isLocallyWrappedCapability(id: string): id is LocallyWrappedCapabilityId {
+  return (LOCALLY_WRAPPED_CAPABILITIES as readonly string[]).includes(id);
+}
+
+export type ExtensionCapabilityTable = typeof EXTENSION_CAPABILITIES;
+export type CapabilityId = keyof ExtensionCapabilityTable & string;
+export type CapabilityInput<K extends CapabilityId> = z.input<ExtensionCapabilityTable[K]["input"]>;
+export type CapabilityOutput<K extends CapabilityId> = z.output<
+  ExtensionCapabilityTable[K]["output"]
+>;
+
+export function getCapabilityDef(id: string): CapabilityDef | undefined {
+  return Object.hasOwn(EXTENSION_CAPABILITIES, id)
+    ? (EXTENSION_CAPABILITIES as Record<string, CapabilityDef>)[id]
+    : undefined;
+}
+
+export function listCapabilities(): Array<[string, CapabilityDef]> {
+  return Object.entries(EXTENSION_CAPABILITIES as Record<string, CapabilityDef>);
+}
+
+// —— extension-window 频道的两个通用入口的线格式 ——
+
+export const capabilityCallInputSchema = z.strictObject({
+  pluginId: z.string().min(1),
+  capabilityId: z.string().min(1),
+  // 没有入参的能力传 undefined；跨 RPC 走 JSON 时这个键会消失，所以是可选的。
+  input: z.unknown().optional(),
+});
+export type CapabilityCallInput = z.infer<typeof capabilityCallInputSchema>;
+
+export const capabilitySubscribeInputSchema = capabilityCallInputSchema;
+export type CapabilitySubscribeInput = CapabilityCallInput;
+
+/** onDynamicSubscribe 的事件信封：event 是能力的事件；error 结束这次订阅，之后不再有事件。 */
+export const capabilitySubscriptionMessageSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("event"), event: z.unknown() }),
+  z.strictObject({
+    kind: z.literal("error"),
+    code: z.enum(EXTENSION_ERROR_CODES),
+    message: z.string(),
+  }),
+]);
+export type CapabilitySubscriptionMessage = z.infer<typeof capabilitySubscriptionMessageSchema>;
+
+// —— ctx 能力部分的类型推导：表里加一行，ctx 的类型自动跟上 ——
+
+export interface CapabilityDisposable {
+  dispose(): void;
+}
+
+/** 订阅结束时的错误；之后这个监听不再收到事件。 */
+export type CapabilitySubscriptionErrorListener = (error: ExtensionError) => void;
+
+type CallInput<D extends CapabilityDef> = D["requestIdentity"] extends true
+  ? Omit<z.input<D["input"]>, "requestId"> & { requestId?: string }
+  : z.input<D["input"]>;
+
+type CapabilityMember<D extends CapabilityDef> = D["kind"] extends "call"
+  ? z.input<D["input"]> extends undefined
+    ? () => Promise<z.output<D["output"]>>
+    : (input: CallInput<D>) => Promise<z.output<D["output"]>>
+  : z.input<D["input"]> extends undefined
+    ? (
+        listener: (event: z.output<D["output"]>) => void,
+        onError?: CapabilitySubscriptionErrorListener,
+      ) => CapabilityDisposable
+    : (
+        input: z.input<D["input"]>,
+        listener: (event: z.output<D["output"]>) => void,
+        onError?: CapabilitySubscriptionErrorListener,
+      ) => CapabilityDisposable;
+
+type NamespaceOf<K extends string> = K extends `${infer NS}.${string}` ? NS : never;
+type MemberOf<K extends string, NS extends string> = K extends `${NS}.${infer Name}` ? Name : never;
+
+/** 由能力表推导出 ctx 的能力部分：`"context.get"` → `ctx.context.get`。 */
+export type CapabilityContext<T extends Record<string, CapabilityDef>> = {
+  readonly [NS in NamespaceOf<keyof T & string>]: {
+    readonly [K in keyof T & string as MemberOf<K, NS>]: CapabilityMember<T[K]>;
+  };
+};
+
+/** 能力 K 在 ctx 上的入参：与 ctx 成员同一份推导，requestId 可选。 */
+export type ExtensionCapabilityInput<K extends CapabilityId> = CallInput<
+  ExtensionCapabilityTable[K]
+>;
+/** 能力 K 在 ctx 上的返回：call 是 Promise 解出的值，subscribe 是监听收到的事件。 */
+export type ExtensionCapabilityOutput<K extends CapabilityId> = z.output<
+  ExtensionCapabilityTable[K]["output"]
+>;

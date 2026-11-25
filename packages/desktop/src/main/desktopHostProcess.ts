@@ -57,6 +57,8 @@ import {
 } from "./desktopRuntimeEnv.js";
 import { createFeedbackLogArchiveFromExportLogs } from "./exportLogs.js";
 import { buildHostE2ECoverageEnv } from "./e2eCoverage.js";
+import type { ExtensionHostSupervisor } from "./extensionHostSupervisor.js";
+import { extensionWindowToMainMessageSchema } from "@acode/shared/extension-host";
 
 export interface WindowBootstrapOptions {
   restoreSession?: boolean;
@@ -164,6 +166,8 @@ export function spawnHostProcess(
       warn: (...args: unknown[]) => void;
     };
     broadcastHub: BroadcastHub;
+    /** 扩展进程监管器（上游 v4 B1）：登记本 Window Host，转发 L0 控制消息。 */
+    extensionHostSupervisor?: ExtensionHostSupervisor;
     taskRealtimeBus?: TaskRealtimeBus;
     windowHostProcessMap: Map<WebContentsId, ElectronUtilityProcess>;
     hostRunningTaskCountMap: Map<ElectronUtilityProcess, number>;
@@ -325,7 +329,13 @@ export function spawnHostProcess(
   });
 
   const databaseStartupRelay = bindDatabaseStartupRelay(win, child, hostId);
+  // 扩展 Window Host 登记（上游 v4 B1）：收到它的 window-ready 后才牵线。
+  dependencies.extensionHostSupervisor?.trackWindowHost(child);
+
   child.on("message", (message: unknown) => {
+    // 扩展 L0（window-ready/reload/logs-request）：监管器在 trackWindowHost 里挂的监听接收；
+    // 这里先判扩展消息直接放行（hostResponseMessageSchema 不含它们，避免 shared 反向依赖协议模块）。
+    if (extensionWindowToMainMessageSchema.safeParse(message).success) return;
     const result = hostResponseMessageSchema.safeParse(message);
     if (!result.success) {
       return;

@@ -115,6 +115,8 @@ export function setSessionModelSelection(
 ): void {
   // 恢复/配置刷新可以清除失效选择；未绑定不应借用默认模型，也不影响正在执行的 Active Model。
   getRuntimeModelSelectionPort(this).set(selection);
+  // context 组成（上游 v4 A2b）：换模型后按所查模型预演，直到下一次请求算好分解。
+  supersedeContextComposition(this, "model");
 }
 
 export function getProjectId(this: AgentRuntimeInternal): ProjectId {
@@ -186,6 +188,8 @@ export function getTools(this: AgentRuntimeInternal, model?: Model): ModelToolCo
 export function invalidateToolCache(this: AgentRuntimeInternal): void {
   // R1-01 B4：cachedTools 归 RuntimeToolCacheOwner，写面经端口。
   getRuntimeToolCachePort(this).invalidateCachedTools();
+  // context 组成（上游 v4 A2b）：工具面变化后最近请求组成作废并通知。
+  supersedeContextComposition(this, "tools");
 }
 
 export function getToolRegistry(this: AgentRuntimeInternal): ToolRegistry {
@@ -314,3 +318,4 @@ function shouldExposeWebSearch(this: AgentRuntimeInternal, model?: Model): boole
   return model.properties.supportsNativeWebSearch;
 }
 import { resolveExecutionState } from "@acode/shared";
+import { supersedeContextComposition } from "../context-composition/state.js";

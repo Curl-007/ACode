@@ -18,6 +18,9 @@ import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { EnvState } from "#src/extensions/envState.js";
 import type { SettingsBackend } from "#src/extensions/settingsBackend.js";
 import type { ExtensionViewRelay } from "#src/extensions/viewRelay.js";
+import type { ContextPump } from "#src/extensions/contextPump.js";
+import type { GenerationPump } from "#src/extensions/generationPump.js";
+import type { ModelsBackend } from "#src/extensions/modelsBackend.js";
 
 // 能力网关：插件访问 App 的唯一入口。
 // 收到 call / subscribe 后依次：查表 → 按 input 校验 → 分派。
@@ -51,10 +54,17 @@ export interface CapabilityBackends {
   env: EnvState;
   settings: SettingsBackend;
   views: ExtensionViewRelay;
+  context: ContextPump;
+  generation: GenerationPump;
+  models: ModelsBackend;
 }
 
 export function createCapabilityHandlers(backends: CapabilityBackends): CapabilityHandlerMap {
   return {
+    "context.get": (input) => backends.context.get(input.sessionId),
+    "context.onDidChange": () => backends.context.onDidChange,
+    "models.onDidGenerate": () => backends.generation.onDidGenerate,
+    "models.list": () => backends.models.list(),
     // 语言只在 Renderer：还没有报告过时没有可信的值，按 host-unavailable 处理（与 views.open 相同）。
     "env.get": async () => {
       const env = backends.env.current();

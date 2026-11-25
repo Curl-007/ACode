@@ -174,6 +174,7 @@ import {
 } from "./cuaOperationTurnTracker.js";
 import type { PipSessionEvent } from "@acode/acode-cua/pip-session";
 import { registerMemoryDiagnosticsProvider } from "#src/memoryDiagnostics.js";
+import { createContextCompositionClient } from "./contextCompositionClient.js";
 
 const logger = createServiceLogger("acode-agent-service");
 const cuaOperationLogger = createServiceLogger("cua-operation-turn");
@@ -827,6 +828,12 @@ export function createACodeAgentService(
   options?: CreateACodeAgentServiceOptions,
 ): IACodeAgentService & { disposeAllAndWait(): Promise<void> } {
   const processManager = new ACodeAgentProcessManager(options);
+  // context 组成（上游 v4 A2b）：existing-only 查询 + 通知路由；无遥测指标（no-telemetry）。
+  const contextCompositionClient = createContextCompositionClient({
+    getExistingClient: (target) => processManager.getExistingClient(target),
+    resolveWorkspaceKey,
+    logger,
+  });
   // Windows indicator 与 macOS producer lifecycle client 共用已校验、去重的 sideband facts。
   const cuaOperationTurnTracker =
     options?.cuaOperationStateReporter || options?.onCuaPipSessionLifecycle
@@ -2468,6 +2475,9 @@ export function createACodeAgentService(
           return;
         }
 
+        // context 组成变更（上游 v4 A2b）：路由给 pump，不进入遥测通道。
+        if (contextCompositionClient.handleNotification(workspace, message)) return;
+
         if (message.method === V4_NOTIFICATIONS.conversationTelemetryFact) {
           const parsed = conversationTelemetryFactSchema.safeParse(message.params);
           if (parsed.success) {
@@ -3390,6 +3400,7 @@ export function createACodeAgentService(
       emitter.dispose();
     }
     conversationFrameEmitters.clear();
+    contextCompositionClient.dispose();
     for (const emitter of conversationTelemetryFactEmitters.values()) {
       emitter.dispose();
     }
@@ -6137,6 +6148,14 @@ export function createACodeAgentService(
     },
     onDynamicConversationTelemetryFact(params: ACodeAgentWorkspaceTarget) {
       return getConversationTelemetryFactEmitter(params).event;
+    },
+
+    async getContextComposition(params) {
+      return contextCompositionClient.getContextComposition(params);
+    },
+
+    onDynamicContextCompositionChanged(params) {
+      return contextCompositionClient.onDidChange(params);
     },
 
     onDynamicCuaPermissionObservation() {

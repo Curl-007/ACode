@@ -88,6 +88,7 @@ import {
 } from "./subagent-session-query.js";
 import { runSessionModelConfigMutation } from "./model-config-mutation.js";
 import { runWithSessionResidencyFinalization } from "./session-residency.js";
+import { subscribeSessionContextComposition } from "./context-composition/index.js";
 
 const SLOW_SNAPSHOT_LOG_THRESHOLD_MS = 1000;
 
@@ -1173,6 +1174,13 @@ async function createSessionWithProjection<T>(
   const recordCreateDurationMs = Date.now() - recordStartedAt;
   context.assertServing?.();
   context.sessions.set(sessionId, record);
+  // context 组成（上游 v4 A2b）：runtime 组成变更 → tracker（同轮合并，修订号单调）。
+  const contextCompositionUnsubscribe = subscribeSessionContextComposition(context, sessionId, record.app.runtime);
+  const previousUnsubscribe = record.unsubscribe;
+  record.unsubscribe = () => {
+    contextCompositionUnsubscribe();
+    previousUnsubscribe?.();
+  };
   let setInitialModelDurationMs: number | undefined;
   let setInitialThoughtLevelDurationMs: number | undefined;
   let snapshotDurationMs = 0;
@@ -1383,6 +1391,13 @@ export async function activateSessionForResume(
   if (session.time?.updated) record.updatedAt = session.time.updated;
   context.assertServing?.();
   context.sessions.set(params.sessionId, record);
+  // context 组成（上游 v4 A2b）：runtime 组成变更 → tracker（同轮合并，修订号单调）。
+  const contextCompositionUnsubscribe = subscribeSessionContextComposition(context, params.sessionId, record.app.runtime);
+  const previousUnsubscribe = record.unsubscribe;
+  record.unsubscribe = () => {
+    contextCompositionUnsubscribe();
+    previousUnsubscribe?.();
+  };
   const resumeResult = await runSessionModelConfigMutation(record.app, async () => {
     const result = options.reusePersistedMessages
       ? await record.app.resume({ persistedMessages })
@@ -1983,6 +1998,13 @@ export async function registerForkedSession(
   );
   context.assertServing?.();
   context.sessions.set(fork.forkedSessionId, forkRecord);
+  // context 组成（上游 v4 A2b）：runtime 组成变更 → tracker（同轮合并，修订号单调）。
+  const contextCompositionUnsubscribe = subscribeSessionContextComposition(context, fork.forkedSessionId, forkRecord.app.runtime);
+  const previousUnsubscribe = forkRecord.unsubscribe;
+  forkRecord.unsubscribe = () => {
+    contextCompositionUnsubscribe();
+    previousUnsubscribe?.();
+  };
   await runSessionModelConfigMutation(forkRecord.app, async () => {
     // fork 是父会话运行态的分支；只复制消息的话新 record 会从 workspace 默认值恢复，
     // 于是 fork 后的当前模型/模式会被最新默认设置覆盖。这里在 resume 前显式继承父会话设置。

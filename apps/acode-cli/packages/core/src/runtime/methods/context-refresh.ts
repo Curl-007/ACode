@@ -5,11 +5,14 @@ import type { AgentRuntimeInternal } from "../internal.js";
 import { buildContextHistoryEntries } from "./context-history-entries.js";
 import { getRuntimeCacheDiagnosticsPort } from "../runtime-cache-diagnostics.js";
 import { getRuntimeContextInitPort } from "../runtime-context-init.js";
+import { supersedeContextComposition } from "../context-composition/state.js";
 
 export function rebuildContextPrefix(
   runtime: AgentRuntimeInternal,
   options: { model?: Model; turnRequestEntries?: readonly RuntimeMessageEntry[] } = {},
 ): readonly RuntimeMessageEntry[] {
+  // context 组成（上游 v4 A2b）：前缀重建后最近请求组成作废并通知。
+  supersedeContextComposition(runtime, "context_prefix");
   if (!runtime.contextBuilder || !runtime.contextInitialized) {
     // 首轮 context 初始化前，model/outputStyle/language 变更只能刷新同步预览，
     // 不能把 config-only fallback envInfo 写入 config.envInfo。否则真实 context source

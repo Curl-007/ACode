@@ -1,10 +1,10 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
-// Modified by ACode: brand rename；draftModel 是 CLI 模型选择形状（models 能力随 B1-c，
-// 这里先用最小 record 承载，不经 workbench 能力暴露给扩展）。
+// Modified by ACode: brand rename；draftModel 用 modelSelectionSchema（与 CLI 查询线格式同源）。
 // 屏幕上的会话（spec: extension-host-port.md §6）。唯一 owner 是 Renderer：
 // Renderer 在窗格、草稿、焦点或草稿所选模型变化时报告，Window Host 只持最近一份报告。
 import { z } from "zod";
 import { workspaceRefSchema } from "./slots.js";
+import { modelSelectionSchema } from "../model-selection.js";
 
 const sessionIdSchema = z.string().min(1).max(200);
 
@@ -29,7 +29,7 @@ export const workbenchReportSessionSchema = z.strictObject({
   workspace: workspaceRefSchema,
   isDraft: z.boolean(),
   focused: z.boolean(),
-  draftModel: z.record(z.string(), z.unknown()).optional(),
+  draftModel: modelSelectionSchema.optional(),
 });
 export type WorkbenchReportSession = z.infer<typeof workbenchReportSessionSchema>;
 

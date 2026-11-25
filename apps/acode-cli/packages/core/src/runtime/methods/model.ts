@@ -26,6 +26,10 @@ import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-h
 import { resolveModelRequestSessionTypeFromTaskType } from "./model-request-session-type.js";
 import { isOutputTokenLimitFinishReason } from "./turn-output-token-continuation.js";
 import { assertRuntimeModelBranchCurrent } from "./runtime-command-generation.js";
+import {
+  recordRequestContextComposition,
+  recordRequestContextCompositionUsage,
+} from "../context-composition/state.js";
 
 const TOOL_INPUT_STREAM_DELTA_FALLBACK_FLUSH_CHARS = 4096;
 
@@ -139,6 +143,8 @@ export async function runModelTextRequest(
     }),
   );
   const contextUsageSnapshot = this.buildContextUsageSnapshot(projectedOptions);
+  // context 组成（上游 v4 A2b）：分解算好即记为最近一次请求组成并通知（tracker 在 bootstrap 合并）。
+  recordRequestContextComposition(this, { model, breakdown: contextUsageSnapshot.composition });
   const contextUsageBreakdown = this.buildContextUsageBreakdownFromSnapshot(contextUsageSnapshot);
   this.logContextUsageSnapshot(projectedOptions, contextUsageSnapshot);
 
@@ -152,6 +158,7 @@ export async function runModelTextRequest(
       source: "generateText",
       traceContext: projectedOptions.traceContext,
     });
+    recordRequestContextCompositionUsage(this, contextUsageSnapshot.composition, result.usage);
     return {
       ...result,
       ...(contextUsageBreakdown.length > 0 ? { contextUsageBreakdown } : {}),
@@ -510,6 +517,7 @@ export async function runModelTextRequest(
     });
   }
 
+  recordRequestContextCompositionUsage(this, contextUsageSnapshot.composition, usage);
   return {
     ...(contextUsageBreakdown.length > 0 ? { contextUsageBreakdown } : {}),
     finishReason,

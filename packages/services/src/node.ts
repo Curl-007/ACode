@@ -2578,6 +2578,8 @@ export function createLocalServices(options: {
           listPlugins: (params) => acodeAgentService.listPlugins(params),
           configurePlugin: (params) => acodeAgentService.configurePlugin(params),
         },
+        agent: acodeAgentService,
+        modelSelection: providerRuntime.modelSelection,
         inventoryWorkspacePath:
           options.acodeAgentSpawnFallbackCwd ?? resolveAppConfigDir(),
         postToMain: (message) => options.extensionWindowBridge!.postToMain(message),

@@ -51,10 +51,19 @@ import { createWorkbenchState } from "#src/extensions/workbenchState.js";
 import type { ExtensionsContributionsMessage, IExtensionsService } from "#src/extensions/contract.js";
 import { createExtensionsService } from "#src/extensions/extensionsService.js";
 import type { IExtensionViewsService } from "#src/extensions/views/contract.js";
+import { createContextPump } from "#src/extensions/contextPump.js";
+import { createGenerationPump } from "#src/extensions/generationPump.js";
+import { createModelsBackend } from "#src/extensions/modelsBackend.js";
+import type { IACodeAgentService } from "#src/acode-agent/acodeAgent.js";
+import type { IModelSelectionService } from "#src/model-provider/providerFacadeServices.js";
 
 export interface WindowHostExtensionsDeps {
   /** 读插件清单（静态表、settings.*）。 */
   pluginManagement: Pick<IPluginManagementService, "listPlugins" | "configurePlugin">;
+  /** 数据泵的来源（上游 v4 B1-c）：context 组成与生成速率都由 CLI 产生。 */
+  agent: Pick<IACodeAgentService, "getContextComposition" | "onDynamicContextCompositionChanged" | "onDynamicConversationTelemetryFact">;
+  /** 能力 models.list 的来源（与输入框模型选择器同一份视图）；缺省时报 unavailable。 */
+  modelSelection?: Pick<IModelSelectionService, "getView">;
   /** 读用户级插件清单用的本地目录（与 Agent 的 fallback cwd 同源）。 */
   inventoryWorkspacePath: string;
   postToMain(message: ExtensionWindowToMainMessage): void;
@@ -121,7 +130,17 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     inventoryWorkspacePath: deps.inventoryWorkspacePath,
     logger,
   });
-  const handlers = createCapabilityHandlers({ env, settings, views });
+  const contextPump = createContextPump({ agent: deps.agent, workbench, logger });
+  const generationPump = createGenerationPump({ agent: deps.agent, workbench, logger });
+  const models = createModelsBackend({ modelSelection: deps.modelSelection, logger });
+  const handlers = createCapabilityHandlers({
+    env,
+    settings,
+    views,
+    context: contextPump,
+    generation: generationPump,
+    models,
+  });
 
   const detach = (reason: string) => {
     const current = connection;
@@ -357,6 +376,8 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
       disposed = true;
       detach("window host disposed");
       views.dispose();
+      contextPump.dispose();
+      generationPump.dispose();
       workbench.dispose();
       env.dispose();
       settings.dispose();

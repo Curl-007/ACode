@@ -160,6 +160,8 @@ export interface ACodeProtocolAgentServerContext {
   // 协议请求则持有 operation lease，禁止异步 handler 与容量回收交错。
   sessionResidentPool?: SessionResidentPool;
   sessions: Map<string, ACodeProtocolSessionRecord>;
+  /** context 组成修订号 tracker（上游 v4 A2b）：每 server 一份，跨会话 record 重建存活。 */
+  contextCompositionTracker?: import("./context-composition/tracker.js").ContextCompositionRevisionTracker;
   /**
    * 连接级「host 已接住 v4 inbound」证据位（M2-4，specs/m2-4-inbound-interaction.md §2.4）。
    *

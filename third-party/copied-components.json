@@ -839,5 +839,35 @@
       "packages/ui/src/extension-slots/adapters/useExtensionReporter.ts",
       "examples/plugins/context-inspector/src/extension.ts"
     ]
+  },
+  {
+    "id": "ZCode context composition query/preview/pumps (A2b + B1-c)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B1-c/A2b per user ruling 'upstream is authoritative'. shared v4 context-composition wire format, CLI core state/query/preview (request/draft-preview phases, supersede on compact/tools/prefix/model, revision tracker in bootstrap), Host contextCompositionClient (existing-only), extensions contextPump/generationPump/modelsBackend and four new capabilities (context.get/onDidChange, models.onDidGenerate/list) ported with brand rename. ACode deviations: preview announcement chain rewritten to ACode turn-loop sequence (upstream buildRuntimeContextAnnouncements/buildRequestAnnouncements/baselineCurrentEnvironment/collectSkillsListing do not exist here); no modelRequestMetrics telemetry (no-telemetry) — final generation metrics computed from usage.delta x model_request_completed durationMs with stream-first-chunk TTFT; draftModel uses modelSelectionSchema.",
+    "roots": [
+      "packages/shared/src/acode-protocol-v4/context-composition",
+      "apps/acode-cli/packages/core/src/runtime/context-composition",
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/context-composition",
+      "packages/services/src/acode-agent/contextCompositionClient.ts",
+      "packages/services/src/extensions/contextPump.ts",
+      "packages/services/src/extensions/generationPump.ts",
+      "packages/services/src/extensions/modelsBackend.ts",
+      "packages/shared/src/extension-host/models.ts",
+      "packages/shared/src/extension-host/generation.ts"
+    ],
+    "scope": "Listed roots. Wiring edits in shared git.ts/acode-message-types/channels/acode-protocol-v4 (worktree-command/capabilities/command/rows/session-release/transport/index/workspace-runtime guarded parity), shared git-posture shapes/applyRead (R4-10 registered additions), contracts session-store-parts/session-event-*, core agent-runtime/types/internal-turn-methods/methods (session-fork/turn/timeline-persistence/config/events/index)/helpers/project-memory, adapters config-factory/config index, bootstrap create-app/v4-binder/server-operations/server/session-release/capabilities/cold-event-merge/transcript-hydration/product-projection/message-mapper/workspace/commands (types/session-mgmt/fork-edit-retry), services acodeAgent/acodeAgentService/worktreeCwdSupport/gitCommandProvider onOutput/terminal service/node.ts/accessor.ts/index.ts/project+remote-projects descriptor validators/rpc-argument-guards, client remoteServiceAccess, ui ConversationRowView (fork destination menu + worktreeCreated marker)/SessionPane (forkToWorktree + draft worktree first-send + creation overlay + handoff)/WorkspaceShellLayout (settlement handling + composer toggle/branch picker)/store acodeSessionStoreTypes+WorkspaceSlice (draftWorktree/handoff/viewWorktreeCreation)/i18n locales (73 keys x2, brand-renamed) are ACode integration seams; test suites are ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "apps/acode-cli/packages/core/src/runtime/context-composition/preview.ts",
+      "apps/acode-cli/packages/core/src/runtime/context-composition/state.ts",
+      "apps/acode-cli/packages/core/src/runtime/context-composition/query.ts",
+      "packages/services/src/extensions/generationPump.ts",
+      "packages/services/src/acode-agent/contextCompositionClient.ts",
+      "packages/shared/src/extension-host/workbench.ts"
+    ]
   }
 ]

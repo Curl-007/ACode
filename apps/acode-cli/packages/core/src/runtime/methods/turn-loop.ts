@@ -54,6 +54,7 @@ import {
   commitTurnRequestEntries,
   filterOutputTokenContinuationEntries,
 } from "./turn-output-token-continuation.js";
+import { supersedeContextComposition } from "../context-composition/state.js";
 
 export async function runRegularTurnLoop(
   this: AgentRuntimeInternal,
@@ -123,6 +124,8 @@ export async function runRegularTurnLoop(
     if (autoCompactOutcome === "compacted") {
       recordCompactSuccess(state, rapidRefill);
       recordCompactHistoryRound(state);
+      // context 组成（上游 v4 A2b）：compact 完成后最近请求组成作废并通知。
+      supersedeContextComposition(this, "compact");
     }
     throwIfTurnAborted(state.turnAbortSignal);
 

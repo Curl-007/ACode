@@ -429,6 +429,8 @@ export const V4_METHODS = {
   // 受管 worktree 卸载前的驻留会话释放（上游 v4 A1）：busy 整批不释放；只作用于已有进程。
   // 新方法偏斜安全：旧 CLI 返回 method-not-found，Host 按未释放处理。
   sessionReleaseUnderDirectory: "v4/session/releaseUnderDirectory",
+  // context 组成查询（上游 v4 A2b/B1-c）：existing-only（会话不在内存回 null），草稿预演。
+  conversationContextComposition: "v4/conversation/contextComposition",
   // 归档会话 header 冷读（specs/v4-session-header-meta.md）：只读、无状态、超时重发安全，
   // 与 usage query 同族。**不激活会话**（不经 getReadOnlyClient），只读持久层——
   // 为 header 兜底读拉起整个 agent 进程是不必要的成本，也违背「观察路径不改 session 生命周期」。
@@ -585,6 +587,8 @@ export const V4_NOTIFICATIONS = {
   // providerRuntimeHeaders 请求的成对取消：形态绑定其触发请求的形态（spec §2.3），
   // 不走上面的 flag。
   interactionProviderRuntimeHeadersCancelled: "v4/interaction/providerRuntimeHeadersCancelled",
+  // context 组成变更（上游 v4 A2b）：只带修订号，消费方按需拉取。
+  conversationContextCompositionChanged: "v4/conversation/contextCompositionChanged",
 } as const;
 
 /** 3.3.6 SSH 历史任务归属证明与 sessions-index 冷种子共享同一有界窗口。 */

@@ -533,6 +533,16 @@ export interface AgentRuntime {
   ): Promise<void>;
   getSessionModelSelection(): ModelSelection | undefined;
   setSessionModelSelection(selection: ModelSelection | undefined): void;
+  /** context 组成查询（上游 v4 A2b）：有效请求组成且模型相同则返回，否则按所查模型预演。 */
+  getContextComposition(input?: {
+    modelSelection?: ModelSelection;
+    traceContext?: TraceContext;
+  }): Promise<import("./context-composition/state.js").ContextCompositionMeasurement | null>;
+  /** context 组成变更订阅（返回取消函数）；换模型等外部变更经 markContextCompositionChanged 作废。 */
+  subscribeContextCompositionChanged(
+    listener: (change: { reason: string }) => void,
+  ): () => void;
+  markContextCompositionChanged(): void;
   getProjectId(): ProjectId;
   ensureSessionPersistedForExternalActivity(
     input: string,

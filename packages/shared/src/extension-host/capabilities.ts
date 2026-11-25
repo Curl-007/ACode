@@ -2,6 +2,9 @@
 // Modified by ACode: brand rename; P1/P2a 能力子集（context/models/workbench/sessions
 // 能力随后批，见 extension-host-port.md §10）。能力表是唯一定义：表里没有的能力就不存在。
 import { z } from "zod";
+import { contextCompositionSchema } from "../acode-protocol-v4/index.js";
+import { generationMetricsSchema } from "./generation.js";
+import { extensionModelListSchema } from "./models.js";
 import { EXTENSION_ERROR_CODES, type ExtensionError } from "./errors.js";
 import { extensionEnvSchema } from "./env.js";
 import { extensionLocalIdSchema } from "./manifest.js";
@@ -24,6 +27,38 @@ export interface CapabilityDef {
 
 /** 键是能力 id `<命名空间>.<名字>`，例如 `context.get`。 */
 export const EXTENSION_CAPABILITIES = {
+  // context 组成（上游 v4 A2b/B1-c）：owner 是 CLI；查询 existing-only，草稿预演。
+  "context.get": {
+    kind: "call",
+    input: z.strictObject({ sessionId: z.string().min(1) }),
+    output: contextCompositionSchema.nullable(),
+    backend: "pump",
+    grant: "none",
+  },
+  // 变更通知只带修订号，扩展按需重新拉取。草稿换模型由 pump 补一条。
+  "context.onDidChange": {
+    kind: "subscribe",
+    input: z.undefined(),
+    output: z.strictObject({ sessionId: z.string().min(1), revision: z.number().int().nonnegative() }),
+    backend: "pump",
+    grant: "none",
+  },
+  // 生成速率：Window Host 聚合，流式估算 + 完成准确值。只统计主轮请求。
+  "models.onDidGenerate": {
+    kind: "subscribe",
+    input: z.undefined(),
+    output: generationMetricsSchema,
+    backend: "pump",
+    grant: "none",
+  },
+  // 与输入框模型选择器同一份视图。
+  "models.list": {
+    kind: "call",
+    input: z.undefined(),
+    output: extensionModelListSchema,
+    backend: "service",
+    grant: "none",
+  },
   // App 环境：Renderer 还没有报告过时抛 host-unavailable。
   "env.get": {
     kind: "call",

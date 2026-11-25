@@ -13,6 +13,8 @@ export * from "./views.js";
 export * from "./settings.js";
 export * from "./capabilities.js";
 export * from "./workbench.js";
+export * from "./models.js";
+export * from "./generation.js";
 export * from "./context.js";
 export * from "./logs.js";
 export * from "./control.js";

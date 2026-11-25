@@ -839,6 +839,14 @@ export interface IACodeAgentService {
   onDynamicConversationTelemetryFact(
     params: ACodeAgentWorkspaceTarget,
   ): Event<ConversationTelemetryFact>;
+  /** context 组成查询（上游 v4 A2b/B1-c）：existing-only，旧 CLI/无运行时回 null。 */
+  getContextComposition(
+    params: import("./contextCompositionClient.js").ACodeAgentContextCompositionParams,
+  ): Promise<import("@acode/shared/acode-protocol-v4").ContextComposition | null>;
+  /** context 组成变更订阅（只带修订号；按工作区键分发）。 */
+  onDynamicContextCompositionChanged(
+    params: ACodeAgentWorkspaceTarget,
+  ): Event<import("@acode/shared/acode-protocol-v4").ContextCompositionChangedEvent>;
   /** 当前窗口全部本地 live task 的 CUA 权限观察；历史、远程与 replayable 不在此事件面。 */
   onDynamicCuaPermissionObservation(): Event<ACodeAgentCuaPermissionObservation>;
   /**
@@ -1008,6 +1016,8 @@ export const IACodeAgentService = createServiceDescriptor<IACodeAgentService>(
       "onDynamicConversationFrame",
       "onDynamicLocalTtftFacts",
       "onDynamicConversationTelemetryFact",
+      "getContextComposition",
+      "onDynamicContextCompositionChanged",
       "onDynamicCuaPermissionObservation",
       "networkCaptureSetEnabledV4",
       "onDynamicNetworkCaptureRecords",
@@ -1145,6 +1155,8 @@ export const IACodeAgentService = createServiceDescriptor<IACodeAgentService>(
       onDynamicConversationFrame: requireSingleParamsObject,
       onDynamicLocalTtftFacts: requireSingleParamsObject,
       onDynamicConversationTelemetryFact: requireSingleParamsObject,
+      getContextComposition: requireSingleParamsObject,
+      onDynamicContextCompositionChanged: requireSingleParamsObject,
       onDynamicCuaPermissionObservation: requireNoArguments,
       networkCaptureSetEnabledV4: requireSingleParamsObject,
       onDynamicNetworkCaptureRecords: requireNoArguments,

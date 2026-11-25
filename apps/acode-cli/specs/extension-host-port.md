@@ -115,5 +115,17 @@ Electron Main
   适配差异：扩展视图用 sandbox iframe + postMessage 桥（B5 换 Main 登记沙箱 <webview>）；
   启动页行复用 ACode 侧栏按钮样式；workbench 报告单窗格；god-component ratchet 未上调。
   测试：ui/test/extensionSlots.test.ts（5 例）全过，ui 全量 1258 过。
-- B1-c（随 A2b）：contextPump + generationPump + models 能力。
+- B1-c（本批，已实施，随 A2b）：contextPump + generationPump + models 能力 + A2b 查询/预演/修订号整链。
+  产品规则：context 组成的唯一 owner 是 CLI（最近请求分解 + 修订号 tracker）；草稿返回预演
+  （不落库、不写历史、不消费一次性提醒、不跑 hooks）；查询 existing-only（会话不在内存回 null）。
+  ACode 适配：预演公告链按 ACode turn-loop 实际产出重写（buildRuntimeContextAnnouncements/
+  buildRequestAnnouncements/baselineCurrentEnvironment/collectSkillsListing 在 ACode 不存在，
+  预览只模拟 turn-loop 真实序列：context 前缀副本 + runtime_mode/output_style 提醒 +
+  tool search 公告 + provider 投影）；automation 派生轮 CronCreate/Update/Delete 不在预演隐藏
+  （预演按普通轮，工具面 = getTools(model)）；app_tool_schemas 恒 0（B5 前）。
+  generationPump 的指标来自 CLI 请求完成事件（无 modelRequestMetrics 遥测通知——no-telemetry，
+  改为 runtime 请求完成监听，指标只含 tokens/时长，不含正文）。
+  models.list 的 owner 是 ModelSelection 服务视图（与输入框模型选择器同一份）。
+  验收：CLI tracker 同轮合并 + 修订号单调；查询请求/预演两相；Host client existing-only；
+  contextPump 草稿换模型补通知；generationPump 无订阅不拉流。
 - B1-d（随 B3）：sessions 能力 + grants 授权 + plugin-api 类型包。

@@ -183,6 +183,11 @@ import {
 } from "../helpers/project-memory-extraction.js";
 import { installAutoResumeRuntimeMethods } from "../auto-resume/runtime-api.js";
 import { installTeamWakeRuntimeMethods } from "../team-wake/runtime-api.js";
+import {
+  getContextComposition,
+  markContextCompositionChanged,
+  subscribeContextCompositionChanged,
+} from "../context-composition/index.js";
 
 type AgentRuntimeConstructor = { prototype: object };
 
@@ -288,6 +293,9 @@ export function installAgentRuntimeMethods(ctor: AgentRuntimeConstructor): void 
   proto.logModelRequestSteeringContext = logModelRequestSteeringContext;
   proto.buildModelMessageTailDiagnostics = buildModelMessageTailDiagnostics;
   proto.buildContextUsageSnapshot = buildContextUsageSnapshot;
+  proto.getContextComposition = getContextComposition;
+  proto.subscribeContextCompositionChanged = subscribeContextCompositionChanged;
+  proto.markContextCompositionChanged = markContextCompositionChanged;
   proto.buildContextUsageBreakdownFromSnapshot = buildContextUsageBreakdownFromSnapshot;
   proto.buildContextUsageCategory = buildContextUsageCategory;
   proto.buildToolUsageDetail = buildToolUsageDetail;

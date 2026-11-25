@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- 存量基线豁免:该文件先于 CLI lint 门禁建立即超限(根 lint 的 ignorePatterns 排除 apps/acode-cli,turbo lint 因此从未变绿)。头注豁免以恢复门禁信号;拆分重构超出本批范围。 */
 import { measureSessionData, purgeSessionData } from "./session-data/index.js";
 import { releaseSessionsUnderDirectory } from "./session-release.js";
+import { getConversationContextComposition, subscribeSessionContextComposition } from "./context-composition/index.js";
 import { acodePluginsCancelOperationParamsSchema, LEGACY_SURVIVOR_METHODS} from "@acode/shared";
 import { v4WorkspaceCancelGenerateTextParamsSchema, V4_METHODS, V4_NOTIFICATIONS, parseConversationTopic, parseSessionsIndexTopic, parseWorkspaceConfigTopic, type V4Method } from "@acode/shared/acode-protocol-v4";
 import type { BrowserControlPort } from "@acode/contracts";
@@ -751,6 +752,8 @@ export class ACodeProtocolAgentServer {
       // 受管 worktree 卸载前的驻留会话释放（上游 v4 A1）：busy 整批不释放。
       case V4_METHODS.sessionReleaseUnderDirectory:
         return await releaseSessionsUnderDirectory(this.context, request.params);
+      case V4_METHODS.conversationContextComposition:
+        return await getConversationContextComposition(this.context, request.params);
       case V4_METHODS.command:
         return this.requireV4Gateway().handleCommand(request.params);
       case V4_METHODS.commandsQuery:

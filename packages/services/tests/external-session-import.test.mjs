@@ -574,7 +574,7 @@ test("importExternalSessions: 落库 + 幂等跳过（同 sourceSessionId 二次
         codexAgent("幂等测试回答"),
       ]);
       setDataBaseDir(root);
-      const taskIndexRepo = new TaskIndexRepo(join(root, "tasks.sqlite"));
+      const taskIndexRepo = new TaskIndexRepo(undefined, undefined, join(root, "tasks.sqlite"));
       try {
         const first = await importExternalSessions({
           source: "openai-codex",
@@ -624,7 +624,7 @@ test("importExternalSessions: 损坏会话逐条隔离，好会话照常导入",
       ]);
       // 损坏 rollout：sourceSessionId 不存在 → failed。
       setDataBaseDir(root);
-      const taskIndexRepo = new TaskIndexRepo(join(root, "tasks.sqlite"));
+      const taskIndexRepo = new TaskIndexRepo(undefined, undefined, join(root, "tasks.sqlite"));
       try {
         const result = await importExternalSessions({
           source: "openai-codex",
@@ -738,7 +738,7 @@ test("importClaudeSessions: 缺省与显式 claude-code 行为一致，新来源
   mkdirSync(ws, { recursive: true });
   const fake = buildFakeAgentService();
   setDataBaseDir(root);
-  const taskIndexRepo = new TaskIndexRepo(join(root, "tasks.sqlite"));
+  const taskIndexRepo = new TaskIndexRepo(undefined, undefined, join(root, "tasks.sqlite"));
   const disposable = () => ({ dispose() {} });
   const service = createACodeTaskServiceAdapter({
     taskIndexRepo,
@@ -896,7 +896,7 @@ test("F4: cwd 与过滤 workspacePath 不一致 → skip(workspace-mismatch)；�
           messages: [{ role: "user", timestamp: T0, message: { parts: [{ text: "F4 gemini 回退" }] } }],
         });
         setDataBaseDir(root);
-        const taskIndexRepo = new TaskIndexRepo(join(root, "tasks.sqlite"));
+        const taskIndexRepo = new TaskIndexRepo(undefined, undefined, join(root, "tasks.sqlite"));
         try {
           const mismatch = await importExternalSessions({
             source: "openai-codex",
@@ -974,7 +974,7 @@ test("F5: 幂等键不含 cwd——同 session 跨 cwd 只导入一份", async (
       );
 
       setDataBaseDir(root);
-      const taskIndexRepo = new TaskIndexRepo(join(root, "tasks.sqlite"));
+      const taskIndexRepo = new TaskIndexRepo(undefined, undefined, join(root, "tasks.sqlite"));
       try {
         const first = await importExternalSessions({
           source: "openai-codex",
@@ -1021,7 +1021,7 @@ test("F6: 已删除任务重导入 → 恢复（重新可见），不是 skip", 
         codexAgent("F6 恢复语义回答"),
       ]);
       setDataBaseDir(root);
-      const taskIndexRepo = new TaskIndexRepo(join(root, "tasks.sqlite"));
+      const taskIndexRepo = new TaskIndexRepo(undefined, undefined, join(root, "tasks.sqlite"));
       try {
         const first = await importExternalSessions({
           source: "openai-codex",

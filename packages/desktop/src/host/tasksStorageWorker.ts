@@ -1,6 +1,6 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { z } from "zod";
-import { prepareTasksIndexStorage } from "@acode/services/storage-startup";
+import { prepareTasksIndexStorage, createSettingService } from "@acode/services/storage-startup";
 import {
   classifyDatabaseStartupError,
   databaseStartupErrorDetails,
@@ -12,8 +12,12 @@ const data = z
   .strict()
   .parse(workerData);
 try {
-  await prepareTasksIndexStorage(data.path, (phase, migration) =>
-    parentPort?.postMessage({ type: "progress", phase, migration }),
+  // Worker 必须携带旧设置完成项目首次迁移（上游 v4 B2），否则后续 Host 只能看到空项目种子。
+  const settings = await createSettingService().get();
+  await prepareTasksIndexStorage(
+    data.path,
+    (phase, migration) => parentPort?.postMessage({ type: "progress", phase, migration }),
+    settings,
   );
   parentPort?.postMessage({ type: "done" });
 } catch (error) {

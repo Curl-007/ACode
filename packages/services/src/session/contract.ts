@@ -71,7 +71,9 @@ export {
   DISPATCH_RETRY_BASE_MS,
   DISPATCH_RETRY_CAP_MS,
   computeRetryAt,
+  pauseAutomationsForArchivedTask,
 } from "./automationRepo.js";
+
 export { AutomationService, InvalidCronExprError } from "./automationService.js";
 // 手动触发 automation 的拒绝语义与上下文（消费方需据此区分「用户触发被拒」与其它失败）。
 export {

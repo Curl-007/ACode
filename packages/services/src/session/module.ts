@@ -12,7 +12,7 @@
  */
 export const sessionModule = {
   id: "session",
-  requires: ["provider", "rpc", "services", "shared"],
+  requires: ["provider", "rpc", "services", "shared", "project-storage"],
   provides: ["session-task-services"],
   // contract.ts 已注册为公开入口（2026-10-27 迁移完成）：消费方一律经契约面导入，
   // deep-import 对本模块强校验；剩余 15 条写入/装配边由 internalEdgeAllowlist 逐条登记

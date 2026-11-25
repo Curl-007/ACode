@@ -20,7 +20,10 @@ import type {
   ACodeTaskListQuery,
   ACodeTaskListResult,
 } from "#src/session/acodeTaskListTypes.js";
-import { getTasksIndexDatabasePath } from "#src/paths.js";
+import { getACodeDataRootDir, getTasksIndexDatabasePath } from "#src/paths.js";
+import { projectStorage, type ProjectMigrationContext } from "#src/project-storage/index.js";
+import { createServiceLogger } from "#src/logger/serviceLogger.js";
+import { join } from "node:path";
 import { runTasksDatabaseMigrations } from "#src/session/tasksDatabase/migrations.js";
 import type { TaskIndexStatePatch } from "#src/session/task-index/taskIndexRows.js";
 import { workspaceKey } from "#src/session/task-index/taskGrouping.js";
@@ -70,6 +73,10 @@ type DatabaseSyncInstance = InstanceType<typeof DatabaseSync>;
 
 export class TaskIndexRepo {
   constructor(
+    // 上游 v4 B2 移植：首次项目迁移需要旧 settings；Host 装配层可注入持库身份。
+    // 既有调用点缺省兼容（无 settings 时不推断项目，历史任务按唯一 root 归位）。
+    private readonly migrationSettings?: ProjectMigrationContext["settings"],
+    private readonly storageHostId?: string,
     private readonly startupDbPath?: string,
     private readonly startupBusyTimeoutMs = 5000,
   ) {}
@@ -120,8 +127,18 @@ export class TaskIndexRepo {
       this.db.exec("PRAGMA synchronous = NORMAL");
     }
     // Worker 已完成该路径的原始准备，业务连接不再重复全表修复。
+    if (!isTasksStoragePrepared(path, this.db)) {
+      if (!isTasksStorageMigrated(path, this.db)) runTasksDatabaseMigrations(this.db);
+    }
+    // 项目组织态迁移（上游 v4 B2）：独立 schema_migration 账本，幂等；
+    // prepared 短路只豁免原始 runner，项目账本每次连接仍按 checksum 复核。
+    await projectStorage.migrate(this.getDatabase(), {
+      settings: this.migrationSettings,
+      hostId: this.storageHostId,
+      backupDirectories: [join(getACodeDataRootDir(), "backup")],
+      warn: (message, details) => createServiceLogger("project-migration").warn(message, details),
+    });
     if (isTasksStoragePrepared(path, this.db)) return;
-    if (!isTasksStorageMigrated(path, this.db)) runTasksDatabaseMigrations(this.db);
     backfillOffPeakTaskMarkers(this.getDatabase());
     backfillOffPeakGroupMemberships(this.getDatabase());
     cleanupDeletedTaskGroupingReferences(this.getDatabase());

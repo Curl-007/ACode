@@ -28,3 +28,7 @@ export {
   AutomationCreateLimitError,
   computeRetryAt,
 } from "#src/session/automation/automationDispatchPolicy.js";
+
+// 在调用方的归档事务内暂停全部绑定任务，不撤销已认领轮次或改变终态（上游 v4 B2 移植，
+// project-storage archiveInactive 消费；与 Repo 实例无关，共用调用方连接）。
+export { pauseAutomationsForArchivedTask } from "#src/session/automation/automationArchivePause.js";

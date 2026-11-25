@@ -1379,6 +1379,11 @@ export function createLocalServices(options: {
    * 设置页不显示「内置技能」分组，按缺省姿态降级。
    */
   bundledSkillsRoot?: string;
+  /**
+   * 持库 Host 身份（上游 v4 B2）：Source Server 等非 local 持库宿主注入；
+   * 缺省 local。项目组织态迁移与远程单目录合同按它判定。
+   */
+  projectStorageHostId?: string;
 }): ServiceCollection {
   const isDesktopAttachedRemote = options?.serviceAuthorityMode === "desktop-attached-remote";
   // host / remote server 以前直接沿用当前进程环境启动后续服务。
@@ -1463,7 +1468,7 @@ export function createLocalServices(options: {
   const systemService = createSystemService();
   // onboarding 资格与任务列表共用同一份全局 tasks-index；repo 懒加载数据库，提前构造不会
   // 增加启动 I/O，后续 session syncer 也继续复用这一实例。
-  const taskIndexRepo = new TaskIndexRepo();
+  const taskIndexRepo = new TaskIndexRepo(undefined, options?.projectStorageHostId);
   // onboarding 完成记录：userId 由登录态补全（apikey/未登录为 null）。
   const onboardingRecordService = createOnboardingRecordService({
     loadUserId: async () => (await oauthCredentialRepo.loadActiveUserProfile())?.id ?? null,

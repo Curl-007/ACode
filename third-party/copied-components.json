@@ -666,5 +666,30 @@
       "apps/acode-cli/packages/core/tests/guarded-subagent.test.ts",
       "apps/acode-cli/packages/core/tests/guarded-user-interaction.test.ts"
     ]
+  },
+  {
+    "id": "ZCode project storage and sqlite migrations",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B2-a per user ruling 'upstream is authoritative'. shared/sqlite-migrations module (681 lines: checksum-frozen ledger, table-level backup with volume fallback, single-transaction runner, restore) and services/project-storage (2080 lines: hosts/projects/project_roots schema, settings-seeded first migration, handoff bitmap, fork inheritance, creation receipts, remote single-root contract, worktree placement columns) ported with brand rename. ACode deviations: settings Pick narrowed (no sourceServers/connectionProfiles; migrateConnectionHosts stubbed empty), tasksDatabase stays in session module (existing boundary), project-repository split into helpers/purge/reservations leaves (400-line gate), TaskIndexRepo constructor extended to upstream 4-arg shape with settings injection through storage worker, session contract forwards automation pause; startup-entry deep-imports registered in internalEdgeAllowlist (contract forwarding would cycle). Migration IDs kept upstream (0005_projects..0010_task_worktree_root) in a separate schema_migration ledger; ACode tasks ledger 0001-0004 untouched. Upstream has no repository unit tests (desktop E2E only); node:test suites authored for storage semantics and migration port. Spec: packages/services/specs/project-storage-port.md.",
+    "roots": [
+      "packages/shared/src/sqlite-migrations",
+      "packages/services/src/project-storage"
+    ],
+    "scope": "sqlite-migrations module and project-storage directory. Wiring edits in shared remote-workspace-identity (host identity helpers), services automationRepo facade/automationArchivePause leaf, session contract/module/taskIndexRepo/tasksDatabase startup, storage-startup, node.ts options and desktop tasksStorageWorker are ACode integration seams; test suites are ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/services/src/project-storage/contract.ts",
+      "packages/services/src/project-storage/migrate-projects.ts",
+      "packages/services/src/project-storage/project-repository.ts",
+      "packages/services/src/project-storage/project-repository-helpers.ts",
+      "packages/services/src/project-storage/project-purge.ts",
+      "packages/services/src/project-storage/project-reservations.ts",
+      "packages/services/src/project-storage/startup-entry.ts",
+      "packages/services/src/project-storage/module.ts"
+    ]
   }
 ]

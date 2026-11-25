@@ -78,7 +78,10 @@ modules:
     roots: [packages/services/src/session]
     managed: true
     owner: conversation
-    requires: [provider, rpc, services, shared]
+    # project-storage（上游 v4 B2）：taskIndexRepo.initialize 调 projectStorage.migrate；
+    # project-storage 反向只经 session/contract.ts 消费 automation pause 与启动编排（无环：
+    # contract 是纯转发面，不 import project-storage）。
+    requires: [provider, rpc, services, shared, project-storage]
     # 迁移完成（2026-10-27）：contract.ts 覆盖全部**消费方**符号并注册为 publicEntrypoints，
     # session 转为常规 deep-import 强校验。**同时修复一处 resolver 盲区**：此前 checker 只解析
     # tsconfig paths 与 package.json exports，不解析 package.json imports 字段，故 `#src/*`
@@ -119,6 +122,10 @@ modules:
       - { from: "packages/services/src/acode-agent/acodeTaskServiceAdapter.ts", to: "packages/services/src/session/external-import/types.ts" }
       - { from: "packages/services/src/storage-startup.ts", to: "packages/services/src/session/tasksDatabase/startup.ts" }
       - { from: "packages/services/src/storage-startup.ts", to: "packages/services/src/session/tasksDatabase/prepared.ts" }
+      # project-storage startup-entry（上游 v4 B2）：存储启动编排装配面，与 storage-startup 同款；
+      # 经 contract 转发会成环（startup→taskIndexRepo→project-storage→contract）。
+      - { from: "packages/services/src/project-storage/startup-entry.ts", to: "packages/services/src/session/tasksDatabase/startup.ts" }
+      - { from: "packages/services/src/project-storage/startup-entry.ts", to: "packages/services/src/session/tasksDatabase/prepared.ts" }
       - { from: "packages/services/src/acode-session/acodeSessionService.ts", to: "packages/services/src/session/mcpWorkspaceScope.ts" }
       - { from: "packages/services/src/index.ts", to: "packages/services/src/session/acodeTaskService.ts" }
       - { from: "packages/services/src/index.ts", to: "packages/services/src/session/automationCronValidation.ts" }
@@ -233,6 +240,32 @@ modules:
       [packages/model-option-map/src/contract.ts, packages/model-option-map/src/index.ts]
     layers: { domain: "." }
     layerOrder: [domain]
+  # project-storage：Host 项目组织态持久化（上游 v4 移植 B2-a，
+  # packages/services/specs/project-storage-port.md）。tasksDatabase 仍归 session 模块
+  #（ACode 既有边界，不随上游合并 roots）；本模块只含 project-storage 目录。
+  - id: project-storage
+    roots: [packages/services/src/project-storage]
+    managed: true
+    owner: conversation
+    requires: [shared, sqlite-migrations, services, session]
+    publicEntrypoints:
+      - packages/services/src/project-storage/index.ts
+      - packages/services/src/project-storage/contract.ts
+      - packages/services/src/project-storage/startup-entry.ts
+    layers: { adapters: "." }
+    layerOrder: [adapters]
+  # sqlite-migrations：版本化 SQLite 迁移公共端口（上游 v4 移植 B2-a，
+  # packages/services/specs/project-storage-port.md）。checksum 冻结 + 表级备份 + 单事务。
+  - id: sqlite-migrations
+    roots: [packages/shared/src/sqlite-migrations]
+    managed: true
+    owner: persistence
+    requires: []
+    publicEntrypoints:
+      - packages/shared/src/sqlite-migrations/index.ts
+      - packages/shared/src/sqlite-migrations/contract.ts
+    layers: { adapters: "." }
+    layerOrder: [adapters]
   # design-runtime：内置浏览器设计模式注入页面的运行时（上游 v4 移植 C4，
   # packages/ui/specs/browser-design-mode-port.md）。纯 TS 包：页面脚本经 .toString()
   # 序列化注入 guest，宿主侧只有解析/纯函数与 parse5 源码改写；无 React、无宿主依赖。

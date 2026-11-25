@@ -1,8 +1,8 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
 // Modified by ACode: brand rename；B1-d 会话能力处理函数。读/写都经 sessionsBackend
-// （与模型的会话控制工具同一份 facade）；订阅类能力（列表泵、会话镜像、行分页）与
-// 回答审批/切换模式本批显式 unavailable，待连接镜像与 pendingInteractions 回写通道接入后
-// 再打开——绝不用假事件或假成功占位。
+// （与模型的会话控制工具同一份 facade）；订阅类能力与行分页经 sessionReads（连接镜像，
+// §17.5）。回答审批/切换模式要 CLI 的 pendingInteractions 回写通道，本批仍显式 unavailable——
+// 绝不用假事件或假成功占位。
 import type { AppSessionControl, AppTrustedContext } from "@acode/session-control/contracts";
 import {
   ExtensionError,
@@ -13,9 +13,9 @@ import {
 } from "@acode/shared/extension-host";
 import type { CapabilityCallContext, CapabilitySubscription } from "#src/extensions/capabilityTypes.js";
 import type { SessionsBackend, SessionAuditDetails } from "#src/extensions/sessionsBackend.js";
-import type { SessionListPump } from "#src/extensions/sessionListPump.js";
+import type { SessionReads } from "#src/extensions/sessionReads.js";
 
-/** 订阅类与行分页会话能力：本批未接连接镜像，统一以 unavailable 结束（不伪造事件）。 */
+/** 会话读连接缺席时，订阅类与行分页会话能力统一以 unavailable 结束（不伪造事件）。 */
 const PROJECTION_UNAVAILABLE = "session projections are not available in this build";
 /** 回答审批与切换权限模式要 CLI 的 pendingInteractions 回写通道；本批未接。 */
 const INTERACTION_UNAVAILABLE = "interaction answers are not available in this build";
@@ -73,12 +73,13 @@ interface SessionCallOptions {
 
 export function createSessionCapabilityHandlers(deps: {
   sessions: SessionsBackend;
-  /** B1-d 剩余批：会话列表泵；缺席时列表订阅显式 unavailable。 */
-  listPump?: SessionListPump;
+  /** B1-d 会话读连接：列表泵、按会话共享的镜像与 readRows；缺席时显式 unavailable。 */
+  reads?: SessionReads;
 }): SessionCapabilityHandlers {
   const projectionUnavailable = () => {
     throw new ExtensionError("unavailable", PROJECTION_UNAVAILABLE);
   };
+  const reads = deps.reads;
   const interactionUnavailable = () => {
     throw new ExtensionError("unavailable", INTERACTION_UNAVAILABLE);
   };
@@ -115,13 +116,15 @@ export function createSessionCapabilityHandlers(deps: {
     "sessions.waitSessions": handler("sessions.waitSessions", (ctx, control, input) =>
       control.waitSessions(ctx, input),
     ),
-    "sessions.readRows": projectionUnavailable,
-    "sessions.onDidChangeList": deps.listPump
-      ? (pluginId: string) => deps.listPump!.subscribe(pluginId)
+    "sessions.readRows": reads ? reads.readRows : projectionUnavailable,
+    "sessions.onDidChangeList": reads ? reads.onDidChangeList : projectionUnavailable,
+    "sessions.onDidChangeConversation": reads
+      ? reads.onDidChangeConversation
       : projectionUnavailable,
-    "sessions.onDidChangeConversation": projectionUnavailable,
-    "sessions.onDidChangeRows": projectionUnavailable,
-    "sessions.onDidChangeInteractions": projectionUnavailable,
+    "sessions.onDidChangeRows": reads ? reads.onDidChangeRows : projectionUnavailable,
+    "sessions.onDidChangeInteractions": reads
+      ? reads.onDidChangeInteractions
+      : projectionUnavailable,
     "sessions.resolveInteraction": interactionUnavailable,
     "sessions.setPermissionMode": interactionUnavailable,
     "sessions.createSession": handler("sessions.createSession", (ctx, control, input) =>

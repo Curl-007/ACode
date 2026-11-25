@@ -20,8 +20,6 @@ import {
 import {
   EXTENSION_HOST_CHANNEL,
   EXTENSION_WINDOW_CHANNEL,
-  applyContributionMessage,
-  contributionMessageSchema,
   resolvedScopeSchema,
   viewRequestInputSchema,
   type ContributionSnapshot,
@@ -47,6 +45,7 @@ import {
 } from "#src/extensions/windowHostStaticInventory.js";
 import type { GrantsStore } from "#src/extensions/grantsStore.js";
 import { createExtensionBackends } from "#src/extensions/windowHostExtensionsBackends.js";
+import { subscribeContributions } from "#src/extensions/windowHostContributions.js";
 import type { ExtensionsContributionsMessage, IExtensionsService } from "#src/extensions/contract.js";
 import { createExtensionsService } from "#src/extensions/extensionsService.js";
 import { createExtensionGrantsService } from "#src/extensions/grants/service.js";
@@ -62,6 +61,8 @@ export interface WindowHostExtensionsDeps {
   pluginManagement: Pick<IPluginManagementService, "listPlugins" | "configurePlugin">;
   /** 数据泵的来源（上游 v4 B1-c）：context 组成与生成速率都由 CLI 产生。 */
   agent: Pick<IACodeAgentService, "getContextComposition" | "onDynamicContextCompositionChanged" | "onDynamicConversationTelemetryFact">;
+  /** 会话读连接的底座（§17.5）：完整 agent 面，只在本进程内传递；缺省时读类能力 unavailable。 */
+  sessionAgent?: IACodeAgentService;
   /** 能力 models.list 的来源（与输入框模型选择器同一份视图）；缺省时报 unavailable。 */
   modelSelection?: Pick<IModelSelectionService, "getView">;
   /** 读用户级插件清单用的本地目录（与 Agent 的 fallback cwd 同源）。 */
@@ -137,6 +138,7 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     {
       pluginManagement: deps.pluginManagement,
       agent: deps.agent,
+      ...(deps.sessionAgent ? { sessionAgent: deps.sessionAgent } : {}),
       modelSelection: deps.modelSelection,
       inventoryWorkspacePath: deps.inventoryWorkspacePath,
       appControl: deps.appControl,
@@ -152,7 +154,8 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
         connection ? { gen: connection.gen, host: connection.host } : null,
     },
   );
-  const { workbench, env, views, settings, grants, drafts, grantRequests, notifications, handlers } = backends;
+  const { workbench, env, views, settings, grants, drafts, grantRequests, notifications, reads, handlers } =
+    backends;
 
   const detach = (reason: string) => {
     const current = connection;
@@ -160,6 +163,8 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     connection = null;
     // 视图实例属于这一代扩展进程：一并作废，标签页按新代际重建。
     views.detach();
+    // 会话读连接的订阅也属于这一代：先清登记（一次性读取以 cancelled 结束）再释放作用域。
+    reads.detach();
     current.subscription.dispose();
     current.server.dispose();
     current.client.dispose();
@@ -257,26 +262,16 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
     const host = ProxyChannel.toService<IExtensionHostChannel>(
       client.getChannel(EXTENSION_HOST_CHANNEL),
     );
-    const subscription = host.onDynamicContributions(undefined)((raw) => {
-      if (connection?.gen !== gen) return;
-      const parsed = contributionMessageSchema.safeParse(raw);
-      if (!parsed.success) {
-        logger.warn(undefined, `dropped an invalid contribution message gen=${gen}`);
-        return;
-      }
-      const next = applyContributionMessage(snapshot, parsed.data);
-      if (!next) {
-        logger.debug(undefined, `dropped a stale contribution message gen=${gen}`);
-        return;
-      }
-      snapshot = next;
-      if (parsed.data.kind === "snapshot") {
-        logger.info(
-          undefined,
-          `contributions snapshot gen=${next.gen} rev=${next.rev} extensions=${next.extensions.length}`,
-        );
-      }
-      contributions.fire(parsed.data);
+    const subscription = subscribeContributions({
+      host,
+      gen,
+      currentGen: () => (connection ? connection.gen : null),
+      snapshot: () => snapshot,
+      setSnapshot: (next) => {
+        snapshot = next;
+      },
+      fire: (message) => contributions.fire(message),
+      logger,
     });
     connection = { gen, protocol, server, client, host, subscription };
     views.attach(gen, host);
@@ -373,6 +368,7 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
       grants.dispose();
       detach("window host disposed");
       views.dispose();
+      reads.dispose();
       drafts.dispose();
       grantRequests.dispose();
       notifications.dispose();

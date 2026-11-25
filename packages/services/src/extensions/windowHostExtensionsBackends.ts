@@ -24,10 +24,8 @@ import { createSessionCapabilityHandlers } from "#src/extensions/capabilitySessi
 import { createAuditLog, type AuditLog } from "#src/extensions/auditLog.js";
 import { createGrantsStore, type GrantsStore } from "#src/extensions/grantsStore.js";
 import { createExtensionDraftRelay, type ExtensionDraftRelay } from "#src/extensions/draftRelay.js";
-import {
-  createSessionListPump,
-  type ExtensionTaskRowsSource,
-} from "#src/extensions/sessionListPump.js";
+import { createSessionReads, type SessionReads } from "#src/extensions/sessionReads.js";
+import type { ExtensionTaskRowsSource } from "#src/extensions/sessionListPump.js";
 import {
   createGrantRequestRelay,
   type GrantRequestRelay,
@@ -50,6 +48,8 @@ export interface ExtensionBackendsDeps {
   extensionsDataDir: string;
   /** B1-d 剩余批：会话列表泵的来源（控制器任务投影）；缺省时列表订阅 unavailable。 */
   taskRows?: ExtensionTaskRowsSource;
+  /** 会话读连接的底座（§17.5）：只在本进程内传递；缺省时读类会话能力显式 unavailable。 */
+  sessionAgent?: IACodeAgentService;
   /** 本机 source server id（列表行引用用）。 */
   localSourceServerId(): string | undefined;
   /** 当前连接的扩展进程代际；没有连接时为 null。 */
@@ -68,6 +68,8 @@ export interface ExtensionBackends {
   grantRequests: GrantRequestRelay;
   notifications: NotificationRelay;
   sessions: SessionsBackend & { abortPluginAll(pluginIds: readonly string[]): void };
+  /** 会话读连接（§17.5）：换代时由门面 detach。 */
+  reads: SessionReads;
   handlers: CapabilityHandlerMap;
 }
 
@@ -123,6 +125,15 @@ export function createExtensionBackends(
       for (const pluginId of pluginIds) sessions.abortPlugin(pluginId);
     },
   });
+  // 会话读连接（§17.5）：列表泵、按会话共享的镜像与 readRows；连接作用域跟扩展进程代际走。
+  const reads = createSessionReads({
+    agent: deps.sessionAgent,
+    sessions,
+    taskRows: deps.taskRows,
+    localSourceServerId: deps.localSourceServerId,
+    currentGen: deps.currentGen,
+    logger: deps.logger,
+  });
   // workbench.startDraft 的 Renderer 中继（B1-d 剩余批）：没有窗口在听时直接 host-unavailable。
   const drafts = createExtensionDraftRelay({ logger: deps.logger });
   // grants.request 与 notifications.show 的 Renderer 中继（B1-d 剩余批）：
@@ -144,11 +155,7 @@ export function createExtensionBackends(
     context: contextPump,
     generation: generationPump,
     models,
-    sessions: createSessionCapabilityHandlers({
-      sessions,
-      // 列表泵的来源由 Host 注入（控制器任务投影）；没有注入时列表订阅显式 unavailable。
-      ...(deps.taskRows ? { listPump: createSessionListPump({ taskRows: deps.taskRows, localSourceServerId: deps.localSourceServerId, logger: deps.logger }) } : {}),
-    }),
+    sessions: createSessionCapabilityHandlers({ sessions, reads }),
     drafts,
     grantRequests,
     notifications,
@@ -164,6 +171,7 @@ export function createExtensionBackends(
     grantRequests,
     notifications,
     sessions: withAbortAll,
+    reads,
     handlers,
   };
 }

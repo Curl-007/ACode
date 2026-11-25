@@ -2600,6 +2600,8 @@ export function createLocalServices(options: {
           configurePlugin: (params) => acodeAgentService.configurePlugin(params),
         },
         agent: acodeAgentService,
+        // 会话读连接的底座（§17.5）：完整 agent 面，只在本进程内传递。
+        sessionAgent: acodeAgentService,
         modelSelection: providerRuntime.modelSelection,
         inventoryWorkspacePath:
           options.acodeAgentSpawnFallbackCwd ?? resolveAppConfigDir(),

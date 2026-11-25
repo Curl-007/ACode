@@ -158,8 +158,8 @@ Electron Main
     `packages/plugin-api/test/version.test.ts`（2 例）、
     `packages/services/test/extensionDraftRelay.test.ts`（5 例）、
     `packages/services/test/extensionWorkbenchCapabilities.test.ts`（5 例）。
-  - **仍未落**：会话镜像（`sessions.onDidChangeConversation`/`onDidChangeRows`/
-    `onDidChangeInteractions`/`readRows`）与交互回写仍显式 `unavailable`。
+  - **仍未落**：`sessions.resolveInteraction`/`sessions.setPermissionMode` 与
+    `settings.update` 仍显式 `unavailable`（要 CLI 的 pendingInteractions 回写通道）。
 - B1-d 会话列表泵（2026-11-26 落地）：
   - `sessionListPump.ts`：有列表订阅者时才订阅 Window Host 控制器的任务投影，最后一个退订即退订。
     首帧整份 `snapshot`（`rev` 不变），之后每次投影回调把行映射成列表行 v1 并按行比较，
@@ -173,6 +173,23 @@ Electron Main
     与侧栏、手机同一份投影），经 `extensionWindowBridge.taskRows` 进 services；没注入时
     列表订阅显式 `unavailable`。
   - 验收：`packages/services/test/extensionSessionListPump.test.ts`（5 例）。
+- B1-d 会话读连接（2026-11-26 落地，`sessionReads*.ts` 四份）：
+  - 插件是与手机同级的客户端，读走自己的连接作用域（`extension-host:<gen>`，
+    `web-remote-replayable`），连接跟扩展进程代际走；detach 时 scope.dispose() 全部退订。
+  - **镜像按会话共享**（全局 ≤ `MAX_SESSION_MIRRORS` 32，每插件不同会话 ≤
+    `MAX_SESSION_SUBSCRIPTIONS_PER_PLUGIN` 8，超限 `limit-exceeded`）：snapshot → `reset`
+    整窗；deltas → `applyConversationDeltas` 后的整行 `rows`；`row.removed` → 整窗 `reset`；
+    序号断档或组装故障 → `forceSnapshot` 重同步。单事件超 `SESSION_EVENT_MAX_BYTES` 改推
+    `stale`，镜像超 `SESSION_MIRROR_MAX_BYTES` 从最旧行裁剪（仍可经 readRows 读到）。
+  - 会话状态只推 `logEpoch/revision/phase` 变化；交互只推模式与可回答交互（`permission`/
+    `userInput`）变化，流式期间修订号变化不重复推。`readRows` 走 `conversationRowsRangeV4`
+    游标分页，失败只给 `unavailable`（不带路径）。
+  - 目标解析经 facade `readSession(view:"summary")`（与模型工具同一份授权），只接受本机
+    `sourceServerId` 的会话，否则 `forbidden`；交互类另要 `controlScope`（插件项目范围）。
+  - ACode 差异：v4 没有 per-session lifecycle topic，故没有上游的 `detached` 相位——会话停止
+    时订阅以 `unavailable` 收敛，runtime restart 时该工作区镜像重订（首事件是 `reset`）。
+  - 验收：`packages/services/test/extensionSessionReads.test.ts`（6 例）、
+    `extensionSessionReadsLimits.test.ts`（4 例）。
 
 ## 10. B5 MCP Apps 沙箱（分阶段）
 

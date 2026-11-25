@@ -127,10 +127,8 @@ export function createCapabilityHandlers(backends: CapabilityBackends): Capabili
     ...backends.sessions,
     "settings.get": (_input, call) => backends.settings.get(call.pluginId),
     "settings.onDidChange": (_input, call) => backends.settings.onDidChange(call.pluginId),
-    // settings.update 仍明确 unavailable（要 Renderer 侧设置写入面与用户配置校验链）。
-    "settings.update": async () => {
-      throw new ExtensionError("unavailable", "settings updates are not available in this build");
-    },
+    // 只写调用方自己的插件（§18.1 H1）：插件 id 同样来自网关。
+    "settings.update": (input, call) => backends.settings.update(call.pluginId, input),
     // 只问调用方自己的插件：插件 id 来自网关，入参里没有。
     "grants.request": (_input, call) => backends.grantRequests.request(call.pluginId),
     // 网关已查 notifications 档位；插件 id 来自网关。

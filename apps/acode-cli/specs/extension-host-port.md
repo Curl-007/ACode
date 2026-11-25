@@ -158,8 +158,8 @@ Electron Main
     `packages/plugin-api/test/version.test.ts`（2 例）、
     `packages/services/test/extensionDraftRelay.test.ts`（5 例）、
     `packages/services/test/extensionWorkbenchCapabilities.test.ts`（5 例）。
-  - **仍未落**：`sessions.resolveInteraction`/`sessions.setPermissionMode` 与
-    `settings.update` 仍显式 `unavailable`（要 CLI 的 pendingInteractions 回写通道）。
+  - **仍未落**：`sessions.resolveInteraction`/`sessions.setPermissionMode` 仍显式
+    `unavailable`（要 CLI 的 pendingInteractions 回写通道）。
 - B1-d 会话列表泵（2026-11-26 落地）：
   - `sessionListPump.ts`：有列表订阅者时才订阅 Window Host 控制器的任务投影，最后一个退订即退订。
     首帧整份 `snapshot`（`rev` 不变），之后每次投影回调把行映射成列表行 v1 并按行比较，
@@ -201,3 +201,12 @@ Electron Main
 - **B5-b（未落）**：main 侧沙箱（pluginSandbox registry/protocol/guestPolicy/permissionGate/csp）、
   host 侧 pluginSandbox 端口、renderer 沙箱页与 widget 状态通道、gen-ui 服务与 UI 组件。
   这些依赖 Electron `<webview>` 与 MessageChannel 生命周期，需独立立项按上游逐文件移植。
+
+## B1-d settings.update（2026-11-26 落地）
+
+- 只写调用方自己的插件：插件 id 由网关注入，入参里没有（§18.1 H1）。
+- 键必须在本插件的 `userConfig` 里，否则 `invalid-input`（报错只列键名，不带值）；
+  值类型按选项类型校验（number → 数字、boolean → 布尔、其余 → 字符串）。
+- 写入经 `configurePlugin` 的 user scope，与设置页保存同一条路径；成功信号触发
+  `settings.onDidChange`。写失败报 `internal`，消息只带插件 id。
+- 验收：`packages/services/test/extensionSettingsUpdate.test.ts`（5 例）。

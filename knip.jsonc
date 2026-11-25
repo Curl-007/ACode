@@ -139,6 +139,7 @@
         "src/bots/topicContinuation.ts",
         "src/bots/taskStreamHub.ts",
         "src/bots/topicResource.ts",
+        "src/bots/topicPreparationState.ts",
         // B5-b Gen UI 服务：模块清单与 node 入口。
         "src/gen-ui/module.ts",
         "src/gen-ui/node.ts",

@@ -83,10 +83,22 @@ messageId/chatId/threadId 与授权目标不一致或已删除 → 失败；下�
   存在既有依赖环，加字段会成环）；contracts 侧只声明持久化通道
   `TurnInputIntentMetadata.botGroupSource`，Host 盖章与 wire 字段待依赖环拆解后接入。
 
-## 8. 验收
+## 8. 话题预备状态（`createTopicPreparationState`）
+
+只保留**未提交材料**，对外投影不含附件二进制（重试仍走入站授权链）。
+
+- `add`：按消息 id 存入，阶段取当前是否处于 `waitingStop`。
+- `setWaitingStop`：停止确认可能先于材料授权完成，故记下话题阶段，让稍后加入的消息
+  继承等待状态；`failed` 项不被改写。
+- `update`：按 id 批量置阶段与错误。
+- `retry`：只有 `failed` 项可重试，返回原入站消息。
+- `remove` 清空即删话题；`clear` 支持单话题或全部。
+
+## 9. 验收
 
 - `packages/services/test/botTopicPipeline.test.ts`（9 例）：历史边界/根消息权限/扫描上限/
   跨话题拒绝/控制卡剔除、流扇出与上游释放、续接顺序与失败整批、历史附件索引、资源授权
   正向与两种拒绝。
 - `apps/acode-cli/packages/core/tests/topic-tools.test.ts`（7 例）：端口缺席、无授权、
   索引外资源、正常落盘、mime/字节不符、ReplyToChannel 绑定实际执行输入与三种失败。
+- 话题预备状态用例并入 `botTopicPipeline.test.ts`（第 10 例）。

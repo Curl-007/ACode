@@ -466,6 +466,8 @@ export interface SelectionPrompt {
 export interface BotInboundMessage {
   botId: string;
   actor: BotActor;
+  /** Provider 校验后的结构化内容块（B4 话题批次）：正文仍是 text 的规范来源。 */
+  contentParts?: z.infer<typeof channelContentPartsSchema>;
   text: string;
   attachments?: BotInboundAttachment[];
   elicitationResponse?: BotStructuredElicitationResponse;

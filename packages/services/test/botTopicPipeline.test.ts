@@ -304,3 +304,36 @@ test("话题资源授权：只有本任务已接收的输入、同授权与同�
     /not in this task's admitted archive/,
   );
 });
+
+test("话题预备状态：等待停止阶段后加入的消息继承 waitingStop；失败项可重试", async () => {
+  const { createTopicPreparationState } = await import("../src/bots/topicPreparationState.js");
+  const state = createTopicPreparationState();
+  const inbound = (id: string, text: string) =>
+    ({
+      botId: "bot",
+      actor: { provider: "feishu", botId: "bot", providerUserId: "u", chatType: "group", providerMessageId: id },
+      text,
+    }) as never;
+  state.add("k", inbound("m1", "first"));
+  assert.equal(state.snapshot("k")[0]!.status, "preparing");
+  state.setWaitingStop("k", true);
+  assert.equal(state.snapshot("k")[0]!.status, "waitingStop");
+  state.add("k", inbound("m2", "second"));
+  assert.deepEqual(
+    state.snapshot("k").map((entry) => [entry.messageId, entry.status]),
+    [
+      ["m1", "waitingStop"],
+      ["m2", "waitingStop"],
+    ],
+  );
+  state.setWaitingStop("k", false);
+  state.update("k", ["m1"], "failed", "attachment failed");
+  const failed = state.snapshot("k").find((entry) => entry.messageId === "m1")!;
+  assert.equal(failed.status, "failed");
+  assert.equal(failed.error, "attachment failed");
+  // 失败项才可重试；等待中的不可重试。
+  assert.equal(state.retry("k", "m1")?.text, "first");
+  assert.equal(state.retry("k", "m2"), undefined);
+  state.remove("k", ["m1", "m2"]);
+  assert.deepEqual(state.snapshot("k"), []);
+});

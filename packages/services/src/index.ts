@@ -56,6 +56,11 @@ export type {
   WindowHostExtensionsDeps,
 } from "./extensions/index.js";
 export { IExtensionViewsService } from "./extensions/views/contract.js";
+export {
+  IExtensionGrantsService,
+  type ExtensionGrantRequest,
+  type ExtensionGrantRequestAck,
+} from "./extensions/grants/contract.js";
 export type {
   PrepareExtensionViewInput,
   PreparedExtensionView,

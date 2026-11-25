@@ -7027,6 +7027,46 @@ const zhCN: Record<string, string> = {
   "extensions.nav.badge.dot": "未读",
   "extensions.nav.badge.count": "{count} 条未读",
   "extensions.view.failed": "扩展视图打开失败",
+  "extensions.grants.needsConsent": "需要授权",
+  "extensions.grants.grant": "授权",
+  "extensions.grants.tier.sessions.read": "读取会话",
+  "extensions.grants.tier.sessions.write": "读写会话",
+  "extensions.grants.tier.sessions.fullAccess": "读写会话（含完全访问）",
+  "extensions.grants.tier.notifications": "发送系统通知",
+  "extensions.grants.dialog.titleRead": "允许「{plugin}」读取会话？",
+  "extensions.grants.dialog.titleWrite": "允许「{plugin}」读取和操作会话？",
+  "extensions.grants.dialog.titleNotifications": "允许「{plugin}」发送系统通知？",
+  "extensions.grants.dialog.notificationsBody":
+    "系统通知：插件可以在窗口不在前台时弹出系统通知，标题前会加上插件名。每分钟最多 1 条、每天最多 20 条。可以在插件详情页单独关闭；设置里的系统通知开关关掉时一律不弹。",
+  "extensions.grants.dialog.body":
+    "扩展代码与其他扩展在同一个进程运行，彼此没有隔离。这里授予的权限，任何已启用的扩展在技术上都能使用。只启用你信任的插件。\n\n读取：所有会话的标题、状态和完整对话，包括工具输出。写入：新建、分叉、发消息、中断、重命名、打开、归档、置顶本机任意会话。如果目标会话开着免确认模式，插件发的消息会让 Agent 直接执行工具。\n\n插件项目里的会话：插件还能替你批准或拒绝工具调用、回答 Agent 的提问、切换权限模式。\n\n插件发起的操作会标出来源，并写入审计日志。",
+  "extensions.grants.dialog.fullAccessBody":
+    "完全访问：插件可以把它项目里的会话切到完全访问，Agent 读写文件、运行命令、访问网络都不再询问。只授予你信任的插件。",
+  "extensions.grants.grantedToast": "已授权「{plugin}」",
+  "extensions.grants.revokedToast": "已撤销「{plugin}」的权限",
+  "extensions.grants.failedToast": "无法更新扩展权限",
+  "extensions.grants.holder": "「{plugin}」（{tiers}）",
+  "extensions.grants.enable.title": "启用「{plugin}」？",
+  "extensions.grants.enable.body":
+    "已有扩展持有会话权限：{holders}。\n\n扩展代码与其他扩展在同一个进程运行，彼此没有隔离。启用「{plugin}」后，它的代码同样能使用这些权限。只启用你信任的插件。",
+  "extensions.grants.enable.bodyUnknown":
+    "无法确认已授予的会话权限。\n\n扩展代码与其他扩展在同一个进程运行，彼此没有隔离。启用「{plugin}」后，它的代码同样能使用已授予任一扩展的权限。只启用你信任的插件。",
+  "extensions.grants.enable.confirm": "启用",
+  // 从插件商店安装后、激活前的确认（§17.7）。
+  "extensions.activation.needsConfirmation": "需要确认",
+  "extensions.activation.description": "刚安装的扩展代码，还没有运行",
+  "extensions.activation.review": "确认",
+  "extensions.activation.dialog.title": "激活「{plugin}」的扩展代码？",
+  "extensions.activation.dialog.body":
+    "已有扩展持有会话权限：{holders}。\n\n「{plugin}」刚从插件商店安装，它带扩展代码，还没有运行。扩展代码与其他扩展在同一个进程运行，彼此没有隔离。激活后，它的代码同样能使用这些权限。只激活你信任的插件。\n\n不激活时，插件的技能与 MCP 照常可用。",
+  "extensions.activation.dialog.bodyUnknown":
+    "无法确认已授予的会话权限。\n\n「{plugin}」刚从插件商店安装，它带扩展代码，还没有运行。扩展代码与其他扩展在同一个进程运行，彼此没有隔离。激活后，它的代码同样能使用已授予任一扩展的权限。只激活你信任的插件。\n\n不激活时，插件的技能与 MCP 照常可用。",
+  "extensions.activation.allow": "激活",
+  "extensions.activation.decline": "不激活",
+  "extensions.activation.allowedToast": "已激活「{plugin}」",
+  "extensions.activation.declinedToast":
+    "「{plugin}」的扩展代码不会运行。要激活它，在设置里先停用再启用这个插件。",
+  "extensions.activation.failedToast": "无法更新扩展状态",
 };
 
 export default zhCN;

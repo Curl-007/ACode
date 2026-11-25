@@ -433,7 +433,12 @@ import { createAppControlDiscoveryDirectory } from "./app-control/discovery-dire
 import type { AppControlServiceHandle, AppControlNavigationPort } from "./app-control/contract.js";
 import { createManagedWorktreeService } from "./managed-worktree-tasks/service.js";
 import { createWorktreeRemovalGate } from "./managed-worktree-tasks/removal-gate.js";
-import { IExtensionsService, IExtensionViewsService, type WindowHostExtensions } from "./extensions/index.js";
+import {
+  IExtensionGrantsService,
+  IExtensionsService,
+  IExtensionViewsService,
+  type WindowHostExtensions,
+} from "./extensions/index.js";
 import { createSubagentsService } from "./subagents/subagentsService.js";
 import { createCommandsService } from "./commands/commandsService.js";
 import { createHooksService } from "./hooks/hooksService.js";
@@ -2760,6 +2765,11 @@ export function createLocalServices(options: {
       IExtensionViewsService,
       windowHostExtensions?.viewsService ??
         (new Proxy({}, { get: () => () => { throw new Error("extension views are only available on the desktop local host"); } }) as never),
+    )
+    .register(
+      IExtensionGrantsService,
+      windowHostExtensions?.grantsService ??
+        (new Proxy({}, { get: () => () => { throw new Error("extension grants are only available on the desktop local host"); } }) as never),
     )
     .register(ISettingService, settingService)
     .register(IOnboardingRecordService, onboardingRecordService)

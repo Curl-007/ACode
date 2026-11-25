@@ -11,6 +11,7 @@ import {
 } from "@/extension-slots/adapters/useExtensionSlots.js";
 import { findStaticView } from "@acode/shared/extension-host";
 import { resolveLocalizedText } from "@/extension-slots/domain/slotSelectors.js";
+import { useExtensionGrantRequests } from "@/extension-slots/adapters/useExtensionGrants.js";
 
 export interface ExtensionViewsProviderProps {
   /** 壳层打开（或聚焦）扩展视图标签：标题与图标由这里从静态表冻结。 */
@@ -117,6 +118,9 @@ export function ExtensionViewsProvider({
     });
     return () => subscription.dispose();
   }, [viewsService, onStartDraft]);
+
+  // 能力 grants.request：Window Host 请本窗口弹授权对话框（只挂这一处）。
+  useExtensionGrantRequests();
 
   const value = useMemo(() => ({ openView }), [openView]);
   return <ExtensionViewsContext.Provider value={value}>{children}</ExtensionViewsContext.Provider>;

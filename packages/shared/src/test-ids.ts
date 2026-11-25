@@ -770,3 +770,9 @@ export const TID_FEEDBACK_LOGS_OPT_IN = "feedback-logs-opt-in";
 export const TID_EXTENSION_COMPOSER_STATUS = "extension-composer-status";
 /** nav.primary 扩展导航条目。 */
 export const TID_EXTENSION_NAV_PRIMARY = "extension-nav-primary";
+/** 授权对话框（上游 v4 B1-d 剩余批）。 */
+export const TID_EXTENSION_GRANT_DIALOG = "extension-grant-dialog";
+/** 启用确认对话框。 */
+export const TID_EXTENSION_ENABLE_CONFIRM_DIALOG = "extension-enable-confirm-dialog";
+/** 安装后激活确认对话框。 */
+export const TID_EXTENSION_ACTIVATION_DIALOG = "extension-activation-dialog";

@@ -456,6 +456,7 @@ modules:
       - packages/services/src/extensions/index.ts
       - packages/services/src/extensions/contract.ts
       - packages/services/src/extensions/views/contract.ts
+      - packages/services/src/extensions/grants/contract.ts
       # Host 装配入口（浏览器安全：实现只经此文件深引，不进 barrel；node.ts 专用）
       - packages/services/src/extensions/windowHostExtensions.ts
     layers: { app: "." }

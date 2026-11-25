@@ -98,4 +98,6 @@ export interface IServiceAccessor {
   readonly extensionsService?: import("@acode/services").IExtensionsService;
   /** 扩展视图门面（上游 v4 B1）；同上。 */
   readonly extensionViewsService?: import("@acode/services").IExtensionViewsService;
+  /** 扩展授权门面（上游 v4 B1-d 剩余批）；同上。 */
+  readonly extensionGrantsService?: import("@acode/services").IExtensionGrantsService;
 }

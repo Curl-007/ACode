@@ -7348,6 +7348,46 @@ const enUS: Record<string, string> = {
   "extensions.nav.badge.dot": "Unread",
   "extensions.nav.badge.count": "{count} unread",
   "extensions.view.failed": "The extension view failed to open",
+  "extensions.grants.needsConsent": "Needs permission",
+  "extensions.grants.grant": "Grant",
+  "extensions.grants.tier.sessions.read": "Read sessions",
+  "extensions.grants.tier.sessions.write": "Read and change sessions",
+  "extensions.grants.tier.sessions.fullAccess": "Read and change sessions, with full access",
+  "extensions.grants.tier.notifications": "Send system notifications",
+  "extensions.grants.dialog.titleRead": "Allow “{plugin}” to read sessions?",
+  "extensions.grants.dialog.titleWrite": "Allow “{plugin}” to read and change sessions?",
+  "extensions.grants.dialog.titleNotifications": "Allow “{plugin}” to send system notifications?",
+  "extensions.grants.dialog.notificationsBody":
+    "System notifications: the plugin can show system notifications while the window is in the background, with the plugin name before the title. At most 1 per minute and 20 per day. You can turn them off on the plugin details page; nothing is shown while system notifications are off in Settings.",
+  "extensions.grants.dialog.body":
+    "Extension code runs in the same process as other extensions, with no isolation between them. Any enabled extension can technically use the permissions granted here. Only enable plugins you trust.\n\nRead: the titles, status and full conversations of all sessions, including tool output. Write: create, fork, send messages to, interrupt, rename, open, archive and pin any session on this computer. If the target session runs in full access mode, a message from the plugin makes the Agent run tools directly.\n\nSessions in the plugin's project: the plugin can also approve or deny tool calls for you, answer the Agent's questions and switch the permission mode.\n\nActions started by a plugin show their source and are written to the audit log.",
+  "extensions.grants.dialog.fullAccessBody":
+    "Full access: the plugin can switch sessions in its project to full access, so the Agent reads and writes files, runs commands and uses the network without asking. Only grant this to plugins you trust.",
+  "extensions.grants.grantedToast": "Granted “{plugin}”",
+  "extensions.grants.revokedToast": "Revoked the permissions of “{plugin}”",
+  "extensions.grants.failedToast": "Couldn't update the extension permission",
+  "extensions.grants.holder": "“{plugin}” ({tiers})",
+  "extensions.grants.enable.title": "Enable “{plugin}”?",
+  "extensions.grants.enable.body":
+    "Extensions already hold session permissions: {holders}.\n\nExtension code runs in the same process as other extensions, with no isolation between them. Once “{plugin}” is enabled, its code can use these permissions too. Only enable plugins you trust.",
+  "extensions.grants.enable.bodyUnknown":
+    "The granted session permissions could not be checked.\n\nExtension code runs in the same process as other extensions, with no isolation between them. Once “{plugin}” is enabled, its code can use any permission granted to any extension. Only enable plugins you trust.",
+  "extensions.grants.enable.confirm": "Enable",
+  // Confirmation after installing from the plugin store, before activation (§17.7).
+  "extensions.activation.needsConfirmation": "Needs confirmation",
+  "extensions.activation.description": "Newly installed extension code, not running yet",
+  "extensions.activation.review": "Review",
+  "extensions.activation.dialog.title": "Activate the extension code of “{plugin}”?",
+  "extensions.activation.dialog.body":
+    "Extensions already hold session permissions: {holders}.\n\n“{plugin}” was just installed from the plugin store. It contains extension code, which is not running yet. Extension code runs in the same process as other extensions, with no isolation between them. Once activated, its code can use these permissions too. Only activate plugins you trust.\n\nIf you keep it inactive, the plugin's skills and MCP still work.",
+  "extensions.activation.dialog.bodyUnknown":
+    "The granted session permissions could not be checked.\n\n“{plugin}” was just installed from the plugin store. It contains extension code, which is not running yet. Extension code runs in the same process as other extensions, with no isolation between them. Once activated, its code can use any permission granted to any extension. Only activate plugins you trust.\n\nIf you keep it inactive, the plugin's skills and MCP still work.",
+  "extensions.activation.allow": "Activate",
+  "extensions.activation.decline": "Keep inactive",
+  "extensions.activation.allowedToast": "Activated “{plugin}”",
+  "extensions.activation.declinedToast":
+    "The extension code of “{plugin}” will not run. To activate it, disable and then enable the plugin in Settings.",
+  "extensions.activation.failedToast": "Could not update the extension",
 };
 
 export default enUS;

@@ -5,6 +5,7 @@
 // 只经各自文件深引，不进本 barrel（spec: session-module-boundary.md）。
 export * from "./contract.js";
 export * from "./views/contract.js";
+export * from "./grants/contract.js";
 export type {
   WindowHostExtensions,
   WindowHostExtensionsDeps,

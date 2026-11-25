@@ -5,6 +5,19 @@ export { getExtensionSlotsStore, reduceContributionsMessage, reduceStaticTable }
 export type { ExtensionSlotsState } from "./app/extensionSlotsStore.js";
 export * from "./adapters/extensionViewsContext.js";
 export { ExtensionViewsProvider } from "./adapters/ExtensionViewsProvider.js";
+export {
+  useExtensionGrantsService,
+  useExtensionGrantsState,
+  useExtensionGrantState,
+  useFormatGrants,
+  useRequestExtensionGrant,
+  useExtensionGrantRequests,
+  useSetExtensionNotifications,
+  useRevokeExtensionGrant,
+  useConfirmExtensionEnable,
+  useDecideExtensionActivation,
+  useExtensionRecentActions,
+} from "./adapters/useExtensionGrants.js";
 export { useExtensionReporter } from "./adapters/useExtensionReporter.js";
 export {
   useExtensionsService,

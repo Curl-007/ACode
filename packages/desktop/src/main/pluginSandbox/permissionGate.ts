@@ -66,7 +66,7 @@ export function createPluginSandboxPermissionGate(deps: {
         !record ||
         guestUrl !== record.shellUrl ||
         `${requesting.protocol}//${requesting.host}` !==
-          `${PLUGIN_SANDBOX_SCHEME}://plugin-${record.sandboxId}`
+          `${PLUGIN_SANDBOX_SCHEME}://plugin-${record.instance.appIdentity}`
       )
         return null;
       return record;

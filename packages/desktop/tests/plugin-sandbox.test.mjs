@@ -319,7 +319,7 @@ test("确认框文案：中英各一份，含 server 名与权限标签", () => 
 test("权限闸门：未声明的直接拒绝，声明的经确认后放行并记住同意", async () => {
   const registry = createPluginSandboxRegistry();
   const record = registry.get(registry.register({ ...baseInput, permissions: ["camera"] }).sandboxId);
-  const pluginUrl = `${PLUGIN_SANDBOX_SCHEME}://plugin-${record.sandboxId}/instance/${record.sandboxId}/`;
+  const pluginUrl = `${PLUGIN_SANDBOX_SCHEME}://plugin-${record.instance.appIdentity}/instance/${record.sandboxId}/`;
   let prompts = 0;
   const gate = createPluginSandboxPermissionGate({
     registry,
@@ -372,7 +372,7 @@ test("权限闸门：来源不对或未声明时一律拒绝，且不弹框", as
   assert.equal(
     await gate.request({
       permission: "geolocation",
-      requestingUrl: `${PLUGIN_SANDBOX_SCHEME}://plugin-${record.sandboxId}/instance/${record.sandboxId}/`,
+      requestingUrl: `${PLUGIN_SANDBOX_SCHEME}://plugin-${record.instance.appIdentity}/instance/${record.sandboxId}/`,
       guestUrl: record.shellUrl,
       isCurrent: () => true,
     }),

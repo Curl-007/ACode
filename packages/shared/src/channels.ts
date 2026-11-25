@@ -620,6 +620,14 @@ export const InternalChannels = {
   ScopedServicePortReady: "acode:scoped-service-port-ready",
   /** preload → renderer：主进程已确认系统通知展示，renderer 可播放提示音 */
   TaskNotificationSound: "acode:task-notification-sound",
+  /** main → 宿主 renderer：转交沙箱 RPC MessagePort（上游 v4 B5-b；preload 转 window.postMessage） */
+  PluginSandboxPorts: "acode:plugin-sandbox-ports",
+} as const;
+
+/** 沙箱 guest 与 relay shell 之间的 postMessage 通道（上游 v4 B5-b）。 */
+export const PluginSandboxChannels = {
+  /** main → guest：交 port1 与资源声明的 iframe allow */
+  Init: "acode:plugin-sandbox-init",
 } as const;
 
 /** @deprecated `/ws` 已忽略该头；保留常量仅供旧客户端兼容。 */

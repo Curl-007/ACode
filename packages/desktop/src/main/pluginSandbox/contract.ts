@@ -22,8 +22,12 @@ export const PLUGIN_SANDBOX_PARTITION_PREFIX = "persist:plugin-sandbox-v2-";
 export function buildPluginSandboxShellUrl(sandboxId: string, appIdentity: string): string {
   return `${PLUGIN_SANDBOX_SCHEME}://${PLUGIN_SANDBOX_SHELL_HOST_PREFIX}${appIdentity}/instance/${sandboxId}/`;
 }
-export function buildPluginSandboxPluginOrigin(sandboxId: string): string {
-  return `${PLUGIN_SANDBOX_SCHEME}://${PLUGIN_SANDBOX_PLUGIN_HOST_PREFIX}${sandboxId}`;
+/**
+ * 插件文档的 origin。host 后缀是**可信 App 身份**（`instance.appIdentity`），不是 sandboxId：
+ * 同一 App 的所有实例共享一个持久 origin（存储与 CSP frame-ancestors 都按它）。
+ */
+export function buildPluginSandboxPluginOrigin(appIdentity: string): string {
+  return `${PLUGIN_SANDBOX_SCHEME}://${PLUGIN_SANDBOX_PLUGIN_HOST_PREFIX}${appIdentity}`;
 }
 /** Agent 可信 App 身份已经包含来源、工作区、环境及已知账号；不接受页面自报来源。 */
 export function buildPluginSandboxPartition(input: { appIdentity: string }): string {

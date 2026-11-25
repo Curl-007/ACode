@@ -1046,5 +1046,34 @@
       "packages/shared/src/plugin-host-queries/contract.ts",
       "packages/plugin-api/src/protocol-v4.ts"
     ]
+  },
+  {
+    "id": "ZCode MCP Apps sandbox + Gen UI (B5-b)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451), batch B5-b per user ruling 'upstream is authoritative'. Ports the MCP Apps sandbox: main-side registry (idempotency, quota, TTL, pinning, one-shot user gesture), CSP derivation with declared-origin allowlists and opt-in eval relaxations, permission mapping/gate (declared-only, prompt for camera/microphone/geolocation, clipboard per declaration), acode-sandbox protocol handler with origin/kind checks and traversal defence, guest webPreferences hardening and navigation/popup policy, partition session hardening, host registration bridge, renderer relay shell and guest preload; plus the Gen UI protocol (document/state scopes, widget state limits, tweak/annotation messages, model context) and the Gen UI service (fenced document reads with symlink rejection, locked atomic widget-state storage, sandbox preparation). ACode deviations: brand rename zcode -> acode for scheme, channels and extension keys; the private CDN host is replaced with a placeholder; the reversible background-execution lease and Gen UI vendor runtime assets are not ported (no ACode counterpart); Electron 41 uses synchronous clipboard.writeImage; Gen UI documents answer 500 rather than half-built markup when runtime assets are absent.",
+    "roots": [
+      "packages/desktop/src/main/pluginSandbox",
+      "packages/desktop/src/host/pluginSandbox",
+      "packages/desktop/src/preload/pluginSandbox.ts",
+      "packages/desktop/src/renderer/src/plugin-sandbox",
+      "packages/desktop/src/renderer/plugin-sandbox.html",
+      "packages/shared/src/gen-ui",
+      "packages/services/src/gen-ui"
+    ],
+    "scope": "Listed roots and their contracts. Channel constants, architecture policy entries, knip entries, vite/tsup build inputs and main-process install wiring are ACode integration seams. Tests are ACode-authored (node:test) covering registry idempotency/quota/TTL/gesture, CSP allowlists and relaxations, permission decisions and gate, protocol origin/traversal/caching, guest policy hardening and port handoff, capture rect scaling, relay forwarding, and Gen UI fragment/path/state/sandbox rules. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/desktop/src/main/pluginSandbox/contract.ts",
+      "packages/desktop/src/main/pluginSandbox/csp.ts",
+      "packages/desktop/src/main/pluginSandbox/host.ts",
+      "packages/desktop/src/main/pluginSandbox/permissions.ts",
+      "packages/desktop/src/renderer/src/plugin-sandbox/relay.ts",
+      "packages/shared/src/gen-ui/contract.ts",
+      "packages/services/src/gen-ui/adapters/service.ts"
+    ]
   }
 ]

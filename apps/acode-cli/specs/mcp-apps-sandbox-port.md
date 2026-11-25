@@ -89,7 +89,24 @@ Shell 文档只加载打包资源，不联网：`default-src 'none'; script-src 
   由 `PreparedExtensionView.sandbox` 携带句柄，B1-b 的 iframe 桥保留为 web 端回退。
 - gen-ui 服务落 `packages/services/src/gen-ui`（文件/状态存储走 adapters，UI 面板随后批）。
 
-## 10. 验收场景
+## 10. 落地状态（2026-11-26）
+
+| 面 | 状态 | 落点 |
+|---|---|---|
+| main 沙箱核心（registry/CSP/permissions/permissionGate） | ✅ 已落+测试 | `packages/desktop/src/main/pluginSandbox/{contract,csp,registry,permissions,permissionGate}.ts` |
+| protocol / guest 策略 / session 硬化 | ✅ 已落+测试 | `{protocolUrl,protocol,guestPolicy,session,capture}.ts` |
+| main 装配与启动链接线 | ✅ 已落 | `host.ts`、`main/index.ts`（privileged scheme + ready 后安装） |
+| host 侧登记桥 | ✅ 已落+测试 | `packages/desktop/src/host/pluginSandbox/` |
+| renderer relay shell + guest preload | ✅ 已落+测试 | `renderer/src/plugin-sandbox/`、`preload/pluginSandbox.ts` |
+| gen-ui 协议与服务 | ✅ 已落+测试 | `packages/shared/src/gen-ui`、`packages/services/src/gen-ui` |
+| gen-ui 运行时资源（visualize/vendor/calendar）与 UI 面板 | ⛔ 未落 | 需要上游打包资产与面板路由 |
+| renderer 侧 `IPlatformService.pluginSandbox` 桥与 UI 卡片 | ⛔ 未落 | 需要 B1 视图面接入沙箱句柄 |
+
+**ACode 差异（明确记录）**：上游的可逆后台执行租约（DesktopBrowserScreenshotActivityController）
+在 ACode 无对应实现，本批不接；Electron 41 仍用同步 `clipboard.writeImage`；gen-ui 文档在
+运行时资源缺席时诚实返回 500，不返回半成品。
+
+## 11. 验收场景
 
 1. 登记 → 幂等：同键两次返回同一 sandboxId；不同插件同名 surface 不互相覆盖。
 2. 容量满且全活 → `sandbox_quota`；有未 pin 的过期项时先清理再登记。

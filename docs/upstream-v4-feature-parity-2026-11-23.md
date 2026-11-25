@@ -110,11 +110,11 @@
 | A2b context 查询/预演面 | ✅ 已移植+测试（2026-11-25 随 B1-c；查询/预演/修订号/Host client/contextPump 全链；预演按 ACode 公告链重写，modelRequestMetrics 遥测剥离） | apps/acode-cli/specs/extension-host-port.md §10 B1-c |
 | A6b guarded 协作模式 | ✅ 已移植+测试（2026-11-25 用户裁决「以上游为准」；320 用例） | apps/acode-cli/specs/guarded-collaboration-mode-port.md |
 | C2 office-runtime | 📋 裁决登记（2026-11-25 复核：B5-a 只落协议包，仍被 B5-b+B1 面板路由阻断，随两者立项） | apps/acode-cli/specs/office-runtime-port-assessment.md |
-| B1 Extension Host | 🚧 B1-a/b/c/d 已落地+测试（2026-11-25 裁决以上游为准）：shared 协议面+扩展进程+Main 监管器+Window Host 服务，B1-b UI 插槽与示例插件，B1-c pumps+A2b 查询/预演/修订号；**B1-d** grants 档位链/协议版本/授权状态/审计、sessionsBackend 与 12 个会话能力、网关三段准入复查（行分页/订阅/交互应答/Renderer 中继显式 unavailable）；B1-d 剩余（plugin-api 类型包、grants UI、订阅镜像）后续批 | apps/acode-cli/specs/extension-host-port.md |
+| B1 Extension Host | 🚧 B1-a/b/c/d 已落地+测试（2026-11-25 裁决以上游为准）：shared 协议面+扩展进程+Main 监管器+Window Host 服务，B1-b UI 插槽与示例插件，B1-c pumps+A2b 查询/预演/修订号；**B1-d** grants 档位链/协议版本/授权状态/审计、sessionsBackend 与 12 个会话能力、网关三段准入复查；**B1-d 剩余批（2026-11-26）**：`@acode/plugin-api` 类型包、mention/sessionActions/plugin-host-queries 协议、`workbench.*` 三能力与 startDraft 中继。仍未落：grants 授权 UI、settings.update/grants.request/notifications.show 中继、会话列表泵与镜像 | apps/acode-cli/specs/extension-host-port.md |
 | B3 session-control | ✅ B3-a/b/c 已落地+测试：独立包 + CLI owner + Host 服务（发现/执行/观察/反 RPC）+ CLI App 工具族（appControlEnabled 门控）+ 桌面导航三层桥 | apps/acode-cli/specs/session-control-port.md |
-| B4 bots 群聊 | 🚧 B4-a 已落地+测试（2026-11-25 裁决以上游为准）：channel-mention 协议 + 群键/话题回复降级/队列卡片/管理员提醒/结果投递/提及解析；B4-b（channel runtime 群会话编排、话题历史资源、core channel-reply 工具）后续批 | 本表 B 组 |
-| B5 MCP Apps | 🚧 B5-a 已落地+测试：`@acode/shared/mcp-apps` 协议包 + desktop 内联常量收口；B5-b（main 沙箱、host 端口、renderer 沙箱页、gen-ui）未立项 | `apps/acode-cli/specs/extension-host-port.md` §10 |
-| B2–B3 其余 | 📋 未立项（C2/A2b 依赖在此） | 本表 B 组 |
+| B4 bots 群聊 | 🚧 B4-a 已落地+测试（2026-11-25 裁决以上游为准）：channel-mention 协议 + 群键/话题回复降级/队列卡片/管理员提醒/结果投递/提及解析；**B4-b 部分（2026-11-26）**：频道回复（可信目标解析/幂等指纹/名字解析复验）+ 群会话与话题输入 schema。仍未落：channel runtime 群编排、话题历史归档资源、core channel-reply 工具 | 本表 B 组 |
+| B5 MCP Apps | 🚧 B5-a 已落：协议包 + desktop 内联常量收口。**B5-b 主体已落（2026-11-26）**：main 沙箱全链（registry/CSP/权限闸门/protocol/guest/session）、host 登记桥、renderer relay shell + guest preload、gen-ui 协议与服务。仍未落：gen-ui 运行时资源与 UI 面板、renderer 侧 `IPlatformService.pluginSandbox` 桥与卡片 | `apps/acode-cli/specs/mcp-apps-sandbox-port.md` |
+| B2–B3 其余 | 🚧 **B2-c 部分已落（2026-11-26）**：会话 worktree 位置投影（`ACodeTaskMeta.worktreeRoot/cwd` + `useTaskWorktreePlacement`）。CreatingRows 侧栏行与项目侧栏本体（B2）仍未立项 | `apps/acode-cli/specs/managed-worktree-port.md` |
 | D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |
 
 门禁（2026-11-25 本批实测）：lint 0 errors / architecture --changed new 0 / knip:gate 绿 /

@@ -117,11 +117,11 @@
 | B2–B3 其余 | 🚧 **B2-c 已落（2026-11-26）**：会话 worktree 位置投影（`ACodeTaskMeta.worktreeRoot/cwd` + `useTaskWorktreePlacement`）与侧栏创建中行 `ManagedWorktreeCreatingRows`（按 workspacePath 过滤 Host 创建记录、点击切 workspace 并展示记录）。项目侧栏本体（B2：项目层产品裁决）仍未立项 | `apps/acode-cli/specs/managed-worktree-port.md` |
 | D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |
 
-门禁（2026-11-25 本批实测）：lint 0 errors / architecture --changed new 0 / knip:gate 绿 /
-ledger inputs 全绿 / typecheck 三段通过 / build-cli / lint-cli 通过；全量 `pnpm test`
-（`verify-local.mjs --only tests`）通过，1090.5s，22 个测试包 fail 0。单包规模：
-shared 517、services 686、desktop 471、session-control 8、bootstrap 31、core 631、
-acode-cli 1258。之前记录的 services gitPostureGatewayWiring 1 例在本次全量中已不再出现。
+门禁（2026-11-26 复跑实测）：lint 0 errors / architecture new 0 / knip:gate 绿 /
+ledger inputs 全绿 / typecheck 通过；全量 `pnpm test` exit 0，22 个测试包全部 `fail 0`
+（23 段汇总，design-plugin 的 Playwright 审查用例单包约 8 分钟）。单包规模（2026-11-26）：
+shared 529、services 751、desktop 518、ui 1269、core 639、contracts（无 test 脚本）、
+acode-cli 1258。之前记录的 services gitPostureGatewayWiring 1 例在全量中已不再出现。
 本批另修复了分支内遗留的门禁红灯（knip 治理工件未登记、typecheck 清单断言落后、
 design 插件缺 tier 且描述漂移，见 5167b3c0），以及本批自查引入的 design 插件两份宿主
 清单不一致（见 2519b1d5）。

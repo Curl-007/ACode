@@ -207,9 +207,11 @@ test("默认清单覆盖三个入口且 packages 是 barrier", async () => {
   assert.deepEqual(packages.dependsOn, [], "barrier 阶段不得有依赖");
   assert.equal(packages.args[0], "node_modules/typescript/bin/tsc");
   assert.equal(packages.args[1], "-b");
-  // 迁移前 package.json typecheck 的工程清单，逐项对齐，少一个就是覆盖面回退。
+  // 迁移前 package.json typecheck 的工程清单，逐项对齐，少一个就是覆盖面回退；
+  // 新增工程（session-control 独立包、desktop extension-host）必须同时进脚本与这里。
   assert.deepEqual(packages.args.slice(2), [
     "packages/rpc",
+    "packages/session-control",
     "packages/provider",
     "packages/provider-node",
     "packages/shared",
@@ -224,6 +226,7 @@ test("默认清单覆盖三个入口且 packages 是 barrier", async () => {
     "packages/desktop/tsconfig.main.json",
     "packages/desktop/tsconfig.preload.json",
     "packages/desktop/tsconfig.scheduler.json",
+    "packages/desktop/tsconfig.extension-host.json",
   ]);
 
   const renderer = byId.get("desktop-renderer");

@@ -6,6 +6,7 @@
     "en": "Design workflow for UI, web, app prototypes and HTML decks, delivered as workspace files.",
     "zh-CN": "设计工作流：UI、网页、App 原型与 HTML 演示稿，交付为工作区文件。"
   },
+  "tier": "default_false",
   "author": {
     "name": "Z.ai"
   },

@@ -255,7 +255,8 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
       displayName: "Design",
       displayName_i18n: { "zh-CN": "设计" },
       description_i18n: {
-        "zh-CN": "做网页设计稿、原型和演示稿；桌面端本地工作区可在内置浏览器里点选修改。",
+        // 事实源是 design-plugin 的 plugin.json（spec R3：listing 与 plugin.json 逐字一致）。
+        "zh-CN": "设计工作流：UI、网页、App 原型与 HTML 演示稿，交付为工作区文件。",
       },
       examplePrompts: ["Design a landing page for a budgeting app", "Build an 8-page HTML deck"],
       examplePrompts_i18n: {

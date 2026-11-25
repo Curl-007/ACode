@@ -3176,20 +3176,29 @@ export class ProductProjection {
         // R7（subagent-parent-inheritance 2026-10-30）：移除 origin 抑制——子来源弹窗也带
         // fullAccessOption，选中后走根授权 + 广播（origin child 一并收敛）；optionsPolicy
         // （托管选项策略）抑制保留。
+        // modeSwitch（上游 v4 A6b）：user-once（guarded 危险命令）只可切 yolo；
+        // 普通审批可选切 guarded/yolo。R7 的 origin 抑制移除语义保留。
         ...(payload.fullAccessSupported === true && !payload.optionsPolicy
-          ? {
-              fullAccessOption: {
-                optionId: PERMISSION_FULL_ACCESS_OPTION_ID,
-                label: "Full access",
-                kind: "custom" as const,
-                response: { decision: "deny" as const, reason: "Full access requires V4 approval" },
-              },
-            }
+          ? payload.approvalMode === "user-once"
+            ? { modeSwitch: "fullAccessOnly" as const }
+            : {
+                modeSwitch: "choose" as const,
+                fullAccessOption: {
+                  optionId: PERMISSION_FULL_ACCESS_OPTION_ID,
+                  label: "Full access",
+                  kind: "custom" as const,
+                  response: {
+                    decision: "deny" as const,
+                    reason: "Full access requires V4 approval",
+                  },
+                },
+              }
           : {}),
         ...(payload.origin ? { origin: payload.origin } : {}),
         ...(askDisplay ? { display: askDisplay } : {}),
         options: [
           ...buildProtocolPermissionOptions({
+            approvalMode: payload.approvalMode,
             input: payload.input,
             suggestedPermissionUpdates: payload.suggestedPermissionUpdates,
             ...(payload.optionsPolicy ? { optionsPolicy: payload.optionsPolicy } : {}),

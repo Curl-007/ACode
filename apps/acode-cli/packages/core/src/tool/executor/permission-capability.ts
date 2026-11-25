@@ -43,6 +43,8 @@ export function resolveRuntimePermissionContext(
 ): ToolRuntimePermissionCapabilityContext {
   return {
     runtimeScope: deps.runtimeScope,
+    // guarded 危险文法判定需要当前协作档（上游 v4 A6b）；测试桩/部分装配可缺省。
+    mode: deps.getMode?.(),
     // 能力判定必须使用实际 shell（specs/bash-cmd-readonly-policy.md）：否则经审批的
     // CMD 命令会被 Bash AST 重新标成只读。
     bashShellSelection: deps.getBashShellSelection?.() ?? deps.bashShellSelection,

@@ -2,6 +2,7 @@
 import {
   createMessageId,
   createSessionId,
+  inheritPermissionMode,
   DefaultHooksRuntimeConfig,
   HooksRuntimeConfigPatchSchema,
   RESPOND_TO_COORDINATOR_TOOL_NAME,
@@ -756,7 +757,9 @@ export function resolveSubagentPermissionMode(
     case "plan":
       return "plan";
     case undefined:
-      return builtInExplore && depth <= 1 ? "yolo" : ceiling;
+      // 父 guarded 只收紧内部 YOLO 派生（上游 v4 A6b inheritPermissionMode）：
+      // Explore 缺省 yolo 在 guarded 父下继承 guarded，危险命令仍逐次确认。
+      return builtInExplore && depth <= 1 ? inheritPermissionMode(parentMode, "yolo") : ceiling;
     default:
       return ceiling;
   }

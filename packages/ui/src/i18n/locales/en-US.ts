@@ -5851,6 +5851,8 @@ const enUS: Record<string, string> = {
   "chat.permission.approveAlways": "Always allow",
   "chat.permission.allowForSession": "Allow for session",
   "chat.permission.responseFailed": "Approval did not complete. Please retry.",
+  "chat.permission.retryCommittedMode":
+    "{mode} was already saved. Select the approval action again to finish in that mode.",
   "chat.permission.fullAccess": "Full access",
   "chat.permission.fullAccess.description":
     "Grant the agent full access without further confirmation.",
@@ -5974,6 +5976,27 @@ const enUS: Record<string, string> = {
   "mode.label.glm.edit": "Edit automatically",
   "mode.label.glm.plan": "Plan mode",
   "mode.label.glm.yolo": "Full access",
+  "mode.label.glm.guarded": "Autonomous mode",
+  "mode.yoloConfirmation.title": "Enable full access?",
+  "mode.yoloConfirmation.description":
+    "Tasks can perform the following actions without asking for your approval each time.",
+  "mode.yoloConfirmation.files": "Files and folders",
+  "mode.yoloConfirmation.files.description": "Read, create, change, and delete accessible files.",
+  "mode.yoloConfirmation.commands": "Terminal commands",
+  "mode.yoloConfirmation.commands.description":
+    "Run commands, install software, or change system settings.",
+  "mode.yoloConfirmation.network": "Network and apps",
+  "mode.yoloConfirmation.network.description":
+    "Access the network, send data, and use connected apps.",
+  "mode.yoloConfirmation.risk":
+    "These actions may cause data loss or disclosure. Enable only for tasks you trust. You can switch to another permission mode at any time.",
+  "mode.yoloConfirmation.acknowledgement":
+    "I understand the risks and take responsibility for my data security.",
+  "mode.yoloConfirmation.confirm": "Confirm",
+  "mode.description.glm.guarded": "Ask when there’s risk",
+  "chat.permission.allowAndSwitch": "Allow and switch to {mode}",
+  "chat.permission.switchAction": "Allow and switch to",
+  "chat.permission.switchProjectHint": "New sessions in this project will also use this mode.",
   "mode.label.glm.dontAsk": "Don't ask",
   "mode.description.glm.build": "Ask before file changes.",
   "mode.description.glm.edit": "Edit files automatically.",

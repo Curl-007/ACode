@@ -30,6 +30,7 @@ export type {
   TurnSteerDeliveryMode,
   TurnSteerSource,
 } from "./interfaces/session-shared.js";
+export { inheritPermissionMode } from "./interfaces/session-shared.js";
 
 // —— Session 域：事件、投影与管理端口 ——
 export type { ErrorAttribution, SessionEvent } from "./events/session.events.js";

@@ -57,6 +57,7 @@ import { createBashProviderDescription } from "./bash-prompt.js";
 import { applyBashReadFileStateEffects } from "./bash-read-file-state.js";
 import { isRuntimeReadOnlyBashCommand } from "./bash-semantics.js";
 import { isCmdShellReadOnlyCommand } from "./bash-cmd-readonly-policy.js";
+import { matchDangerousCommand } from "./guarded/command.js";
 import { collectBashPackageScriptSources } from "./bash-package-script-context.js";
 import {
   assessBashCommandTargetRisk,
@@ -96,6 +97,16 @@ function resolveBashPermissionCapability(
   context?: ToolRuntimePermissionCapabilityContext,
 ): ToolRuntimePermissionCapability | undefined {
   const command = readStringProperty(input, "command");
+  // guarded：明确识别的危险文法 → 单次确认（上游 v4 A6b，先于只读/target-risk 判定）。
+  // selection 缺失是基础设施状态而非语法边界，按 POSIX 文法匹配，避免 guarded 在
+  // selection 尚未初始化时静默退回 YOLO；显式 legacy-shell 仍 unsupported（放行）。
+  if (command && context?.mode === "guarded") {
+    const match = matchDangerousCommand(
+      command,
+      context.bashShellSelection?.dialect ?? "posix",
+    );
+    if (match.status === "matched") return { userApprovalRule: match.ruleId };
+  }
   if (!command) return undefined;
 
   // cmd.exe / Windows legacy-shell：Bash AST 不能代表 CMD 语法（`type # & python x.py`

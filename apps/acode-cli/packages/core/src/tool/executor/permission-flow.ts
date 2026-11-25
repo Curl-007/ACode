@@ -155,7 +155,10 @@ export async function resolveToolPermission(
     projectRules,
     rulePolicy,
   );
-  permissionDecision = applyPreToolPermissionDecision(permissionDecision, preToolHookResult, mode);
+  // guarded 单次确认（上游 v4 A6b）：PreToolUse hook 的 allow 不能覆盖危险命令确认。
+  if (permissionDecision.approvalMode !== "user-once") {
+    permissionDecision = applyPreToolPermissionDecision(permissionDecision, preToolHookResult, mode);
+  }
   permissionDecision = applyMemoryFilePermission({
     decision: permissionDecision,
     executionInput,
@@ -186,7 +189,10 @@ export async function resolveToolPermission(
   // 消费。弹窗不再提供无效的持久授权选项（事件与 broker 请求两个消费点同源置空）；
   // 「允许一次」语义不变。rule.policy.ask 同构问题按 spec 登记为后续项，不在本裁决内。
   const effectivePermissionUpdates =
-    permissionDecision.ruleId?.startsWith("breaker.") === true ? [] : suggestedPermissionUpdates;
+    permissionDecision.ruleId?.startsWith("breaker.") === true ||
+    permissionDecision.approvalMode === "user-once"
+      ? []
+      : suggestedPermissionUpdates;
 
   deps.logger?.debug("Tool permission evaluated", {
     ...traceContextToLogContext(traceContext),
@@ -251,7 +257,11 @@ export async function resolveToolPermission(
     };
   }
 
-  const approval = resolveToolApproval(deps, toolCall, entry, executionInput, traceContext);
+  // 工具预览只能控制普通审批，不能覆盖 guarded 的单次确认（上游 v4 A6b）。
+  const approval =
+    permissionDecision.approvalMode === "user-once"
+      ? { gate: "ask" as const, approvalMode: "user-once" as const, optionsPolicy: undefined }
+      : resolveToolApproval(deps, toolCall, entry, executionInput, traceContext);
   if (approval.gate === "proceed") {
     telemetry?.setPermissionDecision("not_required");
     return { allowed: true, executionInput };
@@ -299,6 +309,9 @@ export async function resolveToolPermission(
       requestBroker: (brokerSignal, claimResponse) =>
         deps.permissionBroker.requestPermission(
           {
+            ...(permissionDecision.approvalMode
+              ? { approvalMode: permissionDecision.approvalMode }
+              : {}),
             input: executionInput,
             mode,
             reason: permissionDecision.reason ?? `Tool ${toolCall.name} requires approval`,
@@ -322,7 +335,11 @@ export async function resolveToolPermission(
           },
         ),
       runHooks: (hookSignal) =>
-        runPermissionRequestHooks(
+        // guarded 单次确认不经 PermissionRequest hook（上游 v4 A6b）：外部桥接不能替用户
+        // 放行危险命令，恒退赛（undefined = 无决定，broker 单边等待）。
+        permissionDecision.approvalMode === "user-once"
+          ? Promise.resolve(undefined)
+          : runPermissionRequestHooks(
           deps,
           toolCall,
           executionInput,
@@ -335,9 +352,29 @@ export async function resolveToolPermission(
       ...(signal === undefined ? {} : { signal }),
     });
     brokerResult = raceOutcome.result;
+    // guarded 单次确认的应答边界（上游 v4 A6b）：只认 allow/deny/modify；escalate 与
+    // 任何持久/会话授权都不接受——确认只对这一次执行有效，恶意/异常客户端不能借应答扩权。
+    if (permissionDecision.approvalMode === "user-once") {
+      const response = brokerResult;
+      if (
+        !["allow", "deny", "modify"].includes(response.decision) ||
+        (response.permissionUpdates !== undefined && response.permissionUpdates.length > 0) ||
+        (response.sessionPermissionUpdates !== undefined &&
+          response.sessionPermissionUpdates.length > 0)
+      ) {
+        throw createCoreError(
+          CoreErrorType.PermissionDenied,
+          "Invalid permission response for single-use approval",
+          { context: { requestId, toolCallId: toolCall.id, toolName: toolCall.name } },
+        );
+      }
+    }
+
     const permissionHookResult = raceOutcome.source === "hook" ? raceOutcome.result : undefined;
 
-    if (permissionHookResult?.decision === "modify") {
+    // guarded 保留已发布的 Hook/project/Memory 重判范围与授权语义（上游 v4 A6b）：
+    // 非 guarded 才消费 hook 的 modify 改写。
+    if (mode !== "guarded" && permissionHookResult?.decision === "modify") {
       normalizedHookModifiedInput = normalizeToolExecutionInput({
         entry,
         input: permissionHookResult.modifiedInput ?? executionInput,

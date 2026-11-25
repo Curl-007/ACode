@@ -34,7 +34,7 @@ export const FLEET_SELF_SESSION_ALIAS = "self";
 export const FLEET_BACKGROUND_MIN_CHARS = 80;
 
 /** 舰队可请求模式闭集（CollaborationMode 去 auto；严苛度序单一事实源在 core 的 nesting-policy）。 */
-export const FleetPermissionModeSchema = z.enum(["plan", "build", "edit", "yolo"]);
+export const FleetPermissionModeSchema = z.enum(["plan", "build", "edit", "yolo", "guarded"]);
 export type FleetPermissionMode = z.infer<typeof FleetPermissionModeSchema>;
 
 /** ListSessions 行的状态词表（runtime-task 终态词 + archived 折叠）。 */

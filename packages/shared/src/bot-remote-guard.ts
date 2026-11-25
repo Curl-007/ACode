@@ -21,7 +21,8 @@
  * 桌面 execution-state 的 modePolicyForbidden 判定消费它——**不要**把 auto 加进来
  * （会误伤桌面：managed policy 下拒切 auto）。bot 天花板用下方独立集合。
  */
-export const BOT_REMOTE_FORBIDDEN_PERMISSION_MODES = ["yolo", "bypassPermissions"] as const;
+// guarded（上游 v4 A6b）基础策略同 yolo（bypass 身份）：策略地板与远程 bot 入口同档禁止。
+export const BOT_REMOTE_FORBIDDEN_PERMISSION_MODES = ["yolo", "guarded", "bypassPermissions"] as const;
 
 /**
  * 远程 bot 入口天花板集（apps/acode-cli/specs/auto-mode-risk-classifier.md R5）：
@@ -30,7 +31,7 @@ export const BOT_REMOTE_FORBIDDEN_PERMISSION_MODES = ["yolo", "bypassPermissions
  * 影响，「远程消息 → LLM 放行 → 主机执行」在 v1 不可接受。桌面本地 auto 不受影响；
  * 放开条件登记于分类器 spec 的 v3 批次。
  */
-export const BOT_REMOTE_MODE_CEILING_FORBIDDEN = ["yolo", "bypassPermissions", "auto"] as const;
+export const BOT_REMOTE_MODE_CEILING_FORBIDDEN = ["yolo", "guarded", "bypassPermissions", "auto"] as const;
 
 /**
  * 某权限模式是否跳过逐动作确认（yolo 直通 / bypass 直通）。

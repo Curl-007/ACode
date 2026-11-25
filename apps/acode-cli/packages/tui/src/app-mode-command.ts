@@ -12,6 +12,8 @@ const MODE_DESCRIPTIONS: Record<TuiSwitchableMode, string> = {
   edit: "Edit selected files or relevant workspace files automatically.",
   plan: "Inspect the code and present a plan before editing.",
   yolo: "Edit and run commands with fewer confirmations.",
+  // guarded（上游 v4 A6b）：自主模式——基础同 yolo，明确识别的危险命令逐次确认。
+  guarded: "Run autonomously; explicitly dangerous commands ask once each time.",
   // dontAsk（specs/permission-adjudication-batch2.md R1）：语义 = 无人可问即拒绝——
   // 规则已放行的一律照常执行，其余全部当场拒掉，永远不弹审批窗。
   dontAsk: "Never prompt: anything not already allowed by rules is denied on the spot.",
@@ -26,6 +28,11 @@ const TUI_MODE_OPTIONS: readonly TuiModeOption[] = [
     id: mode,
     label: formatModeLabel(mode),
   })),
+  {
+    description: MODE_DESCRIPTIONS.guarded,
+    id: "guarded",
+    label: formatModeLabel("guarded"),
+  },
   {
     description: MODE_DESCRIPTIONS.dontAsk,
     id: "dontAsk",

@@ -638,5 +638,33 @@
       "packages/ui/src/settings/FileTreeHtmlOpenSetting.tsx",
       "packages/services/src/file/designSource.ts"
     ]
+  },
+  {
+    "id": "ZCode guarded collaboration mode",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch A6b per user ruling 'upstream is authoritative for all deferred items'. guarded/ matcher directory (8 files, 705 lines) ported verbatim with brand rename; bash-command-parser gains AST-located words + time-wrapper restore; guarded mode wired across contracts (CollaborationMode/approvalMode/receipt/tool enums), shared (mode enums/mode options/bot guard ceilings/snapshot grant options/committed reasons), core (single-use ask service branch, user-once flow boundary, frozen input snapshot, grant mode parameterization, subagent inheritance), bootstrap (option filtering, modeSwitch projection, grant routing, guarded draft fail-closed), cli (mode whitelist/menus) and ui (permission dialog allow-and-switch picker, yolo risk confirmation dialog, mode labels/icons/i18n). ACode deviations: dontAsk/auto extended modes kept; alwaysAsk yolo-bypass disabled for guarded; nesting-policy severity order keeps ACode edit/build ordering with guarded inserted between build and yolo; no FullAccessRecentReceipt (upstream new-task default-permission feature absent, registered); tests rewritten to node:test (vitest shim for matcher suites; subagent suite recomposed on broker wrapper + executor, no createTestAgentRuntime harness). Spec: apps/acode-cli/specs/guarded-collaboration-mode-port.md.",
+    "roots": [
+      "apps/acode-cli/packages/core/src/tool/handlers/guarded",
+      "apps/acode-cli/packages/core/tests/guarded-command.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-deletion.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-mode.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-approval.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-subagent.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-user-interaction.test.ts"
+    ],
+    "scope": "guarded matcher directory and ported test suites. Wiring edits in contracts/shared/core/bootstrap/cli/ui mode enums, permission service/flow, permission dialog and confirm dialog are ACode integration seams; guarded-vitest-shim.ts is ACode-authored.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "apps/acode-cli/packages/core/tests/guarded-command.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-deletion.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-mode.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-approval.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-subagent.test.ts",
+      "apps/acode-cli/packages/core/tests/guarded-user-interaction.test.ts"
+    ]
   }
 ]

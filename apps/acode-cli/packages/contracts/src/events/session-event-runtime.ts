@@ -112,6 +112,8 @@ export interface SwarmPlanProgressPayload {
 }
 
 export interface PermissionRequestedPayload {
+  /** guarded 危险命令的单次确认（上游 v4 A6b）：投影据此收窄选项并提供切 yolo 入口。 */
+  approvalMode?: "user-once";
   requestId?: string;
   toolCallId: ToolCallId;
   toolName: string;

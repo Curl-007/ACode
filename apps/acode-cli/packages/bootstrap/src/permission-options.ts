@@ -25,6 +25,8 @@ export const SESSION_ALLOW_PERMISSION_OPTION_KIND = "allow_session";
 const SESSION_ALLOW_PERMISSION_OPTION_NAME = "Always allow in this session";
 
 interface PermissionOptionSource {
+  /** guarded 危险命令单次确认（上游 v4 A6b）：只保留 allow_once/deny。 */
+  approvalMode?: "user-once";
   input?: unknown;
   suggestedPermissionUpdates?: PermissionUpdate[];
   optionsPolicy?: PermissionOptionsPolicy;
@@ -43,7 +45,7 @@ export function buildProtocolPermissionOptions(
   const officialCuaProjectScope = permissionUpdates.some((update) =>
     update.rules.some((rule) => rule.toolName === OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME),
   );
-  return [
+  const options: ACodePermissionOption[] = [
     {
       kind: "allow_once",
       name: "Allow once",
@@ -99,6 +101,10 @@ export function buildProtocolPermissionOptions(
       },
     },
   ];
+  // guarded 单次确认（上游 v4 A6b）：确认只对这一次执行有效，不提供任何持久/会话授权。
+  return source.approvalMode === "user-once"
+    ? options.filter((option) => option.kind === "allow_once" || option.kind === "deny")
+    : options;
 }
 
 /**

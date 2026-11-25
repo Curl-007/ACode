@@ -29,7 +29,7 @@ export type TuiSessionMetadata = Pick<
 // 键盘循环（app-mode.ts TUI_SWITCHABLE_MODES）刻意保持四档，见 app-mode-command.ts。
 export type TuiSwitchableMode = Extract<
   CollaborationMode,
-  "plan" | "build" | "edit" | "yolo" | "dontAsk"
+  "plan" | "build" | "edit" | "yolo" | "guarded" | "dontAsk"
 >;
 
 export type TuiSetModeResult = {

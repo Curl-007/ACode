@@ -114,7 +114,10 @@ async function requestPermission(
       options?.claimResponse &&
       context.deps?.sessionStore?.commitPermissionFullAccess
         ? {
-            fullAccess: async () => {
+            fullAccess: async (mode: "guarded" | "yolo") => {
+              // guarded 单次确认已在自主模式，切 guarded 无意义（上游 v4 A6b）。
+              if (request.approvalMode === "user-once" && mode !== "yolo")
+                throw new Error("Already in autonomous mode");
               if (!options.claimResponse!()) throw new Error("Permission response already settled");
               options.signal?.throwIfAborted();
               const record = context.sessions.get(String(request.sessionId));
@@ -122,6 +125,7 @@ async function requestPermission(
               const eventId = await record.app.runtime.grantPermissionFullAccess(
                 request.requestId,
                 options.signal,
+                mode,
               );
               await context.v4Gateway?.waitForPermissionGrantCommit(
                 String(request.sessionId),

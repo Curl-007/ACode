@@ -23,6 +23,15 @@ interface PendingBrokerRecord {
 
 export class DenyPermissionBroker implements PermissionBrokerPort {
   async requestPermission(request: PermissionBrokerRequest): Promise<PermissionBrokerResult> {
+    // guarded（上游 v4 A6b）：危险命令必须有真实审批客户端；无客户端是配置错误，
+    // 不能落成普通 deny 让模型当成环境故障反复重试。
+    if (request.mode === "guarded" && request.approvalMode === "user-once") {
+      throw createCoreError(
+        CoreErrorType.ConfigurationError,
+        `No permission client configured for ${request.toolName}`,
+        { recoverable: true },
+      );
+    }
     return {
       decision: "deny",
       reason: `No permission client configured for ${request.toolName}`,

@@ -7,6 +7,8 @@ const SWITCHABLE_COMMAND_CENTER_MODES = [
   "build",
   "edit",
   "yolo",
+  // guarded（上游 v4 A6b）：自主模式，危险命令逐次确认。
+  "guarded",
   "dontAsk",
 ] as const satisfies readonly SwitchableCommandCenterMode[];
 

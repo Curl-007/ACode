@@ -118,7 +118,8 @@ export interface RunDependencies extends PluginsCommandOverrides {
 
 // dontAsk（specs/permission-adjudication-batch2.md 接线项 2）：无人可问即拒的
 // 无头姿态档，进 --mode 白名单与 /mode 菜单；语义见 contracts session-shared。
-export type CliPermissionMode = "build" | "plan" | "edit" | "yolo" | "dontAsk";
+// guarded（上游 v4 A6b）：自主模式——基础同 yolo，危险命令逐次确认。
+export type CliPermissionMode = "build" | "plan" | "edit" | "yolo" | "guarded" | "dontAsk";
 export type CliRuntimeMode = CliPermissionMode | "auto";
 
 export interface CliModeState {

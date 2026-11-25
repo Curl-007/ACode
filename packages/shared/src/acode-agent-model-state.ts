@@ -39,6 +39,12 @@ const ACODE_AGENT_MODE_OPTIONS = [
     description: "Edit and run commands with fewer confirmations.",
   },
   {
+    // guarded（上游 v4 A6b）：自主模式——基础同 yolo，明确识别的危险命令逐次确认。
+    id: "guarded",
+    name: "Autonomous mode",
+    description: "Ask when there's risk",
+  },
+  {
     // P1 dontAsk：需要确认的动作一律拒绝并说明原因，绝不弹窗等待（文案自撰）。
     id: "dontAsk",
     name: "Deny instead of asking",

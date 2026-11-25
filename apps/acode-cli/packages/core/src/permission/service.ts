@@ -167,6 +167,8 @@ export interface PermissionContext {
 }
 
 export interface PermissionToolCapability {
+  /** guarded 危险文法命中的规则 id（上游 v4 A6b）：单次确认，先于 allow 规则。 */
+  userApprovalRule?: string;
   allowedInPlanMode?: boolean;
   alwaysAsk?: boolean;
   readOnly?: boolean;
@@ -203,6 +205,8 @@ export interface PermissionDecisionResult {
    * 由两个异步接缝（permission-flow / permission-input-recheck）消费后调分类器重写。
    */
   autoGrayZone?: true;
+  /** guarded 危险命令的单次确认（上游 v4 A6b）：只有 allow_once/deny，无持久授权、无 Hook 改写。 */
+  approvalMode?: "user-once";
 }
 
 // -----------------------------------------------
@@ -308,7 +312,9 @@ export class PermissionService {
   private isYoloTrustBypassActive(context: PermissionContext): boolean {
     const planEnabled = context.planEnabled ?? context.mode === "plan";
     return (
-      context.mode === "yolo" &&
+      // guarded（上游 v4 A6b）基础策略同 yolo：直通同档受策略地板压制；
+      // 危险文法的单次确认在直通之前分流（checkPermissionByMode）。
+      (context.mode === "yolo" || context.mode === "guarded") &&
       !planEnabled &&
       !this.resolvePolicyFloor()?.disableBypassPermissionsMode
     );
@@ -648,6 +654,11 @@ export class PermissionService {
     }
 
     const planEnabled = context.planEnabled ?? context.mode === "plan";
+    // guarded 危险命令的单次确认（上游 v4 A6b）：先于 allow 规则与 yolo 基础策略；
+    // 独立 Plan 优先——planEnabled 时走下方 Plan 闸门（拒写），闸后补确认。
+    if (!planEnabled && context.mode === "guarded" && capability.userApprovalRule) {
+      return this.guardedSingleUseAsk(context, capability, capability.userApprovalRule);
+    }
     // 安全加固 P2（R1/R3 步骤 7）：策略地板 disableBypassPermissionsMode=true 时
     // yolo 直通失效——不返回 allow，落入下方与 build 模式相同的判定（副作用动作 ask）。
     // 经 resolvePolicyFloor：进程级地板对 Explore 子代理的缺省 yolo 同样生效。
@@ -740,7 +751,17 @@ export class PermissionService {
     }
 
     if (planEnabled) {
-      return this.checkPlanMode(context, capability);
+      const planDecision = this.checkPlanMode(context, capability);
+      // guarded+Plan（上游 !3450 修复语义）：Plan 拒绝优先；闸门放过的（readOnly MCP 等）
+      // 补做危险命令单次确认，否则 guarded+Plan 会免确认执行危险命令。
+      if (
+        planDecision.allowed &&
+        context.mode === "guarded" &&
+        capability.userApprovalRule
+      ) {
+        return this.guardedSingleUseAsk(context, capability, capability.userApprovalRule);
+      }
+      return planDecision;
     }
 
     // TTL 持久授权（specs/mcp-lifecycle-ttl-approval.md R4）：与项目 allow 同级的
@@ -970,7 +991,9 @@ export class PermissionService {
     // plan 生效时不放行、策略地板 disableBypassPermissionsMode 时不放行。项目 deny 已在
     // 本分支之前收口，仍压过它；会话 allow 与 owner-Amend 在其后，结论同为放行，顺序无碍。
     // R6.1：谓词单一来源化（isYoloTrustBypassActive），消除第三份内联拷贝。
-    if (this.isYoloTrustBypassActive(context)) {
+    // guarded 例外（上游 v4 A6b）：alwaysAsk 的工具级确认不被 guarded 的 yolo 基础策略
+    // 跳过（CreateWorkflow 等保留逐次确认）；仅纯 yolo 直通。
+    if (context.mode !== "guarded" && this.isYoloTrustBypassActive(context)) {
       return this.allow(
         context,
         capability,
@@ -1037,6 +1060,23 @@ export class PermissionService {
     if (!context.input || typeof context.input !== "object") return false;
     // 谓词本体住在契约里：就地调并发落回修订时读的必须是同一条规则，不能各写一遍。
     return isAmendWorkflowOwnedPredecessor((context.input as Record<string, unknown>).predecessor);
+  }
+
+  /** Guarded 危险命令的单次确认（上游 v4 A6b）：不提供始终允许，确认只对这一次执行有效。 */
+  private guardedSingleUseAsk(
+    context: PermissionContext,
+    capability: ResolvedPermissionCapability,
+    ruleId: string,
+  ): PermissionDecisionResult {
+    return {
+      ...this.ask(
+        context,
+        capability,
+        ruleId,
+        "Dangerous command requires your approval for this execution",
+      ),
+      approvalMode: "user-once",
+    };
   }
 
   private checkPlanMode(
@@ -1237,6 +1277,9 @@ export class PermissionService {
     toolCapability?: PermissionToolCapability,
   ): ResolvedPermissionCapability {
     return {
+      ...(toolCapability?.userApprovalRule
+        ? { userApprovalRule: toolCapability.userApprovalRule }
+        : {}),
       allowedInPlanMode: toolCapability?.allowedInPlanMode ?? false,
       alwaysAsk: toolCapability?.permission?.alwaysAsk ?? toolCapability?.alwaysAsk ?? false,
       readOnly: toolCapability?.readOnly ?? this.isReadOnlyTool(context.toolName),
@@ -1327,6 +1370,7 @@ export class PermissionService {
 }
 
 interface ResolvedPermissionCapability {
+  userApprovalRule?: string;
   allowedInPlanMode: boolean;
   alwaysAsk: boolean;
   readOnly: boolean;

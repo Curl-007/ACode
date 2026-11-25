@@ -263,7 +263,24 @@ export type QueueState = z.infer<typeof queueStateSchema>;
 // ── pendingInteractions（阻塞交互 → 状态）──
 export const MAX_PERMISSION_FEEDBACK_CHARS = 4_096;
 
+/** 同一审批已提交后的重试原因码（上游 v4 A6b）。只有原权限可继续发布，不得据失败回执更新偏好。 */
+export const permissionGrantCommittedReasons = {
+  guarded: "fault.permissionGrant.committed.guarded",
+  yolo: "fault.permissionGrant.committed.yolo",
+} as const;
+export function committedPermissionGrantMode(reasonCode: string | undefined) {
+  if (reasonCode === permissionGrantCommittedReasons.guarded) return "guarded";
+  if (reasonCode === permissionGrantCommittedReasons.yolo) return "yolo";
+  return undefined;
+}
 export const PERMISSION_FULL_ACCESS_OPTION_ID = "fullAccess";
+/** guarded 危险命令审批的「允许并切换自主模式」选项（上游 v4 A6b）。 */
+export const PERMISSION_GUARDED_OPTION_ID = "allowAndSwitchGuarded";
+export function permissionGrantMode(optionId: string | undefined): "guarded" | "yolo" | undefined {
+  if (optionId === PERMISSION_GUARDED_OPTION_ID) return "guarded";
+  if (optionId === PERMISSION_FULL_ACCESS_OPTION_ID) return "yolo";
+  return undefined;
+}
 const permissionOptionSchema = z.object({
   optionId: z.string(),
   label: z.string(),
@@ -284,6 +301,10 @@ export const permissionRequestPayloadSchema = z.object({
   // 同样不设门：预览解析失败退化成纯文本 ask，不拒整份 snapshot（见 toolDisplay.ts 注释）。
   display: toolCallDisplaySchema.optional().catch(undefined),
   // 独立 additive 能力：旧 UI 忽略此字段，仍只显示原 options，不出现半实现授权入口。
+  // modeSwitch（上游 v4 A6b）：choose = 普通审批可选切 guarded/yolo；fullAccessOnly =
+  // guarded 单次确认只可切 yolo（已在自主模式）。
+  modeSwitch: z.enum(["choose", "fullAccessOnly"]).optional(),
+  approvalMode: z.literal("user-once").optional(),
   fullAccessOption: permissionOptionSchema
     .extend({
       optionId: z.literal(PERMISSION_FULL_ACCESS_OPTION_ID),

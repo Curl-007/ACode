@@ -7,6 +7,7 @@ import { z } from "zod";
 // automationRepo 持久化断言面与协议面共用本闭集，扩集即两处同时生效。
 export const acodeTaskModeSchema = z.enum([
   "yolo",
+  "guarded",
   "plan",
   "edit",
   "auto",

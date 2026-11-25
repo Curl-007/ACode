@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ACodeElicitationRequest, ACodePermissionOption, ACodeProvider } from "@acode/shared";
+import type { ACodeElicitationRequest, ACodeProvider } from "@acode/shared";
 import type { ConversationSnapshot } from "@acode/shared/acode-protocol-v4";
 import { ElicitationDialog } from "@/ElicitationDialog.js";
-import { PermissionDialog } from "@/PermissionDialog.js";
+import {
+  PermissionInteractionDialog,
+  grantCommittedMode,
+  type PermissionResponseState,
+} from "@/v4/PermissionInteractionDialog.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { BotPermissionFallback } from "@/v4/BotPermissionFallbackDialog.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
@@ -19,11 +23,7 @@ import type { ElicitationFormDraft } from "@/store/acodeSessionStoreTypes.js";
 import { createCommandEnvelope } from "@/v4/commandFactory.js";
 import { pendingCommandRegistry } from "@/v4/pendingCommandRegistry.js";
 import { sendInteractionAutoResolutionSnooze } from "@/v4/interactionAutoResolutionCommand.js";
-import {
-  pendingPermissionToLegacyRequest,
-  pendingUserInputToElicitationRequest,
-  pendingUserInputToViewModel,
-} from "@/v4/pendingInteractionAdapter.js";
+import { pendingUserInputToElicitationRequest, pendingUserInputToViewModel } from "@/v4/pendingInteractionAdapter.js";
 import { V4UserInputDialog } from "@/v4/V4UserInputDialog.js";
 import { useV4Conversation } from "@/v4/V4ConversationContext.js";
 
@@ -182,11 +182,9 @@ export function V4InteractionDialogs({
   ]);
   const autoResolutionIntentRef = useRef(createInteractionAutoResolutionIntentTracker());
   const loggedSnoozeSourceIdsRef = useRef(new Set<string>());
-  const [permissionResponse, setPermissionResponse] = useState<{
-    interactionId: string;
-    pending: boolean;
-    failed: boolean;
-  } | null>(null);
+  const [permissionResponse, setPermissionResponse] = useState<PermissionResponseState | null>(
+    null,
+  );
   const permissionResponseFlight = useRef<string | null>(null);
 
   const resolveInteraction = useCallback(
@@ -218,10 +216,10 @@ export function V4InteractionDialogs({
             reasonCode: ack.reasonCode,
           });
         }
-        return accepted;
+        return { accepted, committedMode: grantCommittedMode(answer.optionId, ack) };
       } catch (error) {
         logger.error("[v4-interaction] resolveInteraction 失败", { interactionId, error });
-        return false;
+        return { accepted: false, committedMode: undefined };
       } finally {
         onCommandSettled?.(envelope.commandId);
       }
@@ -327,39 +325,17 @@ export function V4InteractionDialogs({
   }
 
   if (pending.payload.kind === "permission") {
-    const request = pendingPermissionToLegacyRequest(sessionId, {
-      ...pending,
-      payload: pending.payload,
-    });
     return (
-      // 连续 permission 会复用输入框焦点状态，按 interaction 重建。
-      <PermissionDialog
-        key={pending.interactionId}
-        request={request}
+      <PermissionInteractionDialog
+        pending={{ ...pending, payload: pending.payload }}
+        sessionId={sessionId}
+        currentMode={currentSnapshot?.config?.mode}
         workspacePath={workspacePath}
         provider={provider}
-        responding={
-          permissionResponse?.interactionId === pending.interactionId && permissionResponse.pending
-        }
-        responseError={
-          permissionResponse?.interactionId === pending.interactionId && permissionResponse.failed
-            ? intl.formatMessage({ id: "chat.permission.responseFailed" })
-            : undefined
-        }
-        onRespond={(_requestId, option: ACodePermissionOption, feedback?: string) => {
-          if (permissionResponseFlight.current === pending.interactionId) return;
-          const interactionId = pending.interactionId;
-          permissionResponseFlight.current = interactionId;
-          setPermissionResponse({ interactionId, pending: true, failed: false });
-          void resolveInteraction(interactionId, {
-            optionId: option.optionId,
-            ...(feedback ? { freeText: feedback } : {}),
-          }).then((accepted) => {
-            if (permissionResponseFlight.current !== interactionId) return;
-            permissionResponseFlight.current = null;
-            setPermissionResponse({ interactionId, pending: false, failed: !accepted });
-          });
-        }}
+        permissionResponse={permissionResponse}
+        permissionResponseFlight={permissionResponseFlight}
+        setPermissionResponse={setPermissionResponse}
+        resolveInteraction={resolveInteraction}
       />
     );
   }
@@ -407,8 +383,8 @@ export function V4InteractionDialogs({
           void resolveInteraction(pending.interactionId, {
             action,
             ...(content ? { content } : {}),
-          }).then((accepted) => {
-            if (!accepted) return;
+          }).then((outcome) => {
+            if (!outcome.accepted) return;
             removeElicitationDraft(pending.interactionId);
             if (isExitPlanMode) {
               // Plan 回执 ACK 与 replayable pending 清场是两条异步路径。

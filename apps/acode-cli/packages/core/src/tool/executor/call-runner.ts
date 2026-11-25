@@ -382,6 +382,9 @@ async function executeToolCallImpl(
     }
   }
 
+  // guarded 审批只读快照（上游 v4 A6b）：先冻结再下钻，审批期间任何引用改写都不影响
+  // 已确认的输入；执行与确认共用同一份冻结事实。
+  if (mode === "guarded") executionInput = snapshotPermissionInput(executionInput);
   const permissionResult = await resolveToolPermission(
     deps,
     canonicalToolCall,
@@ -891,4 +894,16 @@ function appendPreToolAdditionalContextsToErrorResult(
       formatHookAdditionalContexts(additionalContexts, additionalContextSources),
     ].join("\n\n"),
   };
+}
+
+/** 审批只读快照（上游 v4 A6b）；先冻结再下钻，避免可信 Hook 返回循环引用时无限递归。 */
+function snapshotPermissionInput<T>(input: T): T {
+  const snapshot = structuredClone(input);
+  function freeze(value: unknown): void {
+    if (!value || typeof value !== "object" || Object.isFrozen(value)) return;
+    Object.freeze(value);
+    Object.values(value).forEach(freeze);
+  }
+  freeze(snapshot);
+  return snapshot;
 }

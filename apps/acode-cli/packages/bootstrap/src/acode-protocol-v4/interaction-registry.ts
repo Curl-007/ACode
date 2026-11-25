@@ -67,7 +67,7 @@ export type V4InteractionAutoResolution =
 export interface V4InteractionRegistrationOptions {
   sessionId: string;
   kind: "askUserQuestion" | "other";
-  fullAccess?: () => Promise<void>;
+  fullAccess?: (mode: "guarded" | "yolo") => Promise<void>;
   initialAutoResolution?: V4InteractionAutoResolution;
   onAutoResolutionUpdated?: (state: V4InteractionAutoResolution) => void | Promise<void>;
 }
@@ -167,7 +167,11 @@ export class V4InteractionRegistry {
   }
 
   /** 带权限副作用的应答只对已登记的同 session 能力开放；失败保留请求供重试。 */
-  async resolveFullAccess(interactionId: string, sessionId: string): Promise<boolean> {
+  async resolveFullAccess(
+    interactionId: string,
+    sessionId: string,
+    mode: "guarded" | "yolo" = "yolo",
+  ): Promise<boolean> {
     const entry = this.pending.get(interactionId);
     if (!entry) return false;
     if (entry.options?.sessionId !== sessionId || !entry.options.fullAccess) {
@@ -177,7 +181,7 @@ export class V4InteractionRegistry {
       await entry.fullAccessPending;
       return true;
     }
-    const operation = entry.options.fullAccess();
+    const operation = entry.options.fullAccess(mode);
     entry.fullAccessPending = operation;
     try {
       await operation;

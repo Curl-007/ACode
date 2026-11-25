@@ -248,6 +248,7 @@ function normalizeCronAutomationMode(
     case "plan":
     case "edit":
     case "yolo":
+    case "guarded":
     case "build":
     case "dontAsk":
       // dontAsk 透传（2026-10-15 接线波）：contracts CronAutomationSchema.mode 闭集

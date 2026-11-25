@@ -19,11 +19,13 @@ import { getRuntimePermissionGrantPort } from "./runtime-permission-grant.js";
 
 const appliedGrants = new WeakMap<AgentRuntimeInternal, Set<string>>();
 
-/** 完全访问只改当前任务；receipt 固定目标集合，发布失败后不能重新抓取后来队列。 */
+/** 完全访问只改当前任务；receipt 固定目标集合，发布失败后不能重新抓取后来队列。
+ * mode 参数化（上游 v4 A6b）：审批窗可切 guarded（自主模式）或 yolo（完全访问）。 */
 export async function grantPermissionFullAccess(
   this: AgentRuntimeInternal,
   interactionId: string,
   signal?: AbortSignal,
+  mode: "guarded" | "yolo" = "yolo",
 ): Promise<string> {
   if (!this.sessionStore?.commitPermissionFullAccess) throw new Error("Full access is unsupported");
   if (
@@ -62,7 +64,7 @@ export async function grantPermissionFullAccess(
       const projection = await this.rebuildProjection();
       const queueItemIds = projection.pendingSteerInputs.map((item) => item.pendingInputId);
       const previous = readRuntimeExecutionState(this);
-      const next = { ...previous, mode: "yolo" as const };
+      const next = { ...previous, mode };
       event = this.createEvent(
         SessionEventType.SessionModeChanged,
         {
@@ -91,9 +93,18 @@ export async function grantPermissionFullAccess(
       });
     }
     const payload = event.payload as SessionModeChangedPayload;
+    // 重试只允许完成原授权，不能把另一模式的既有回执当作本次选择成功（上游 v4 A6b）。
+    if (payload.mode !== mode) {
+      throw Object.assign(new Error("Permission grant mode mismatch"), {
+        reasonCode:
+          payload.mode === "guarded"
+            ? "fault.permissionGrant.committed.guarded"
+            : "fault.permissionGrant.committed.yolo",
+      });
+    }
     unpublishedPermissionGrants.set(this, {
       interactionId,
-      recover: () => grantPermissionFullAccess.call(this, interactionId),
+      recover: () => grantPermissionFullAccess.call(this, interactionId, undefined, mode),
     });
     const ids = new Set(payload.permissionGrant!.queueItemIds);
     // 事务已提交：之后即使传输取消也必须完成内存和投影发布，不能制造半个授权。
@@ -111,7 +122,7 @@ export async function grantPermissionFullAccess(
         traceContext: this.rootTraceContext,
       });
       for (const item of this.activeTurn?.pendingInputs ?? []) {
-        if (ids.has(item.id) && item.intent) item.intent = { ...item.intent, mode: "yolo" };
+        if (ids.has(item.id) && item.intent) item.intent = { ...item.intent, mode };
       }
       applied.add(interactionId);
       appliedGrants.set(this, applied);

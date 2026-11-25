@@ -75,7 +75,11 @@ export interface AgentRuntimeCoreMethods {
   getSessionShellSelection(): ExecutionShellSelection | undefined;
   getMode(): CollaborationMode;
   getPlanEnabled(): boolean;
-  grantPermissionFullAccess(interactionId: string, signal?: AbortSignal): Promise<string>;
+  grantPermissionFullAccess(
+    interactionId: string,
+    signal?: AbortSignal,
+    mode?: "guarded" | "yolo",
+  ): Promise<string>;
   setExecutionState(
     input: { mode?: string; planEnabled?: boolean },
     traceContext?: TraceContext,

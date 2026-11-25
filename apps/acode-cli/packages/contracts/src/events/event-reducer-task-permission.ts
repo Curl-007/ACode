@@ -24,6 +24,7 @@ export {
 export function applyPermissionRequested(p: SessionProjection, e: SessionEvent): SessionProjection {
     const payload = e.payload as PermissionRequestedPayload;
     const newPending: PendingPermission = {
+      ...(payload.approvalMode ? { approvalMode: payload.approvalMode } : {}),
       input: payload.input,
       reason: payload.reason,
       requestId: payload.requestId,

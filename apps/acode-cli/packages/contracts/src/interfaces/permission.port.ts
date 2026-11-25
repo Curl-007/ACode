@@ -104,6 +104,8 @@ export type PermissionBrokerReasonSource = "plan_approval_feedback" | "workflow_
 export type PermissionOptionsPolicy = "no-always-allow" | "session-always-allow";
 
 export interface PermissionBrokerRequest {
+  /** guarded 危险命令的单次确认（上游 v4 A6b）：只有 allow_once/deny，无持久授权。 */
+  approvalMode?: "user-once";
   requestId: string;
   sessionId: SessionId;
   turnId?: TurnId;

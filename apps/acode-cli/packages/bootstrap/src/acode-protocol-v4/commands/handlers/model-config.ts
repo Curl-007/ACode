@@ -71,7 +71,7 @@ function readActualThought(
  * auto-at-create 是否需要随该批另行裁决。
  * dontAsk 随 P1 权限裁决批2 进入可切换子集（「拒绝代替询问」档位）。
  */
-const SWITCHABLE_MODES: ReadonlySet<string> = new Set(["build", "edit", "plan", "yolo", "dontAsk"]);
+const SWITCHABLE_MODES: ReadonlySet<string> = new Set(["build", "edit", "plan", "yolo", "guarded", "dontAsk"]);
 
 /**
  * switchModelConfig：切换会话模型选型。跨模型时 app.setModel 换 provider client + 模型，

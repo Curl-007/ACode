@@ -266,7 +266,7 @@ export const commandPayloadSchemas = {
   // v4 刻意排除会收窄 legacy 能力——补值 = 放宽，向后兼容；CLI handler 直驱
   // app.setMode（core CollaborationMode 本就含 auto），无需改动。
   switchCollaborationMode: z.object({
-    mode: z.enum(["build", "edit", "plan", "yolo", "dontAsk", "auto"]),
+    mode: z.enum(["build", "edit", "plan", "yolo", "guarded", "dontAsk", "auto"]),
   }),
   setFollowupMode: z.object({ mode: z.enum(["queue", "guide"]) }),
   pauseGoal: z.object({}),

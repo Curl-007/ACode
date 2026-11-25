@@ -13,7 +13,7 @@ import { acodeWorkspacePresentationToConfigOptions } from "../src/lib/workspaceM
  *   ① **形状与 legacy 逐字一致**（单项 mode option，id/name/category/type 不变）——
  *      prepare 的输出会进 store 的 configOptions，下游 `useDraftConfigControl.ts:418`
  *      按 `category === "mode" && type === "select"` 找它并读 `currentValue`；
- *   ② **档位表来自 shared 单一事实源**（5 档含 dontAsk），不再是桥里那份已漂移的 4 档本地副本。
+ *   ② **档位表来自 shared 单一事实源**（6 档含 dontAsk/guarded），不再是桥里那份已漂移的 4 档本地副本。
  *      桥的旧副本缺 dontAsk，导致 `normalizeAvailableACodeMode("dontAsk")` 静默回落 "build"
  *      ——那是潜在缺陷，搬迁顺带修掉。
  */
@@ -41,8 +41,9 @@ test("档位表 = shared 权威表（含 dontAsk），不再是桥里那份 4 �
     values,
     getACodeAgentModeSelectOptions().map((o) => o.value),
   );
-  assert.ok(values?.includes("dontAsk"), "必须含 dontAsk（shared 权威 5 档；桥的旧副本只有 4 档）");
-  assert.equal(values?.length, 5);
+  assert.ok(values?.includes("dontAsk"), "必须含 dontAsk（shared 权威 6 档；桥的旧副本只有 4 档）");
+  // guarded 随上游 v4 A6b 扩入（guarded-collaboration-mode-port.md）：权威表 6 档。
+  assert.equal(values?.length, 6);
 });
 
 test("dontAsk 不再被静默回落成 build（搬迁修掉的潜在缺陷）", () => {

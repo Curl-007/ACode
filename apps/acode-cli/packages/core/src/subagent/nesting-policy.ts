@@ -34,7 +34,11 @@ const MODE_SEVERITY: Readonly<Record<CollaborationMode, number>> = {
   plan: 2,
   edit: 3,
   build: 4,
-  yolo: 5,
+  // guarded（上游 v4 A6b）：基础策略同 yolo 但危险命令逐次确认——严于 yolo、宽于 build
+  //（上游 strictness 序 plan<build<edit<guarded<yolo 的 ACode 变体：本地 edit/build 序对调
+  // 是既有裁决，guarded 插在 build 与 yolo 之间与上游相对位一致）。
+  guarded: 5,
+  yolo: 6,
 };
 
 /** 取两者中更严的模式（R2）。任一侧未知词按最严序位处理；双侧缺席 → "auto"（fail-closed）。 */

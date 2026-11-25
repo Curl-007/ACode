@@ -78,7 +78,7 @@ export const v4SessionHeaderMetaSchema = z.strictObject({
   workspaceIdentity: z.string().min(1).optional(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
-  mode: z.enum(["yolo", "plan", "edit", "auto", "autoEdit", "build", "dontAsk"]),
+  mode: z.enum(["yolo", "guarded", "plan", "edit", "auto", "autoEdit", "build", "dontAsk"]),
   model: z.string().optional(),
   thoughtLevel: z.string().optional(),
   provider: z.enum(["glm"]),
@@ -129,6 +129,7 @@ export interface SessionHeaderMetaSource {
 /** mode 的合法值集（= ACodeTaskMode）；持久 CollaborationMode 是它的子集，故只需回落缺省。 */
 const ACODE_TASK_MODE_SET = new Set<string>([
   "yolo",
+  "guarded",
   "plan",
   "edit",
   "auto",

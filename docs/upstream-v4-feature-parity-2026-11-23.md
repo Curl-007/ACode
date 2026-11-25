@@ -108,7 +108,7 @@
 | C4 design-runtime + 浏览器设计模式 | ✅ 整包+五层宿主链移植+测试；stream-animate 判定独立基准 app 不搬 | 45203977（spec: packages/ui/specs/browser-design-mode-port.md） |
 | A1 managed-worktree | 📋 裁决登记（project-storage/cwd identity 链阻断，两条路线待产品拍板） | apps/acode-cli/specs/managed-worktree-port-assessment.md |
 | A2b context 查询/预演面 | 📋 裁决登记（依赖 B1 Extension Host contextPump） | apps/acode-cli/specs/context-composition-port-assessment.md |
-| A6b guarded 协作模式 | 📋 裁决登记（新协作档 ~50 文件，产品决策） | apps/acode-cli/specs/bash-cmd-readonly-policy.md |
+| A6b guarded 协作模式 | ✅ 已移植+测试（2026-11-25 用户裁决「以上游为准」；320 用例） | apps/acode-cli/specs/guarded-collaboration-mode-port.md |
 | C2 office-runtime | 📋 裁决登记（被 B5+B1 阻断，随两者立项） | apps/acode-cli/specs/office-runtime-port-assessment.md |
 | B1–B5 大特性域 | 📋 未立项（产品级架构增量，需排期裁决；C2/A2b 依赖在此） | 本表 B 组 |
 | D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |

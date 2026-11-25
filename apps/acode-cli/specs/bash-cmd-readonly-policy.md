@@ -34,15 +34,15 @@
 - 接线 3（project-memory-agent/dream/extraction）：loop input 传 bashShellSelection
   （getSessionShellSelectionFromConfig，executor 已用同源）。
 
-### A6b（不做，登记裁决）：guarded 协作模式 —— 产品决策项
+### A6b（已实施，2026-11-25 用户裁决「以上游为准」）：guarded 协作模式
 
 上游 `guarded` 是 CollaborationMode 新档（plan/build/edit/yolo/guarded/auto），核心是
 `matchDangerousCommand`（guarded/ 目录 705 行：rm/rsync --delete/find -delete/git 危险形/
 cmd 删除/robocopy /MIR 等文法匹配）+ `userApprovalRule` 单次确认（approvalMode: "user-once"）。
 全链路规模：core 15 文件 + shared 12 + ui 12 + bootstrap 11 + contracts 事件/reducer。
 ACode 已有 dontAsk 扩展档与 bash-target-risk 防御层（上游无），模式闭集不同。
-**这是产品级新模式，不是 bug 修复**——与 B 组同档，需产品裁决后单独立项，本批不做。
-robocopy/cmd 删除守卫随 guarded 模式一起搬（它们只服务 guarded matcher）。
+**后续**：用户裁决「需要裁决的以上游为准」后已按上游语义整链移植，
+见 apps/acode-cli/specs/guarded-collaboration-mode-port.md（含 robocopy/cmd 删除守卫）。
 
 ## 2. 不变量
 
@@ -64,4 +64,4 @@ robocopy/cmd 删除守卫随 guarded 模式一起搬（它们只服务 guarded m
 
 ## 4. 不做
 
-- 不搬 guarded 模式与 guarded/ matcher（A6b 产品裁决）；不动 ACode dontAsk/target-risk。
+- A6a 批次不动 ACode dontAsk/target-risk（guarded 移植批次保留两者，见 A6b spec §3）。

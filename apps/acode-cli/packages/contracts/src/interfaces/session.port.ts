@@ -47,6 +47,7 @@ export type {
   TurnSteerRejectReason,
   TurnSteerSource,
 } from "./session-shared.js";
+export { inheritPermissionMode } from "./session-shared.js";
 
 // -----------------------------------------------
 // Collaboration Mode and Risk Level
@@ -136,6 +137,8 @@ export interface TargetCompletionVerificationProjectionInfo {
 }
 
 export interface PendingPermission {
+  /** guarded 危险命令的单次确认（上游 v4 A6b）。 */
+  approvalMode?: "user-once";
   requestId?: string;
   toolCallId: string;
   toolName: string;

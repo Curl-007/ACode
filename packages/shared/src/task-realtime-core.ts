@@ -14,6 +14,7 @@ import { errorAttributionSchema } from "./acode-protocol-v4/snapshot.js";
 const nonEmptyString = z.string().trim().min(1);
 const acodeTaskModeRealtimeValues = [
   "yolo",
+  "guarded",
   "plan",
   "edit",
   "auto",

@@ -39,6 +39,7 @@ import type {
   WorkflowSubmitPort,
 } from "@acode/contracts";
 import type {
+  CollaborationMode,
   JsonSchema,
   ModelToolSideEffectScope,
   PermissionBrokerReasonSource,
@@ -452,6 +453,8 @@ export interface ToolPersistedModelContentInput {
 }
 
 export interface ToolRuntimePermissionCapability {
+  /** guarded 危险文法命中的规则 id（上游 v4 A6b）：单次确认，先于 allow 规则。 */
+  userApprovalRule?: string;
   allowedInPlanMode?: boolean;
   destructive?: boolean;
   needsApproval?: boolean;
@@ -464,6 +467,8 @@ export interface ToolRuntimePermissionCapability {
 
 export interface ToolRuntimePermissionCapabilityContext {
   runtimeScope?: ToolRuntimeScope;
+  /** 当前协作档（guarded 危险文法判定用；上游 v4 A6b）。 */
+  mode?: CollaborationMode;
   /**
    * 实际 shell 选择（specs/bash-cmd-readonly-policy.md）：能力判定必须用它——
    * 经 cmd.exe 执行的命令不能用 Bash AST 证明只读，否则审批过的 CMD 命令被重新标只读。

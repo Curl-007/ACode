@@ -21,7 +21,7 @@ export const acodeWorkspaceRefSchema = z
 
 export type ACodeWorkspaceRef = z.infer<typeof acodeWorkspaceRefSchema>;
 
-export const acodeSessionModeSchema = z.enum(["plan", "build", "edit", "yolo", "auto", "dontAsk"]);
+export const acodeSessionModeSchema = z.enum(["plan", "build", "edit", "yolo", "guarded", "auto", "dontAsk"]);
 
 export type ACodeSessionMode = z.infer<typeof acodeSessionModeSchema>;
 
@@ -131,6 +131,7 @@ export const acodeSyntheticUserMessageSourceSchema = z.enum([
 export const acodeEnginePermissionModeSchema = z.enum([
   "default",
   "yolo",
+  "guarded",
   "plan",
   "edit",
   "acceptEdits",

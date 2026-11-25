@@ -6,7 +6,7 @@ export interface ConfirmDialogRequest {
   testId?: string;
   description?: string;
   /** 特定业务弹框的稳定视觉规范；默认确认框不受影响。 */
-  presentation?: "automation-confirmation";
+  presentation?: "automation-confirmation" | "yolo-confirmation";
   confirmLabel?: string;
   cancelLabel?: string;
   confirmVariant?: "default" | "destructive";

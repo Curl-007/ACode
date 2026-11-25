@@ -396,8 +396,9 @@ test("不变量：no-telemetry——分类器两模块零网络出口", () => {
 
 test("不变量：bot 天花板集与 bypass 身份集拆分（桌面 auto 不被误伤）", () => {
   const guard = read("../../../packages/shared/src/bot-remote-guard.ts");
-  assert.ok(guard.includes('BOT_REMOTE_MODE_CEILING_FORBIDDEN = ["yolo", "bypassPermissions", "auto"]'));
-  assert.ok(guard.includes('BOT_REMOTE_FORBIDDEN_PERMISSION_MODES = ["yolo", "bypassPermissions"]'));
+  // guarded 随上游 v4 A6b 扩入两集（基础策略同 yolo 的 bypass 身份档）。
+  assert.ok(guard.includes('BOT_REMOTE_MODE_CEILING_FORBIDDEN = ["yolo", "guarded", "bypassPermissions", "auto"]'));
+  assert.ok(guard.includes('BOT_REMOTE_FORBIDDEN_PERMISSION_MODES = ["yolo", "guarded", "bypassPermissions"]'));
   const bypassFn = guard.slice(
     guard.indexOf("export function isBypassPermissionMode"),
     guard.indexOf("export function isBotRemoteForbiddenPermissionMode"),

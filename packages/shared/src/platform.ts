@@ -22,6 +22,7 @@ import type {
 } from "./cuaAccessibilitySettings.js";
 import type { BrowserViewportSize } from "./browser-use/command-metadata.js";
 import type { AppNavigationHandler } from "./app-control/navigation.js";
+import type { PluginSandboxPlatformPort } from "./mcp-apps/contract.js";
 import type { LocalDiagnosticFacts, SaveDiagnosticReportResult } from "./localDiagnosticReport.js";
 import type {
   PostUpdateReleaseNotesPayload,
@@ -650,6 +651,11 @@ export type CuaOsSupport =
  * 业务服务（文件、终端、凭据等）走 IServiceAccessor 的 RPC 通道。
  */
 export interface IPlatformService {
+  /**
+   * 插件 UI / MCP Apps / Gen UI 沙箱的宿主端口（B5-b）：Desktop 注入，Web 与手机为
+   * undefined，UI 据此回退到不可用态（不伪造沙箱）。
+   */
+  pluginSandbox?: PluginSandboxPlatformPort;
   /** 当前平台的文件选择框是否能返回 agent 可访问的本地绝对路径 */
   canSelectFilePath?: boolean;
 

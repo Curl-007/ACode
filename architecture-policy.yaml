@@ -16,7 +16,7 @@ modules:
     roots: [packages/shared/src]
     managed: true
     owner: shared-protocol
-    requires: [model-option-map, session-control]
+    requires: [model-option-map, session-control, mcp-apps-protocol]
     # 权威公开面 = packages/shared/package.json 的 20 个子路径 exports（逐字 lifted
     # 为源文件）+ contract.ts（治理精选视图）。deep-import 对所有消费方（含 legacy
     # 模块）生效：纳管前实测全部非测试豁免入边都命中这些入口（acode-cli 测试的

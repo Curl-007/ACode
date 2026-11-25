@@ -1,4 +1,9 @@
-import { DesktopCommandIds, PlatformChannels, buildLocalMediaPreviewUrl } from "@acode/shared";
+import {
+  DesktopCommandIds,
+  InternalChannels,
+  PlatformChannels,
+  buildLocalMediaPreviewUrl,
+} from "@acode/shared";
 import type {
   ContentBreadcrumbWirePayload,
   IPlatformService,
@@ -6,6 +11,7 @@ import type {
   PlatformChannelMap,
   SaveDiagnosticReportResult,
 } from "@acode/shared";
+import type { PluginSandboxPlatformPort } from "@acode/shared/mcp-apps";
 
 import { desktopBrowserPlatformBridge } from "./desktopBrowserPlatformBridge.js";
 import { registerAppControlNavigationHandler } from "./appControlNavigationRenderer.js";
@@ -53,6 +59,14 @@ type DesktopAcodeBridgeWithRecentSurface = typeof window.acode & {
   ) => Promise<SaveDiagnosticReportResult>;
 };
 
+/**
+ * 宿主窗口的插件沙箱端口（B5-b）：preload 以独立命名空间 `acodePluginSandbox` 暴露；
+ * 旧 preload 缺席即整体 undefined，UI 回退到不可用态（不伪造沙箱）。
+ */
+function readPluginSandboxBridge() {
+  return (window as Window & { acodePluginSandbox?: PluginSandboxPlatformPort }).acodePluginSandbox;
+}
+
 export function createDesktopPlatform(options: {
   isLocalDevelopmentRuntime: boolean;
 }): IPlatformService {
@@ -67,6 +81,7 @@ export function createDesktopPlatform(options: {
   const exportSupportBundle = acodeBridge.exportSupportBundle;
   const collectLocalDiagnostics = acodeBridge.collectLocalDiagnostics;
   const saveDiagnosticReport = acodeBridge.saveDiagnosticReport;
+  const pluginSandbox = readPluginSandboxBridge();
   return {
     canSelectFilePath: true,
     createLocalMediaPreviewUrl: buildLocalMediaPreviewUrl,
@@ -266,6 +281,38 @@ export function createDesktopPlatform(options: {
     setTitleBarTheme: (theme) => window.acode.setTitleBarTheme(theme),
     getDeviceId: () =>
       (window as Window & { __ACODE_DEVICE_ID__?: string }).__ACODE_DEVICE_ID__ ?? "",
+    pluginSandbox: pluginSandbox
+      ? {
+          supportsRetainedMove: pluginSandbox.supportsRetainedMove === true,
+          copyImage: pluginSandbox.copyImage ? (input) => pluginSandbox.copyImage!(input) : undefined,
+          setExecutionActive: pluginSandbox.setExecutionActive
+            ? (sandboxId, initId, active) => pluginSandbox.setExecutionActive!(sandboxId, initId, active)
+            : undefined,
+          getOwnerWebContentsId: () => pluginSandbox.getOwnerWebContentsId(),
+          disposeSandbox: (sandboxId, initId) => pluginSandbox.disposeSandbox(sandboxId, initId),
+          consumeUserGesture: (sandboxId) => pluginSandbox.consumeUserGesture(sandboxId),
+          onPorts: (handler) => {
+            const listener = (event: MessageEvent) => {
+              if (event.data?.type !== InternalChannels.PluginSandboxPorts) return;
+              if (typeof event.data.sandboxId !== "string" || typeof event.data.initId !== "number")
+                return;
+              const port = event.ports[0];
+              if (!port) return;
+              handler({
+                sandboxId: event.data.sandboxId,
+                initId: event.data.initId,
+                port: {
+                  postMessage: (message) => port.postMessage(message),
+                  onmessage: null,
+                  close: () => port.close(),
+                },
+              });
+            };
+            window.addEventListener("message", listener);
+            return () => window.removeEventListener("message", listener);
+          },
+        }
+      : undefined,
     // 共享平台协议仍要求这两个方法；审计版不采集、不转发，避免业务 hook 调用失败。
   };
 }

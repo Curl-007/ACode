@@ -23,6 +23,8 @@ function parseDeviceIdFromArgs(): string {
 
 // 在 contextBridge 建立之前就暴露同步值，让 renderer 在 React 渲染前就能读到
 contextBridge.exposeInMainWorld("__ACODE_DEVICE_ID__", parseDeviceIdFromArgs());
+// 插件 UI 沙箱宿主桥：独立命名空间，不进 window.acode（B5-b）。
+installPluginSandboxHostBridge();
 
 import type {
   AppSettings,
@@ -80,6 +82,8 @@ import type { PlatformChannelMap } from "@acode/shared";
 import { InternalChannels, PlatformChannels, formatACodeRendererProcessName } from "@acode/shared";
 import { createOAuthCallbackHandler } from "./oauthCallbackBridge.js";
 import { findInPageBridge } from "./findInPageBridge.js";
+// 插件 UI 沙箱的宿主桥（B5-b）：独立 window.acodePluginSandbox 命名空间。
+import { installPluginSandboxHostBridge } from "./pluginSandboxHostBridge.js";
 const updateReadyCallbacks = new Set<(version: string) => void>();
 const updateStateCallbacks = new Set<(payload: UpdateStatePayload) => void>();
 const postUpdateReleaseNotesCallbacks = new Set<(payload: PostUpdateReleaseNotesPayload) => void>();

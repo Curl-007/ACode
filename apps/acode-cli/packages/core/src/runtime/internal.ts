@@ -124,6 +124,13 @@ interface RuntimeInjectedDeps {
   modelCatalogPort?: ModelCatalogPort;
   runtimeTaskRegistry: RuntimeTaskRegistry;
   artifactStore?: ToolArtifactStorePort;
+  /**
+   * 首次装配选定的会话工具运行位置（上游 v4 CLI session-control）；唯一写入方是
+   * initializeRuntimeTooling → registerRuntimeBuiltInTools，写入后生命周期内不变。
+   * 消费方：embedded-search 分支刷新（第二注册入口复用同一 surface）与 turn 的
+   * referenced_session_context 提示（未绑定就不提示 ReadSession）。
+   */
+  sessionControlKind?: "cli" | "app";
   /** 对话内可视化片段存储（specs/gen-ui-visualize.md）；构造期固定，无 late binding。 */
   visualizationFragmentStore?: VisualizationFragmentStorePort;
   executionPort?: ExecutionPort;

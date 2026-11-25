@@ -1,3 +1,4 @@
+import { appControlCancelMethod, appControlProtocol } from "@acode/shared/app-control";
 import {
   createRootTraceContext,
   createTraceId,
@@ -71,6 +72,8 @@ export interface ACodeProtocolToolInputTransmissionState {
 
 export interface ACodeProtocolSessionRecord {
   app: ACodeApp;
+  /** Host 是否对该会话声明 App 会话控制（上游 v4 B3-c）；子会话据此继承端口判定。 */
+  appControlEnabled?: boolean;
   memoryEnabled: boolean;
   nativeSearchEnhancementsEnabled: boolean;
   modelContextBudgetStrategy: ACodeModelContextBudgetStrategy;
@@ -173,7 +176,12 @@ export interface ACodeProtocolAgentServerContext {
   hostV4InboundEstablished: boolean;
   notify(notification: ACodeProtocolNotification): void;
   requestClient<T>(
-    method: LegacySurvivorMethod | LegacySkewFallbackMethod | V4Method,
+    method:
+      | LegacySurvivorMethod
+      | LegacySkewFallbackMethod
+      | V4Method
+      | (typeof appControlProtocol)[keyof typeof appControlProtocol]["method"]
+      | typeof appControlCancelMethod,
     params: unknown,
     resultSchema: ParamsSchema<T>,
     options?: ACodeProtocolClientRequestOptions,

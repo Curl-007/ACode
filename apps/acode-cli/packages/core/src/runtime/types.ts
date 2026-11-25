@@ -1,4 +1,5 @@
 import type { RuntimeInputPresentation, CustomCommandInvocationMeta, ProjectId } from "@acode/contracts";
+import type { SessionControlBinding } from "../tool/session-control/contract.js";
 /* eslint-disable max-lines -- Runtime 类型集中承载 core/runtime 对外结构，拆分需要单独迁移。 */
 import { PermissionService, ToolScheduler } from "./deps.js";
 import type {
@@ -496,6 +497,12 @@ export interface AgentRuntimeDeps {
   modelCatalogPort?: ModelCatalogPort;
   runtimeTaskRegistry?: RuntimeTaskRegistry;
   artifactStore?: ToolArtifactStorePort;
+  /**
+   * 会话控制绑定（上游 v4 CLI session-control）：由 bootstrap 的可信启动装配注入
+   *（CLI binding / App binding），runtime 只经 sessionControlForRuntime 收口注册与执行。
+   * 缺席 = 本会话没有会话工具（子代理、workflow child 等）。
+   */
+  sessionControl?: SessionControlBinding;
   /** 对话内可视化片段存储（specs/gen-ui-visualize.md）；缺席时写入工具报不可用、投影不核对。 */
   visualizationFragmentStore?: VisualizationFragmentStorePort;
   automationPort?: AutomationPort;

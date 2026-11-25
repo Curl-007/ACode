@@ -61,6 +61,7 @@ import type {
   PersistedReadFileStateMetadata,
   PersistedReadFileStateTool,
 } from "./read-file-state-metadata.js";
+import type { SessionControlBinding } from "./session-control/contract.js";
 import type { PackageScriptSource } from "./handlers/bash-target-risk/types.js";
 import type { RuntimeTaskRegistry } from "../runtime-task/contract.js";
 
@@ -181,6 +182,12 @@ export interface ToolExecutionContext {
   /** 工作流 actor 升级阻塞问题并等待主代理作答的端口；仅在 workflow actor 会话注入。 */
   workflowEscalatePort?: WorkflowEscalatePort;
   artifactStore?: ToolArtifactStorePort;
+  /**
+   * 仅可信根会话装配；子代理不继承此控制权。
+   * 来源是启动装配（CLI/App binding，经 runtime 的 sessionControlForRuntime 过滤），
+   * 工具 JSON 不能选择 surface 或重建调用者。
+   */
+  sessionControl?: SessionControlBinding;
   /**
    * 对话内可视化片段（::visualize）的存储端口；缺席则 WriteVisualizationFragment
    * 报能力缺席的业务失败（不静默假装写入成功——模型会去发一条永远渲染不出的引用）。

@@ -431,6 +431,9 @@ importers:
       '@acode/dynamic-workflow':
         specifier: workspace:*
         version: link:../dynamic-workflow
+      '@acode/session-control':
+        specifier: workspace:*
+        version: link:../../../../packages/session-control
       '@acode/shared':
         specifier: workspace:*
         version: link:../../../../packages/shared

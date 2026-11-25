@@ -5,6 +5,11 @@ import {
 } from "@acode/shared";
 /* eslint-disable max-lines -- preload bridge 集中暴露桌面平台 IPC，拆散会让 contextBridge 权限边界更难审计。 */
 import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
+import {
+  appNavigationRendererMessageSchema,
+  type AppNavigationRendererIpc,
+  type AppNavigationRendererMessage,
+} from "@acode/shared/app-control/navigation";
 
 /** 从 command-line 参数中解析 --device-id= */
 function parseDeviceIdFromArgs(): string {
@@ -643,6 +648,24 @@ contextBridge.exposeInMainWorld("acode", {
     const handler = (_event: unknown, taskId: string) => callback(taskId);
     ipcRenderer.on(PlatformChannels.TaskNotificationClick, handler);
     return () => ipcRenderer.removeListener(PlatformChannels.TaskNotificationClick, handler);
+  },
+  /**
+   * App 会话控制的窗口导航（上游 v4 B3-c）：订阅 main 下发的 open/cancel。
+   * 载荷在 preload 侧按 shared schema 复验，脏帧不交给 renderer。
+   */
+  onAppControlNavigationMessage: (
+    callback: (message: AppNavigationRendererMessage) => void,
+  ): (() => void) => {
+    const handler = (_event: unknown, payload: unknown) => {
+      const parsed = appNavigationRendererMessageSchema.safeParse(payload);
+      if (parsed.success) callback(parsed.data);
+    };
+    ipcRenderer.on(PlatformChannels.AppControlNavigation, handler);
+    return () => ipcRenderer.removeListener(PlatformChannels.AppControlNavigation, handler);
+  },
+  /** 上行：登记/注销 renderer generation，或回传一次导航结果。 */
+  sendAppControlNavigation: (payload: AppNavigationRendererIpc) => {
+    ipcRenderer.send(PlatformChannels.AppControlNavigation, payload);
   },
   /** 打开外部 URL（用于 OAuth 跳转浏览器） */
   openExternal: (url: string) => ipcRenderer.send(PlatformChannels.OpenExternal, url),

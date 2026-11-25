@@ -207,6 +207,11 @@ export class AgentRuntime {
   private browserControlPort?: AgentRuntimeDeps["browserControlPort"];
   /** 模型请求准入端口；随每次模型请求进调用上下文。 */
   private modelRequestAdmission?: AgentRuntimeDeps["modelRequestAdmission"];
+  /**
+   * 首次装配选定的会话工具 surface（上游 v4 CLI session-control）：写入方是构造期的
+   * initializeRuntimeTooling → registerRuntimeBuiltInTools，之后只读（internal.ts 同字段）。
+   */
+  declare private readonly sessionControlKind?: "cli" | "app";
   // R1-01 B4：ContextMemory 19 字段已全部收敛——
   // messageHistory / contextBuilder / contextInitialized / contextSourceSnapshot /
   // latestContextBuildResult / memoryRoot / memoryIndexContent / promptFileRouting /

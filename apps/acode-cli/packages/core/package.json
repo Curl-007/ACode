@@ -21,6 +21,10 @@
     "./create-workflow-graph-bounds": {
       "types": "./dist/tool/handlers/create-workflow-graph-bounds.d.ts",
       "import": "./dist/tool/handlers/create-workflow-graph-bounds.js"
+    },
+    "./tool/session-control": {
+      "types": "./dist/tool/session-control/contract.d.ts",
+      "import": "./dist/tool/session-control/contract.js"
     }
   },
   "scripts": {
@@ -34,6 +38,7 @@
   "dependencies": {
     "@acode/contracts": "workspace:*",
     "@acode/dynamic-workflow": "workspace:*",
+    "@acode/session-control": "workspace:*",
     "@acode/shared": "workspace:*",
     "@acode/shared-types": "workspace:*",
     "@acode/acode-cua": "workspace:*",

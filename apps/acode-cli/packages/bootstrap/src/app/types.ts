@@ -218,6 +218,11 @@ export interface ACodeAppOptions {
   workspaceHookTrustEnabled?: boolean;
   /** Presence means this owner Host supports the dedicated Workspace Hook review route. */
   workspaceHookReviewHost?: WorkspaceHookReviewHostContext;
+  /**
+   * 可信启动装配的会话控制绑定（上游 v4 B3-c）：只能由协议宿主按真实连接构造，
+   * 项目配置、模型输入与工作区文件都不能填充。
+   */
+  sessionControl?: import("../tool-session-control.js").SessionControlBinding;
 }
 
 export interface SubmitPromptOptionsBase {

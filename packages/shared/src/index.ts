@@ -183,6 +183,11 @@ export {
 export type { LaunchMarks } from "./launchMarks.js";
 export { LAUNCH_MARKS_QUERY_KEY, parseLaunchMarks, serializeLaunchMarks } from "./launchMarks.js";
 export type {
+  AppNavigationHandler,
+  AppNavigationResult,
+  AppNavigationTarget,
+} from "./app-control/navigation.js";
+export type {
   CancelPendingRemoteConnectionRequest,
   BindRemoteWorkspaceSessionContextRequest,
   BotRemoteWorkspaceReconnectedEvent,

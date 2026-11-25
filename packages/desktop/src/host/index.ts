@@ -22,6 +22,8 @@ import {
   LoggingChannelServer,
 } from "@acode/rpc";
 import { createBrowserControlMainBridge } from "./browserControlMainBridge.js";
+import { createAppControlNavigationBridge } from "./appControlNavigationBridge.js";
+import { appNavigationResultMessageSchema } from "@acode/shared/app-control/navigation";
 import { materializeBrowserRecordingArtifact } from "./browserRecordingArtifactMaterializer.js";
 import {
   ServiceCollection,
@@ -274,6 +276,15 @@ function authorizeLocalMediaPreviewPath(path: string): Promise<string> {
     }
   });
 }
+
+// App 会话控制导航桥（上游 v4 B3-c）：open/cancel 经 parentPort 交给 main，回执按 requestId 归位。
+// 只关联在途导航 RPC；项目权限与会话事实仍由 AppControlService 校验。
+const appControlNavigation = createAppControlNavigationBridge({
+  post: (message) => {
+    if (!parentPort) throw new Error("parentPort unavailable");
+    parentPort.postMessage(message);
+  },
+});
 
 // browser-use host↔main 桥：把 agent 的 browser 命令经 parentPort 转给 main（WebContentsView+CDP）。
 // parentPort 为空（不应发生于 host 进程）时 postToMain 抛错，bridge 自身返回 backend_unavailable。
@@ -1506,6 +1517,8 @@ async function disposeHostResources(reason: string): Promise<HostShutdownResult>
     logger.info(`disposing host resources, reason=${reason}`);
     disposeAttachedServicePorts();
     windowHostControllerRuntime.dispose();
+    // 导航在途请求随 Host 释放结束（不能等待一个不可能到达的 renderer 回执）。
+    appControlNavigation.dispose();
     // automation 派发域收口（顺序与原实现一致：先 cron 订阅/台账，再 off-peak 订阅/运行时/台账）。
     cronRunDispatch.disposeRunSubscriptions();
     cronRunDispatch.closeRepository();
@@ -1576,6 +1589,7 @@ function disposeHostResourcesBestEffort(reason: string): void {
   cancelledSSHHostKeyRequestIds.clear();
   disposeAttachedServicePorts();
   windowHostControllerRuntime.dispose();
+  appControlNavigation.dispose();
   // automation 派发域收口（与 disposeHostResources 同序；best-effort 路径不 await）。
   cronRunDispatch.disposeRunSubscriptions();
   cronRunDispatch.closeRepository();
@@ -1668,6 +1682,13 @@ const extensionWindowBridge = {
 };
 
 parentPort.on("message", async (e: Electron.MessageEvent) => {
+  // App 导航回执先归位（上游 v4 B3-c）：它不在 hostIncomingMessageSchema 里，
+  // 走独立 schema，避免把 main→host 的窄面混进通用消息联合。
+  const navigationReply = appNavigationResultMessageSchema.safeParse(e.data);
+  if (navigationReply.success) {
+    appControlNavigation.receive(navigationReply.data);
+    return;
+  }
   const result = parseHostIncomingMessageEvent(e);
   if (!result.success) {
     logger.error("invalid parentPort message:", formatZodError(result.error));
@@ -2331,6 +2352,9 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
               // browser-use：agent 的 interaction/browserExecute 经 acodeAgentService 转到这个 executor，
               // 再经 parentPort 到 main 的 WebContentsView+CDP 执行。
               browserControlExecutor: browserControlMainBridge,
+              // App 会话控制导航（上游 v4 B3-c）：只有 desktop local host 注入；
+              // 远端 Host / 手机没有这条通道，openSession 因此不出现在工具面。
+              appControlNavigation,
               // CUA 顶部提示属于物理 Windows 桌面投影；非 Windows 和远端 authority 都不得上报。
               cuaOperationStateReporter:
                 process.platform === "win32" ? cuaOperationStateReporter : undefined,

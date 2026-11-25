@@ -42,6 +42,7 @@ import type { AutoRiskClassifierPort } from "../../permission/auto-risk-classifi
 import type { RuntimeTaskRegistry } from "../../runtime-task/contract.js";
 import type { ToolRegistry } from "../registry.js";
 import type { ToolSchedule } from "../scheduler.js";
+import type { SessionControlBinding } from "../session-control/contract.js";
 import type {
   ExecutableToolCall,
   LiveBuildSnapshotPort,
@@ -123,6 +124,8 @@ export interface ToolExecutorOptions {
   /** actor 的升级端口；存在即为该会话注册 escalate。 */
   workflowEscalatePort?: WorkflowEscalatePort;
   artifactStore?: ToolArtifactStorePort;
+  /** 可信启动装配的会话控制绑定；缺席即会话工具不可调用（工具层另有运行时复验）。 */
+  sessionControl?: SessionControlBinding;
   /** 对话内可视化片段的存储端口（specs/gen-ui-visualize.md）；缺席时写入工具降级报不可用。 */
   visualizationFragmentStore?: VisualizationFragmentStorePort;
   automationPort?: AutomationPort;
@@ -249,6 +252,8 @@ export interface ToolExecutorDeps {
   /** actor 的升级端口；存在即为该会话注册 escalate。 */
   workflowEscalatePort?: WorkflowEscalatePort;
   artifactStore?: ToolArtifactStorePort;
+  /** 可信启动装配的会话控制绑定；缺席即会话工具不可调用（工具层另有运行时复验）。 */
+  sessionControl?: SessionControlBinding;
   /** 对话内可视化片段的存储端口（specs/gen-ui-visualize.md）；缺席时写入工具降级报不可用。 */
   visualizationFragmentStore?: VisualizationFragmentStorePort;
   automationPort?: AutomationPort;

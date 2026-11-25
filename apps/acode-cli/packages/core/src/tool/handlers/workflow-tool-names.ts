@@ -84,8 +84,21 @@ export const GATED_WORKFLOW_TOOL_NAMES: ReadonlySet<string> = new Set([
  */
 export function shouldSkipWorkflowToolEntry(
   toolName: string,
-  gates: { includeDynamicWorkflow?: boolean; includeScriptWorkflow?: boolean },
+  gates: {
+    includeDynamicWorkflow?: boolean;
+    includeScriptWorkflow?: boolean;
+    sessionControlKind?: "cli" | "app";
+  },
 ): boolean {
+  // 上游 v4 session-control 接线：ListModels 的第二个消费者是 CreateSession（会话控制在场）。
+  // 灰度关但会话控制可用时保留它，否则 CreateSession 的 model 字段会指向一个不存在的工具。
+  if (
+    toolName === LIST_MODELS_TOOL_NAME &&
+    gates.includeDynamicWorkflow === false &&
+    gates.sessionControlKind !== undefined
+  ) {
+    return false;
+  }
   if (gates.includeDynamicWorkflow === false && GATED_WORKFLOW_TOOL_NAMES.has(toolName)) {
     return true;
   }

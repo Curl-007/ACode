@@ -90,6 +90,11 @@ import { createPlanSeedToolEntry } from "./plan-seed.js";
 import { createPlanStatusToolEntry } from "./plan-status.js";
 import { createScheduleToolEntry } from "./schedule.js";
 import { createToolRuleNameSet } from "../tool-visibility.js";
+// 会话控制工具（上游 v4 CLI session-control）：同名两种实现，按可信装配选择变体。
+// 未绑定 surface（sessionControlKind 缺席）时整族不注册，且**不改动**会话舰队同名工具
+// （ListSessions / SendToSession 与 specs/session-fleet.md 的舰队工具同名——上游没有舰队
+// 工具族，ACode 有；绑定后由会话控制面接管这两个名字，未绑定时舰队面逐字不变）。
+import { SESSION_CONTROL_TOOL_NAMES, sessionControlToolsByKind } from "../session-control/index.js";
 
 // direct 分支保留 Glob/Grep 工具实现；embedded search 分支由 registerBuiltInTools
 // 统一隐藏 Glob/Grep，并通过 Bash find/grep 接管搜索。
@@ -178,7 +183,24 @@ export function registerBuiltInTools(
   const allowedTools = options.allowedTools ? new Set(options.allowedTools) : undefined;
   const disallowedTools = createToolRuleNameSet(options.disallowedTools);
 
-  for (const entry of builtInTools) {
+  const sessionControlEntries = options.sessionControlKind
+    ? new Map(
+        sessionControlToolsByKind[options.sessionControlKind].map((entry) => [
+          entry.metadata.name,
+          entry,
+        ]),
+      )
+    : undefined;
+  for (const builtIn of builtInTools) {
+    // 会话控制同名变体（含与舰队族同名的 ListSessions / SendToSession）：绑定后跳过静态
+    // 条目，由下方 sessionControlEntries 统一注册；未绑定时静态条目（舰队实现）原样注册。
+    if (
+      sessionControlEntries !== undefined &&
+      SESSION_CONTROL_TOOL_NAMES.has(builtIn.metadata.name)
+    ) {
+      continue;
+    }
+    const entry = builtIn;
     if (
       options.embeddedSearchEnabled === true &&
       (entry.metadata.name === "Glob" || entry.metadata.name === "Grep")
@@ -251,6 +273,20 @@ export function registerBuiltInTools(
     registry.register(resolveBuiltInToolEntryForBranch(entry, options), {
       silentDuplicateWarning: options.silentDuplicateWarnings,
     });
+  }
+  // 会话控制工具族（上游 v4 CLI session-control）：只有可信启动绑定选定 surface 才注册。
+  // 与 Open/swarm 同款「依赖装配态的工具不进静态数组」：未绑定时整族缺席，注册面与移植前
+  // 逐字一致（不产生任何同名覆盖告警）。
+  //
+  // 已知冲突（需产品裁决，见移植报告）：舰队族的 ListSessions / SendToSession 与本族同名
+  //（specs/session-fleet.md R1 早于本移植）。绑定后本族接管这两个名字；未绑定时舰队面不变。
+  if (sessionControlEntries !== undefined) {
+    for (const entry of sessionControlEntries.values()) {
+      // 与主循环同款的 allow/disallow 过滤：装配态不绕过工具面准入。
+      if (allowedTools && !allowedTools.has(entry.metadata.name)) continue;
+      if (disallowedTools?.has(entry.metadata.name)) continue;
+      registry.register(entry, { silentDuplicateWarning: options.silentDuplicateWarnings });
+    }
   }
   // Open 工具（K9）：依赖 platform port 构造 handler 闭包，不能进静态数组——
   // 端口缺席即 undefined，不注册（CLI 无平台宿主时 Open 自然缺席，模型看到的世界自洽）。

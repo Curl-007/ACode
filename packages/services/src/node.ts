@@ -430,7 +430,7 @@ import type { ExtensionWindowToMainMessage } from "@acode/shared/extension-host"
 import { createWindowHostExtensions } from "./extensions/windowHostExtensions.js";
 import { createAppControlService } from "./app-control/index.js";
 import { createAppControlDiscoveryDirectory } from "./app-control/discovery-directory.js";
-import type { AppControlServiceHandle } from "./app-control/contract.js";
+import type { AppControlServiceHandle, AppControlNavigationPort } from "./app-control/contract.js";
 import { createManagedWorktreeService } from "./managed-worktree-tasks/service.js";
 import { createWorktreeRemovalGate } from "./managed-worktree-tasks/removal-gate.js";
 import { IExtensionsService, IExtensionViewsService, type WindowHostExtensions } from "./extensions/index.js";
@@ -1363,6 +1363,11 @@ export function createLocalServices(options: {
   /** 扩展 Window Host 桥（上游 v4 B1；仅 desktop local host 注入）：L0 控制消息出口与就绪回调。 */
   /** App 会话控制 facade 进程内交接（B3-b）；不注册 ServiceCollection、不进 RPC。 */
   onAppControlServiceCreated?: (handle: AppControlServiceHandle) => void;
+  /**
+   * App 会话控制的窗口导航端口（上游 v4 B3-c）。只有 desktop local host 注入（host→main
+   * 的导航桥）；缺席时 openSession 不进入 availableActions，远端 Host 与手机不会伪造导航。
+   */
+  appControlNavigation?: AppControlNavigationPort;
   extensionWindowBridge?: {
     postToMain(message: ExtensionWindowToMainMessage): void;
     /** createLocalServices 完成后调用：读静态表并请 Main 牵线。 */
@@ -2247,7 +2252,11 @@ export function createLocalServices(options: {
   // 受管 worktree 的删除租约（上游 v4 A1）：worktree 服务取得，Agent 服务与终端服务据此
   // 拒绝新操作。租约只在本 Host 内生效（应用单实例锁 + 主窗口复用同一 Host）。
   const worktreeRemovalGate = createWorktreeRemovalGate();
+  // App 控制 facade 在下方创建；Agent 反向 RPC 通过惰性闭包取用（同一 Host 单实例）。
+  let appControlHandle: AppControlServiceHandle | undefined;
   const acodeAgentService = createACodeAgentService({
+    resolveAppControlService: () => appControlHandle?.service,
+    appControlSourceServerId: options?.projectStorageHostId ?? "local",
     runSessionOperation: (target, operation) =>
       worktreeRemovalGate.runSessionOperation(
         target.sessionId,
@@ -2675,6 +2684,8 @@ export function createLocalServices(options: {
     tasks: acodeTaskService,
     agent: acodeAgentService,
     models: providerRuntime.modelSelection,
+    // 只有注入方（desktop local host）能提供导航；缺席时 App 工具面不暴露 openSession。
+    ...(options?.appControlNavigation ? { navigation: options.appControlNavigation } : {}),
     prepareCreation: ({ projectId }) => projectService.prepareSession({ projectId }),
     findCreationReceipts: async (creationCommand) =>
       (await taskIndexRepo.getProjectRepository()).findCreationReceipts({ creationCommand }),
@@ -2690,10 +2701,11 @@ export function createLocalServices(options: {
       });
     },
   });
-  options?.onAppControlServiceCreated?.({
+  appControlHandle = {
     service: appControlService,
     sourceServerId: options?.projectStorageHostId ?? "local",
-  });
+  };
+  options?.onAppControlServiceCreated?.(appControlHandle);
 
   // 自动归档只由这里的定时扫描触发（上游 v4 B2：启动首轮 + 固定间隔 + 设置变更补扫）；
   // readTree 与任务点击都不执行 archiveInactive。判据排除 syncer 观察到的非终态会话。

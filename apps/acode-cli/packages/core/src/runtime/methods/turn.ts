@@ -953,7 +953,11 @@ function injectReferencedSessionContextReminderIntoMessageHistory(
   options?: ExecuteTurnOptions,
 ): void {
   if (options?.inputVisibility === "model-only") return;
-  const reminderBody = buildReferencedSessionContextReminderBody(input);
+  // ReadSession 只在可信绑定了会话工具的根会话注册；子代理等运行时没有它，不能提示不存在的工具。
+  // 未绑定时提示既有的 ReadSessionContext（ACode 保留的常驻工具），行为不退化。
+  const reminderBody = buildReferencedSessionContextReminderBody(input, {
+    sessionControlAvailable: this.sessionControlKind !== undefined,
+  });
   if (!reminderBody) return;
   this.messageHistory.addAttachment("referenced_session_context", reminderBody);
 }

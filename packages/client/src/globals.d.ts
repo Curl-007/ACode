@@ -1,4 +1,6 @@
 import type {
+  AppNavigationRendererIpc,
+  AppNavigationRendererMessage,
   DesktopCommandId,
   DesktopZoomState,
   DesktopWindowChromeState,
@@ -224,6 +226,11 @@ declare global {
       onDesktopZoomLevelChanged?(handler: (state: DesktopZoomState) => void): () => void;
       /** 注册用户点击系统通知后跳转到对应任务的回调，返回 disposer */
       onTaskNotificationClick(handler: (taskId: string) => void): () => void;
+      /** App 会话控制窗口导航（上游 v4 B3-c）：订阅下行帧 / 上行 generation 与结果。 */
+      onAppControlNavigationMessage?(
+        handler: (message: AppNavigationRendererMessage) => void,
+      ): () => void;
+      sendAppControlNavigation?(payload: AppNavigationRendererIpc): void;
       /** 打开外部 URL */
       openExternal(url: string): void;
       /** 查询当前语言下是否存在可用的用户社群入口 */

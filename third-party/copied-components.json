@@ -918,5 +918,32 @@
       "packages/shared/src/acode-protocol-v4/command.ts",
       "packages/shared/src/acode-protocol-v4/input-intent.ts"
     ]
+  },
+  {
+    "id": "ZCode app-control CLI binding + desktop navigation bridge (B3-c)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-25 from zai-org/ZCode v4.0.0 (main a4b44451), batch B3-c per user ruling 'upstream is authoritative'. Ports the CLI App session-control tool family and trusted binding, the appControlEnabled capability bit pushed from Host to CLI, and the desktop app-control-navigation three-layer bridge (window surface / host port / renderer owner). ACode deviations: the navigation wire schemas live in @acode/shared/app-control/navigation so shared stays the single channel-vocabulary owner instead of keeping them inside the desktop module; the main-side IPC registers through platformIpcRegistry (sender app-renderer) per specs/ipc-registration-factory.md; the renderer hook resolves task existence from the ACode task query cache rather than upstream ProjectTree props. No telemetry or official-platform integration.",
+    "roots": [
+      "packages/shared/src/app-control/navigation.ts",
+      "packages/desktop/src/main/appControlNavigationWindow.ts",
+      "packages/desktop/src/host/appControlNavigationBridge.ts",
+      "packages/desktop/src/renderer/src/appControlNavigationRenderer.ts",
+      "packages/ui/src/app-shell/useAppControlNavigation.ts",
+      "apps/acode-cli/packages/bootstrap/src/session-control",
+      "apps/acode-cli/packages/core/src/tool/session-control"
+    ],
+    "scope": "Listed roots and their contracts. Channel registration, platform service hook, host process binding, and App tool registration are ACode integration seams. Tests are ACode-authored (node:test) covering window surface gating, host port cancellation/disposal, generation fencing, and renderer superseded/cancel semantics. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/shared/src/app-control/navigation.ts",
+      "packages/desktop/src/main/appControlNavigationWindow.ts",
+      "packages/desktop/src/host/appControlNavigationBridge.ts",
+      "packages/desktop/src/renderer/src/appControlNavigationRenderer.ts",
+      "packages/ui/src/app-shell/useAppControlNavigation.ts"
+    ]
   }
 ]

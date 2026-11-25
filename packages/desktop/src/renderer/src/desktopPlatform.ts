@@ -8,6 +8,7 @@ import type {
 } from "@acode/shared";
 
 import { desktopBrowserPlatformBridge } from "./desktopBrowserPlatformBridge.js";
+import { registerAppControlNavigationHandler } from "./appControlNavigationRenderer.js";
 
 // 载荷/决策类型在 shared/platform.ts，未从 @acode/shared 入口再导出；
 // 经由已导出的 PlatformChannelMap 对同名通道索引派生（desktopMainIpcPlatform.ts 先例）。
@@ -201,6 +202,27 @@ export function createDesktopPlatform(options: {
     onDesktopZoomLevelChanged: (handler) =>
       window.acode.onDesktopZoomLevelChanged?.(handler) ?? (() => {}),
     onTaskNotificationClick: (handler) => window.acode.onTaskNotificationClick(handler),
+    // App 会话控制的窗口导航（上游 v4 B3-c）：旧 preload 缺席即不暴露导航能力，
+    // App 工具面因此看不到 openSession，不会退化成静默失败。
+    onAppControlNavigation: (handler) => {
+      const bridge = window.acode;
+      if (!bridge.onAppControlNavigationMessage || !bridge.sendAppControlNavigation) {
+        return () => {};
+      }
+      return registerAppControlNavigationHandler(
+        {
+          subscribe: (listener) => bridge.onAppControlNavigationMessage!(listener),
+          register: (generation) =>
+            bridge.sendAppControlNavigation!({ type: "register", generation }),
+          unregister: (generation) =>
+            bridge.sendAppControlNavigation!({ type: "unregister", generation }),
+          reply: (message) =>
+            bridge.sendAppControlNavigation!({ type: "result", ...message }),
+        },
+        handler,
+        crypto.randomUUID(),
+      );
+    },
     exportLogs: () => window.acode.exportLogs(),
     captureWindowScreenshot: () =>
       window.acode.captureWindowScreenshot?.() ?? Promise.resolve(null),

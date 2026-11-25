@@ -55,6 +55,7 @@ import { useWorkspaceSessionReload } from "@/app-shell/useWorkspaceSessionReload
 import { useWorkspaceShellLifecycle } from "@/app-shell/useWorkspaceShellLifecycle.js";
 import { useWorkspaceShellACodeState } from "@/app-shell/useWorkspaceShellACodeState.js";
 import { useWorkspaceMainViewSettingsExit } from "@/app-shell/useWorkspaceMainViewSettingsExit.js";
+import { useAppControlNavigation } from "@/app-shell/useAppControlNavigation.js";
 import {
   useWorkspaceTaskNavigation,
   type AutomationsNavigationTarget,
@@ -871,6 +872,9 @@ export function App({
     onNavigateToAutomations: handleNavigateToAutomationsMain,
     onNavigateToPluginStore: handleNavigateToPluginStoreMain,
   });
+  // App 会话控制的窗口导航（上游 v4 B3-c）：桌面登记本窗口跳转能力，手机/Web 无通道。
+  // 复用同一 handleSelectTask，保证外部导航与侧边栏点击的已读/历史语义一致。
+  useAppControlNavigation({ isDesktop: Boolean(isDesktop), navigate: handleSelectTask });
   const handleOpenPluginStoreForScope = useCallback(
     (_target: PluginStoreOpenTarget = {}) => {
       // Workspace Marketplace 已收敛为全局入口。兼容旧事件中的 Workspace key，但返回

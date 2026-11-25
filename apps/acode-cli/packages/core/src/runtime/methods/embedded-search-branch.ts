@@ -34,6 +34,10 @@ export function refreshBranchAwareBuiltInTools(runtime: AgentRuntimeInternal): v
     bashTimeoutPolicy: runtime.config.bashTimeoutPolicy,
     includeSkill: Boolean(runtime.skillPort),
     includeAgent: Boolean(runtime.subagentPort),
+    // 会话工具 surface 与首次装配同源（上游 v4 CLI session-control）：本函数是第二个
+    // 注册入口，必须复用 runtime.sessionControlKind；省略会让同名变体选择失效，
+    // 未绑定时也会因 SESSION_CONTROL_TOOL_NAMES 命中而整族不注册（与首装同结论）。
+    sessionControlKind: runtime.sessionControlKind,
     embeddedSearchEnabled,
     includeToolSearch:
       runtime.config.toolSearchMode !== undefined && runtime.config.toolSearchMode !== "off",

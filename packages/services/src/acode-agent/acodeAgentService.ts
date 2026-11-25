@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 import { ensureIndependentPlanSupport } from "./independentPlanSupport.js";
 import { queryWorktreeCwdSupport } from "./worktreeCwdSupport.js";
 import { queryExtensionInputSourceSupport } from "./extensionInputSourceSupport.js";
+import { createAppControlReverseRpc } from "#src/app-control/index.js";
+import type { AppControlService } from "#src/app-control/contract.js";
+import { SessionControlError } from "@acode/session-control/contracts";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { Emitter, Event } from "@acode/rpc";
@@ -665,6 +668,10 @@ interface CreateACodeAgentServiceOptions extends Omit<
   resolveOffPeakTaskService?: () =>
     | Pick<IOffPeakTaskService, "createTask" | "list" | "getCodingPlanSupport">
     | undefined;
+  /** App 会话控制 facade（B3-b）：只在 desktop local host 注入，不进 RPC。 */
+  resolveAppControlService?: () => AppControlService | undefined;
+  /** 该 facade 所属 Source Server；缺省 local。 */
+  appControlSourceServerId?: string;
   /**
    * browser-use 执行桥：把 agent 的 interaction/browserExecute 反向请求转发到 main
    * （WebContentsView+CDP）。desktop host 装配时注入；缺省（纯 CLI/远控无 main）则
@@ -1244,6 +1251,9 @@ export function createACodeAgentService(
         ...(userExecution.integratedTerminalShell !== undefined
           ? { integratedTerminalShell: userExecution.integratedTerminalShell }
           : {}),
+        // App 控制能力属于当前 Host 装配，不能由设置应答方声明（上游 v4 B3-c 同义）。
+        // 缺席 = CLI 不注册会话控制工具族，与既有工具面逐字一致。
+        appControlEnabled: Boolean(options?.resolveAppControlService?.()),
       };
       await client.request(
         V4_METHODS.sessionRuntimePreferences,
@@ -1780,6 +1790,52 @@ export function createACodeAgentService(
       return;
     }
     wiredClients.add(client);
+
+    // App 会话控制反向 RPC（上游 v4 B3-b）：每条 CLI 连接一份，fence 即本连接代际。
+    // callerSessionId 来自 CLI 工具上下文，但仍要用同一连接的会话事实复核根会话归属。
+    const appControlConnectionId = `app-control:${randomUUID()}`;
+    const appControlReverseRpc = createAppControlReverseRpc({
+      client,
+      service: () => options?.resolveAppControlService?.(),
+      onResponseError: (error) =>
+        logger.warn(undefined, "App control response failed", { error: String(error) }),
+      bind: async ({ callerSessionId, callId, turnId, trace, signal }) => {
+        const workspaceKey = resolveWorkspaceKey(workspace);
+        const assertCurrent = () => {
+          const active = activeClientsByWorkspaceKey.get(workspaceKey);
+          if (active?.client !== client || client.isDisposed || signal.aborted)
+            throw new SessionControlError("forbidden", "App caller connection is no longer active");
+        };
+        assertCurrent();
+        const sessions = await client.request(
+          V4_METHODS.sessionsList,
+          { workspace: buildWorkspaceRef(workspace), sessionIds: [callerSessionId] },
+          v4SessionsListResultSchema,
+        );
+        const session = sessions.sessions.find((item) => item.sessionId === callerSessionId);
+        if (
+          !session ||
+          session.sessionKind === "subagent_child" ||
+          session.sessionKind === "workflow_child" ||
+          session.sessionKind === "nested_workflow_child" ||
+          session.sessionKind === "selection_side_chat"
+        )
+          throw new SessionControlError("forbidden", "App caller is not a bound product root session");
+        assertCurrent();
+        return {
+          workspacePath: workspace.workspacePath,
+          ...(workspace.workspaceIdentity ? { workspaceIdentity: workspace.workspaceIdentity } : {}),
+          callerSessionId,
+          callId,
+          ...(turnId ? { turnId } : {}),
+          ...(trace ? { trace } : {}),
+          signal,
+          assertCurrent,
+          sourceServerId: options?.appControlSourceServerId ?? "local",
+          connectionId: appControlConnectionId,
+        };
+      },
+    });
 
     // ── M2-4 交互面 inbound 核心（specs/m2-4-inbound-interaction.md）──
     // v4 与 legacy 两种 wire 形态解析成功后统一走这些核心，保证形态切换行为逐点等价。
@@ -2613,6 +2669,9 @@ export function createACodeAgentService(
         }
       }),
       client.onRequest((request) => {
+        // App 会话控制反向 RPC（上游 v4 B3-b）：只由可信 CLI 工具发起；连接代际与
+        // 调用者会话归属都用本条实际连接核对，模型参数不能提供身份或权限。
+        if (appControlReverseRpc.handle(request)) return;
         // M2-3（specs/m2-3-session-readwrite.md §2.8）：legacy
         // session/requestRuntimePreferences（CLI→host pull）已删除；偏好供给改为
         // host→CLI 的 v4/session/runtimePreferences push（见 pushSessionRuntimePreferences）。

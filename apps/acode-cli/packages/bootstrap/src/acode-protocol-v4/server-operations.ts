@@ -86,6 +86,7 @@ import {
 import { runSessionModelConfigMutation } from "./model-config-mutation.js";
 import { runWithSessionResidencyFinalization } from "./session-residency.js";
 import { subscribeSessionContextComposition } from "./context-composition/index.js";
+import { createAppSessionControlBinding } from "../session-control/index.js";
 import { projectActiveSessionMessages } from "../active-transcript/index.js";
 
 const SLOW_SNAPSHOT_LOG_THRESHOLD_MS = 1000;
@@ -104,6 +105,7 @@ type ACodeSessionRecordParams = (
 ) & { taskType?: SessionTaskType };
 
 interface SessionStartupPreferences {
+  appControlEnabled: boolean;
   memoryEnabled: boolean;
   modelContextBudgetStrategy: ACodeModelContextBudgetStrategy;
   nativeSearchEnhancementsEnabled: boolean;
@@ -2593,6 +2595,7 @@ async function resolveSessionStartupPreferences(
   if (source.kind === "inherit") {
     const inheritedShellSelection = source.parent.app.runtime.getSessionShellSelection();
     return {
+      appControlEnabled: source.parent.appControlEnabled === true,
       memoryEnabled: source.parent.memoryEnabled,
       modelContextBudgetStrategy: DEFAULT_ACODE_MODEL_CONTEXT_BUDGET_STRATEGY,
       nativeSearchEnhancementsEnabled: source.parent.nativeSearchEnhancementsEnabled,
@@ -2618,6 +2621,7 @@ async function resolveSessionStartupPreferences(
     runtimePreferences?.askUserQuestionAutoResolutionEnabled ?? true,
   );
   return {
+    appControlEnabled: runtimePreferences?.appControlEnabled === true,
     memoryEnabled: runtimePreferences?.memoryEnabled ?? false,
     modelContextBudgetStrategy: DEFAULT_ACODE_MODEL_CONTEXT_BUDGET_STRATEGY,
     nativeSearchEnhancementsEnabled: runtimePreferences?.nativeSearchEnhancementsEnabled ?? true,
@@ -2783,10 +2787,27 @@ async function createRecord(
     traceContext,
     version: context.deps.version,
     modelIoFullRetentionEnabled: context.appRuntimePreferences.modelIoFullRetentionEnabled,
+    // App 会话控制（上游 v4 B3-c）：只在 Host 声明且当前是独立产品根时绑定；
+    // 子代理与工作流子会话不继承端口。
+    ...(startupPreferences.appControlEnabled &&
+    (taskType === "fork" ||
+      (!parentSessionId && (taskType === "interactive" || taskType === "workflow_parent")))
+      ? {
+          sessionControl: createAppSessionControlBinding({
+            requestClient: context.requestClient.bind(context),
+            sessionId,
+            workspacePath: workspace.workspacePath,
+            ...(workspace.workspaceIdentity
+              ? { workspaceIdentity: workspace.workspaceIdentity }
+              : {}),
+          }),
+        }
+      : {}),
   });
   const now = Date.now();
   const record: ACodeProtocolSessionRecord = {
     app,
+    appControlEnabled: startupPreferences.appControlEnabled,
     createdAt: now,
     eventStore,
     memoryEnabled: startupPreferences.memoryEnabled,

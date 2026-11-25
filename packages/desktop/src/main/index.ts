@@ -93,6 +93,9 @@ import {
   createEditableFocusLedger,
   registerEmbeddedEditableFocusIpc,
 } from "./editableFocusTracker.js";
+// App 会话控制窗口导航（上游 v4 B3-c）：renderer 登记 generation、main 按窗口 surface 派发。
+import { registerAppControlNavigationIpc } from "./appControlNavigationWindow.js";
+import { createPlatformIpcRegistry } from "./platformIpcRegistry.js";
 // W1-3 启动硬化（specs/desktop-startup-hardening.md §4a/§4d）。
 import { maybeRelaunchWithCappedDeepLinkArgv } from "./argvBudget.js";
 import { inspectDeepLinkWorkspacePath } from "./deepLinkHardening.js";
@@ -1489,6 +1492,9 @@ let shortcutRecordingOwnerWebContentsId: number | null = null;
 // desktopWindowChrome 的 guest 修饰键跟踪，不派发宿主命令，无落点）。
 const editableFocusLedger = createEditableFocusLedger({ logger });
 registerEmbeddedEditableFocusIpc({ ipcMain, ledger: editableFocusLedger, logger });
+// App 会话控制导航（上游 v4 B3-c）：过 platformIpcRegistry 工厂注册（sender = 受信顶层帧 +
+// 窗口身份解析），窗口 surface 由 main 持有，host 只能经 parentPort 请求、不能自报窗口。
+registerAppControlNavigationIpc(createPlatformIpcRegistry({ logger }));
 editableFocusLedger.onAggregateChange(() => rebuildMenu());
 
 function setShortcutRecordingActive(active: boolean, ownerWebContentsId: number | null = null) {

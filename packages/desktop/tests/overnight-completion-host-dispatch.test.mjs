@@ -52,6 +52,10 @@ function makeFakeChild() {
       if (event === "message") captured.messageHandlers.push(cb);
       else if (event === "exit") captured.exitHandlers.push(cb);
     },
+    // App 会话控制导航绑定用 child.once("exit") 解绑（上游 v4 B3-c）。
+    once(event, cb) {
+      if (event === "exit") captured.exitHandlers.push(cb);
+    },
     postMessage(message) {
       captured.posted.push(message);
     },
@@ -105,6 +109,9 @@ const imports = {
     resolveBundledGlmBinaryPath: () => undefined,
   },
   "./exportLogs.js": { createFeedbackLogArchiveFromExportLogs: async () => ({ ok: true }) },
+  // App 会话控制导航桥（上游 v4 B3-c）：main 侧窗口 surface 接线由独立测试覆盖，
+  // 这里只提供 no-op 绑定，避免把 Electron 窗口注册表拉进本测试。
+  "./appControlNavigationWindow.js": { bindAppControlNavigationHost: () => () => {} },
   "./e2eCoverage.js": { buildHostE2ECoverageEnv: () => ({}) },
 };
 

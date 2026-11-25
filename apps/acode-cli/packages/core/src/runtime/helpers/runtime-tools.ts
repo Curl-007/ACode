@@ -24,6 +24,7 @@ import { isStaleBranchRuntimeTaskEvent } from "../methods/runtime-command-genera
 import { createAutoRiskClassifier } from "../methods/auto-risk-classifier-sidecar.js";
 import { resolveEnabledProjectMemoryRoot } from "./project-memory.js";
 import { sessionHasLoadedSkill } from "../../agent/loaded-skills.js";
+import { sessionControlForRuntime } from "../../tool/session-control/contract.js";
 
 const DEFAULT_SUBAGENT_BACKGROUND_BASH_MAX_MS = 3_600_000;
 const EMPTY_RUNTIME_HOOK_CONFIG = {
@@ -49,6 +50,13 @@ export function initializeRuntimeTooling(
 function registerRuntimeBuiltInTools(runtime: AgentRuntimeInternal, deps: AgentRuntimeDeps): void {
   const nodeReplEnabled = runtime.config.runtimeFeatures?.nodeRepl === true;
   const browserUseEnabled = resolveRuntimeBrowserUseEnabled(runtime, deps);
+  // 首次装配选定会话工具 surface；分支刷新（embedded-search-branch.ts）复用同一值，
+  // 不能回落到另一种实现。taskType/sessionId 不匹配（子代理、workflow child）即不注册。
+  runtime.sessionControlKind = sessionControlForRuntime(
+    deps.sessionControl,
+    runtime.config.taskType,
+    runtime.sessionId,
+  )?.kind;
   registerBuiltInTools(runtime.registry, {
     bashTimeoutPolicy: runtime.config.bashTimeoutPolicy,
     includeSkill: Boolean(runtime.skillPort),
@@ -71,6 +79,8 @@ function registerRuntimeBuiltInTools(runtime: AgentRuntimeInternal, deps: AgentR
     // escalate 与 submit_result 同门同理由：端口在场即注册（不做 opt-in：最可能撞墙的 actor 恰是作者没标记的那个）。
     includeEscalate: Boolean(deps.workflowEscalatePort),
     includeWorkflow: Boolean(deps.workflowPort),
+    // 会话控制工具：只由可信启动绑定决定 surface；未绑定不注册（同名变体选择见 handlers/index.ts）。
+    sessionControlKind: runtime.sessionControlKind,
     // 工具按需检索注册门（specs/tool-search.md R3/R4）：runtime 启动选项非 off 才注册
     // 两个控制工具；off 时注册面不变（零行为变化红线的结构性保证）。
     includeToolSearch:
@@ -275,6 +285,11 @@ function createRuntimeToolExecutor(
     workflowSubmitPort: deps.workflowSubmitPort,
     workflowEscalatePort: deps.workflowEscalatePort,
     artifactStore: deps.artifactStore,
+    sessionControl: sessionControlForRuntime(
+      deps.sessionControl,
+      runtime.config.taskType,
+      runtime.sessionId,
+    ),
     visualizationFragmentStore: deps.visualizationFragmentStore,
     automationPort: deps.automationPort,
     offPeakPort: deps.offPeakPort,

@@ -4,5 +4,5 @@ export const appControlProtocolModule = {
   id: "app-control-protocol",
   requires: ["session-control"],
   provides: ["app-control-protocol"],
-  publicEntrypoints: ["index.ts", "contract.ts"],
+  publicEntrypoints: ["index.ts", "contract.ts", "navigation.ts"],
 } as const;

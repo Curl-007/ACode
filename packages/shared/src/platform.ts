@@ -21,6 +21,7 @@ import type {
   PrepareCuaHelperPermissionDragResult,
 } from "./cuaAccessibilitySettings.js";
 import type { BrowserViewportSize } from "./browser-use/command-metadata.js";
+import type { AppNavigationHandler } from "./app-control/navigation.js";
 import type { LocalDiagnosticFacts, SaveDiagnosticReportResult } from "./localDiagnosticReport.js";
 import type {
   PostUpdateReleaseNotesPayload,
@@ -987,6 +988,12 @@ export interface IPlatformService {
 
   /** 注册用户点击系统通知后跳转到对应任务的回调，返回 disposer */
   onTaskNotificationClick(handler: (taskId: string) => void): () => void;
+
+  /**
+   * App 会话控制的窗口导航（上游 v4 B3-c）：登记本窗口的导航 owner，返回 disposer。
+   * Desktop 独占；Web/手机没有这条通道（缺席即 App 工具面不暴露 openSession）。
+   */
+  onAppControlNavigation?(handler: AppNavigationHandler): () => void;
 
   /** 导出日志：打包 ~/.acode/v2 及外部 agent 日志为 zip 并在系统文件浏览器中显示 */
   exportLogs(): Promise<{ success: boolean; path?: string; error?: string }>;

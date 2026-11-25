@@ -98,6 +98,12 @@ export interface RegisterBuiltInToolsOptions {
    * 会降级 off；这里管的是注册面——off 时两个控制工具不进 registry。
    */
   includeToolSearch?: boolean;
+  /**
+   * 会话控制工具（上游 v4 CLI 会话控制）的注册门：只由可信启动绑定指定 surface
+   *（"cli" | "app"），选择同名会话工具的变体；缺席时这些工具一个都不注册。
+   * 推导在 runtime-tools.ts（sessionControlForRuntime），本层不读 binding 本体。
+   */
+  sessionControlKind?: "cli" | "app";
   /** browser-use 说明和 agent.browsers 注入由官方 browser-use 插件 + 宿主 browser bridge 共同启用。 */
   includeBrowserUse?: boolean;
   embeddedSearchEnabled?: boolean;

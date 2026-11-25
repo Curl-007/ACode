@@ -529,6 +529,7 @@ async function executeToolCallImpl(
       workflowSubmitPort: deps.workflowSubmitPort,
       workflowEscalatePort: deps.workflowEscalatePort,
       artifactStore: deps.artifactStore,
+      sessionControl: deps.sessionControl,
       visualizationFragmentStore: deps.visualizationFragmentStore,
       automationPort: deps.automationPort,
       offPeakPort: deps.offPeakPort,

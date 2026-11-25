@@ -33,16 +33,36 @@ B3 = session-control 独立包（契约 + CLI/App facade + 边界/等待用例�
 - 会话身份：ACode session id 既有 `sess_*` 与 `session_*` 两种格式，identifierSchema 原样接受。
 - 删除语义：ACode `SessionInfo.time` 没有 `deleted`，`getSession` 在物理删除后返回 `null`。CLI 读取端口按记录不存在处理，不新增软删除字段或伪造删除时间。
 - CLI 端口拆分：owner 唯一持有 roots、来源代际、幂等回执与 operation 观测；读写投影与执行变更分属独立 adapter。Core 仍是 accepted input 队列唯一 owner。
-- app-control-navigation 的窗口桥：desktop 已有 windowHostProcessMap/窗口生命周期，
-  electronBridge 按既有 host 句柄接线，不新建第二份窗口注册表。
+- app-control-navigation 的窗口桥（B3-c 落地）：线协议收在 `@acode/shared/app-control/navigation`
+  （shared 是通道词表与运行时 schema 的唯一来源，desktop 只做 Electron 接线）；main 侧窗口
+  surface 以 BrowserWindow 为键（WeakMap），不新建第二份窗口注册表；IPC 过
+  `platformIpcRegistry` 工厂（sender = app-renderer，载荷过 shared schema）。host 侧端口实现
+  services 的 `AppControlNavigationPort`，回执按 requestId 归位；renderer 侧 handler 以
+  generation 隔离，新请求 superseded 旧请求。
 - B3-b 事件顺序：可信 binding → 项目目录授权快照 → 最终同步 fence/来源代际复验 →
   原 V4 command FIFO admission；观察独立订阅 desktop-continuous，不改手机 replayable 链路。
 - 客户端扩展来源：ACode 尚无 `supportsExtensionInputSource` 能力位时明确 `unavailable`，
   不发无来源输入；`AppControlServiceHandle` 只在进程内交接，不注册 RPC 频道。
 - 远端创建：ACode Source Server identity resolver 未注入时明确 `unavailable`，不回落本地路径。
 
+## 3.1 B3-c 装配顺序（CLI 工具面 + 桌面导航）
+
+1. Host 每次物化会话前推送 `appControlEnabled`（值 = 本 Host 是否持有 App-control facade），
+   CLI 落进程级缓存；**能力位由 Host 装配决定，不由设置应答方声明**。
+2. CLI `createRecord` 在 `appControlEnabled` 且当前是独立产品根（fork / 无父的
+   interactive / workflow_parent）时注入 `sessionControl` 绑定；子代理与工作流子会话不继承。
+3. 绑定存在 → core 注册 App 工具族（12 个）；不存在 → 整族不注册，既有舰队工具不变。
+4. `openSession` 走 Host 反 RPC → services `navigation` 端口 → host 桥 → main 窗口 surface
+   → renderer handler；任一段缺席都返回 `unavailable`，不伪造 opened。
+5. `navigation` 端口只在 desktop local host 注入：远端 Host 与手机没有 Electron 通道，
+   `openSession` 因此不进 `availableActions`。
+
 ## 4. 验收
 
 - contract.test.ts（176 行）全过；testing/index.ts 的手动 deadline/deferred/feed 用例可跑。
 - CLI facade 8 方法与 App facade 12 方法的输入/输出/越权复验（上游 contract.test 覆盖）。
 - B3-b/B1-d 验收随各批补。
+- B3-c 验收：`packages/desktop/tests/app-control-navigation.test.mjs`（6 例：未登记 renderer
+  拒绝、uiTarget/重复/旧代际拒绝、dispose 收口、host 端口取消与 dispose、代际失效双重校验、
+  renderer superseded 与卸载）；`packages/services/test/appControlService.test.ts` 覆盖
+  `sendToSession` 来源注入与客户端无来源 fail-closed。

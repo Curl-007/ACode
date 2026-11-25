@@ -85,6 +85,8 @@ export const acodeSessionRuntimePreferencesResultSchema = z
     modelContextBudgetStrategy: acodeModelContextBudgetStrategySchema.default(
       DEFAULT_ACODE_MODEL_CONTEXT_BUDGET_STRATEGY,
     ),
+    /** Host 声明可提供 App 会话控制（上游 v4 B3-c）；缺省关闭，旧 Host 不注册 App 工具。 */
+    appControlEnabled: z.boolean().optional(),
   })
   .strict();
 

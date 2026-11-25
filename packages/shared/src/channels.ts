@@ -62,6 +62,8 @@ import type {
   OpenCuaPermissionOnboardingOptions,
   PrepareCuaHelperPermissionDragResult,
 } from "./cuaAccessibilitySettings.js";
+import { APP_NAVIGATION_CHANNEL } from "./app-control/navigation.js";
+import type { AppNavigationRendererIpc } from "./app-control/navigation.js";
 
 // ============================================================================
 // RPC 服务频道 —— 通过 ChannelServer/ChannelClient 传输
@@ -328,6 +330,11 @@ export const PlatformChannels = {
   TaskNotificationSound: "acode:task-notification-sound",
   /** Main → Preload：用户点击了系统通知，携带 taskId 让 renderer 跳转到对应任务 */
   TaskNotificationClick: "acode:task-notification-click",
+  /**
+   * Renderer ↔ Main：App 会话控制的窗口导航（上游 v4 B3-c）。
+   * renderer 上报 generation/结果，main 下发 open/cancel；字面量来自 shared 导航协议。
+   */
+  AppControlNavigation: APP_NAVIGATION_CHANNEL,
   /** Renderer → Main：导出日志（打包 ~/.acode/v2 及外部 agent 日志为 zip 并在 Finder 中显示） */
   ExportLogs: "acode:export-logs",
   /** Renderer → Main：截取当前窗口作为反馈附件 */
@@ -1067,6 +1074,11 @@ export interface PlatformChannelMap {
   };
   [PlatformChannels.TaskNotificationClick]: {
     request: string;
+    response: void;
+  };
+  [PlatformChannels.AppControlNavigation]: {
+    /** renderer → main 的上行帧；main → renderer 的下行帧走同一频道但不进此映射。 */
+    request: AppNavigationRendererIpc;
     response: void;
   };
   [PlatformChannels.WindowFullscreenChanged]: {

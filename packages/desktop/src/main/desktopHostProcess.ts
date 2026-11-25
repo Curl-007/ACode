@@ -56,6 +56,7 @@ import {
   resolveBundledGlmBinaryPath,
 } from "./desktopRuntimeEnv.js";
 import { createFeedbackLogArchiveFromExportLogs } from "./exportLogs.js";
+import { bindAppControlNavigationHost } from "./appControlNavigationWindow.js";
 import { buildHostE2ECoverageEnv } from "./e2eCoverage.js";
 import type { ExtensionHostSupervisor } from "./extensionHostSupervisor.js";
 import { extensionWindowToMainMessageSchema } from "@acode/shared/extension-host";
@@ -329,6 +330,12 @@ export function spawnHostProcess(
   });
 
   const databaseStartupRelay = bindDatabaseStartupRelay(win, child, hostId);
+  // App 会话控制导航（上游 v4 B3-c）：host 发起的 open/cancel 在这里落到窗口 surface，
+  // 回执按 requestId 原路返回 host；显式 uiTarget 只从 main 当前窗口注册表解析。
+  const unbindAppNavigation = bindAppControlNavigationHost(win, child, (id) =>
+    BrowserWindow.fromId(id),
+  );
+  child.once("exit", unbindAppNavigation);
   // 扩展 Window Host 登记（上游 v4 B1）：收到它的 window-ready 后才牵线。
   dependencies.extensionHostSupervisor?.trackWindowHost(child);
 

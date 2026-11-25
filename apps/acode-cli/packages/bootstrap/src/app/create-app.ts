@@ -1216,6 +1216,8 @@ export async function createACodeApp(options: ACodeAppOptions): Promise<ACodeApp
       dynamicWorkflowRunPort,
       dynamicWorkflowSnippetPort,
       modelCatalogPort,
+      // 可信启动绑定（上游 v4 B3-c）：缺席即不注册会话控制工具。
+      ...(options.sessionControl ? { sessionControl: options.sessionControl } : {}),
       automationPort: options.automationPort,
       offPeakPort: options.offPeakPort,
       // CLI 宿主 native opener（K9）：Open 工具的平台 port。desktop host 下发链

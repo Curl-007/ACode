@@ -866,7 +866,7 @@ export class ACodeProtocolAgentServer {
   }
 
   private requestClient<T>(
-    method: LegacySurvivorMethod | LegacySkewFallbackMethod | V4Method,
+    method: Parameters<ACodeProtocolAgentServerContext["requestClient"]>[0],
     params: unknown,
     resultSchema: ParamsSchema<T>,
     options?: ACodeProtocolClientRequestOptions,

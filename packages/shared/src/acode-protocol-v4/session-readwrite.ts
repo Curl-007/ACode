@@ -105,6 +105,7 @@ export const v4SessionRuntimePreferencesSchema = z
     askUserQuestionAutoResolutionEnabled: z.boolean(),
     integratedTerminalShell: integratedTerminalShellSelectionSchema.optional(),
     modelContextBudgetStrategy: nonEmptyString.optional(),
+    appControlEnabled: z.boolean().optional(),
   })
   .strict();
 export type V4SessionRuntimePreferences = z.infer<typeof v4SessionRuntimePreferencesSchema>;

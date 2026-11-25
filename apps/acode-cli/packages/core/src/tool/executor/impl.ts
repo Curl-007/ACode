@@ -55,6 +55,7 @@ export class ToolExecutorImpl implements ToolExecutor {
       workflowSubmitPort: options.workflowSubmitPort,
       workflowEscalatePort: options.workflowEscalatePort,
       artifactStore: options.artifactStore,
+      sessionControl: options.sessionControl,
       visualizationFragmentStore: options.visualizationFragmentStore,
       automationPort: options.automationPort,
       offPeakPort: options.offPeakPort,

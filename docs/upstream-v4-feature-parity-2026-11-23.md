@@ -109,7 +109,7 @@
 | A1 managed-worktree | ✅ 服务+CLI+UI 链已移植+测试（2026-11-25 裁决路线 1；composer 开关/fork 目的地/创建视图/结算交接/worktreeCreated 标记/i18n 已落；CreatingRows 侧栏行+useTaskWorktreePlacement 随 B2-c） | apps/acode-cli/specs/managed-worktree-port.md |
 | A2b context 查询/预演面 | ✅ 已移植+测试（2026-11-25 随 B1-c；查询/预演/修订号/Host client/contextPump 全链；预演按 ACode 公告链重写，modelRequestMetrics 遥测剥离） | apps/acode-cli/specs/extension-host-port.md §10 B1-c |
 | A6b guarded 协作模式 | ✅ 已移植+测试（2026-11-25 用户裁决「以上游为准」；320 用例） | apps/acode-cli/specs/guarded-collaboration-mode-port.md |
-| C2 office-runtime | 📋 裁决登记（被 B5+B1 阻断，随两者立项） | apps/acode-cli/specs/office-runtime-port-assessment.md |
+| C2 office-runtime | 📋 裁决登记（2026-11-25 复核：B5-a 只落协议包，仍被 B5-b+B1 面板路由阻断，随两者立项） | apps/acode-cli/specs/office-runtime-port-assessment.md |
 | B1 Extension Host | 🚧 B1-a/b/c 已落地+测试（2026-11-25 裁决以上游为准）：shared 协议面+扩展进程+Main 监管器+Window Host 服务（静态表/能力网关/env/settings/视图中转），B1-b UI 插槽（composer.status/启动页/nav.primary/扩展视图 tab/env+workbench 报告）与示例插件已落；B1-c pumps+A2b 查询/预演/修订号整链已落（预演按 ACode 公告链重写，无遥测指标）；B1-d sessions+grants（随 B3）后续批 | apps/acode-cli/specs/extension-host-port.md |
 | B4 bots 群聊 | 🚧 B4-a 已落地+测试（2026-11-25 裁决以上游为准）：channel-mention 协议 + 群键/话题回复降级/队列卡片/管理员提醒/结果投递/提及解析；B4-b（channel runtime 群会话编排、话题历史资源、core channel-reply 工具）后续批 | 本表 B 组 |
 | B5 MCP Apps | 🚧 B5-a 已落地+测试：`@acode/shared/mcp-apps` 协议包 + desktop 内联常量收口；B5-b（main 沙箱、host 端口、renderer 沙箱页、gen-ui）未立项 | `apps/acode-cli/specs/extension-host-port.md` §10 |

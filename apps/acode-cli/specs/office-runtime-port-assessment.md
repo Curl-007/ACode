@@ -1,6 +1,7 @@
 # Spec：office-runtime 共享查看器（C2）移植侦察与裁决登记
 
-> 状态：**侦察完成，未实施**。第一批上游移植 C2（`docs/upstream-v4-feature-parity-2026-11-23.md`）
+> 状态：**侦察完成，未实施**（2026-11-25 复核：B5-a 只落了协议包，阻断条件未解除）。
+> 第一批上游移植 C2（`docs/upstream-v4-feature-parity-2026-11-23.md`）
 > 原估 3–5 天「纯内部重构」，实测被 B5（MCP Apps 沙箱）+ B1（plugin-ui 面板路由）阻断。
 > 对照基线：上游 `zai-org/ZCode` v4.0.0（`a4b44451`）↔ ACode `feature/upstream-v4-batch1`。
 
@@ -26,6 +27,23 @@ file.viewer 插槽）。ACode 两者全缺。
 
 另需 LibreOffice 调用链（`scripts/zcode_libreoffice.py` + profile，上游
 OFFICIAL_OFFICE_INVOCATION_PATHS）——ACode documents-plugin 当前无此脚本。
+
+## 2.1 2026-11-25 复核（B5-a 之后）
+
+B5-a 已落地 `@acode/shared/mcp-apps` 协议包（常量、`_meta` 归一化、display.ui schema、
+sampling 限额、资源 mime 白名单、沙箱登记载荷、App 工具描述符）。这只解除上表第一行的
+「MCP Apps 线格式」缺口，其余五道阻断仍在：
+
+| 阻断 | 现状 |
+| --- | --- |
+| app-provided tools（core） | 未移植 |
+| mcp-ui 协议层（bootstrap，19 文件 2.4k） | 未移植 |
+| Host 沙箱调度（main/host/renderer） | 未移植（B5-b） |
+| 面板路由（ui/src/plugin-ui 7.5k） | 未移植 |
+| gen-ui 服务与 UI | 未移植 |
+| office-runtime 本体 + LibreOffice 调用链 | 未移植 |
+
+结论不变：C2 仍随 B5-b + plugin-ui 整体立项，本批不做。
 
 ## 3. 裁决请求
 

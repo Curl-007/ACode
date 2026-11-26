@@ -1185,5 +1185,33 @@
       "packages/ui/src/settings-search/settingsSearchIndex.ts",
       "packages/ui/src/settings-search/SettingsSearch.tsx"
     ]
+  },
+  {
+    "id": "ZCode image preview editor",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). geometry/annotations/ImageEditorToolbar 逐字移植；上游 684 行 ImagePreviewSurface 按 400 行门禁拆成 useImageEditor（状态/保存）+ useImageGestures（指针/捏合）+ ImagePreviewSurface（渲染壳）；上游 ImagePreviewActions（下载/复制/系统应用，依赖未移植的 file-menu）不搬，ACode 预览只做查看与圈画。测试由 vitest 改写成 node:test。Spec: apps/acode-cli/specs/image-preview-editor-port.md.",
+    "roots": [
+      "packages/ui/src/image-preview-editor/geometry.ts",
+      "packages/ui/src/image-preview-editor/annotations.tsx",
+      "packages/ui/src/image-preview-editor/ImageEditorToolbar.tsx",
+      "packages/ui/src/image-preview-editor/composerTarget.ts",
+      "packages/ui/src/image-preview-editor/contract.ts",
+      "packages/ui/src/image-preview-editor/useImageEditor.ts",
+      "packages/ui/src/image-preview-editor/useImageGestures.ts",
+      "packages/ui/src/image-preview-editor/ImagePreviewSurface.tsx",
+      "packages/ui/test/imagePreviewEditor.test.ts"
+    ],
+    "scope": "图片圈画的几何、标注渲染/导出、工具栏、手势、状态与渲染壳。index.ts 与预览对话框/附件 hook 的接线是 ACode 集成面，不归因上游。",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/image-preview-editor/annotations.tsx",
+      "packages/ui/src/image-preview-editor/ImageEditorToolbar.tsx",
+      "packages/ui/src/image-preview-editor/useImageEditor.ts",
+      "packages/ui/src/image-preview-editor/ImagePreviewSurface.tsx"
+    ]
   }
 ]

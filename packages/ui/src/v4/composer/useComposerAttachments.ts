@@ -4,6 +4,7 @@ import { toast } from "@/components/ui/toast.js";
 import { nanoid } from "nanoid";
 import type { AttachmentRef } from "@acode/shared/acode-protocol-v4";
 import { WORKSPACE_FILE_DRAG_MIME } from "@/lib/workspaceFileDrag.js";
+import { registerImageComposerTarget } from "@/image-preview-editor/composerTarget.js";
 import {
   MAX_CHAT_ATTACHMENTS,
   MissingInlinePdfContentError,
@@ -698,6 +699,13 @@ export function useComposerAttachments(
       );
     },
     [addPreparedAttachments, platform],
+  );
+
+  // 图片圈画编辑器（image-preview-editor）的唯一入队通道：仍以 addAttachmentFiles 为准，
+  // 编辑器只拿到「追加一个 PNG File」的能力，不持有上传队列（spec: image-preview-editor-port.md）。
+  useEffect(
+    () => registerImageComposerTarget({ append: (file) => addAttachmentFiles([file]).length > 0 }),
+    [addAttachmentFiles],
   );
 
   const addAttachmentLocalPaths = useCallback(

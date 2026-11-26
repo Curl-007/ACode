@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,6 +8,10 @@ import {
 } from "@/components/ui/dialog.js";
 import type { PdfViewerLabels, PdfViewerSource } from "@/components/ui/pdf-viewer.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
+import {
+  ImagePreviewSurface,
+  type ImagePreviewSurfaceHandle,
+} from "@/image-preview-editor/ImagePreviewSurface.js";
 
 // react-pdf/pdfjs 在模块导入阶段依赖浏览器 DOMMatrix；对话列表也会加载本组件，
 // 导致 Node 测试和非 PDF 对话在真正打开预览前就触发浏览器专属依赖。仅在渲染 PDF 时懒加载，
@@ -39,8 +43,11 @@ export function ChatMediaAttachmentPreviewDialog({
 }) {
   const { intl } = useACodeIntl();
   const isVideo = attachment?.mediaType.startsWith("video/") === true;
+  const isImage = attachment?.mediaType.startsWith("image/") === true;
   const isPdf = attachment?.mediaType.split(";", 1)[0]?.trim().toLowerCase() === "application/pdf";
   const [videoState, setVideoState] = useState<"loading" | "ready" | "unsupported">("loading");
+  // 图片圈画编辑器的关闭守卫：有未保存标注时 X/Esc/遮罩点击先确认再关。
+  const surfaceRef = useRef<ImagePreviewSurfaceHandle | null>(null);
   useEffect(() => {
     setVideoState("loading");
   }, [attachment?.mediaType, attachment?.url, open]);
@@ -78,7 +85,17 @@ export function ChatMediaAttachmentPreviewDialog({
     : undefined;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          onOpenChange(true);
+          return;
+        }
+        if (surfaceRef.current) surfaceRef.current.requestClose(() => onOpenChange(false));
+        else onOpenChange(false);
+      }}
+    >
       <DialogContent className="rounded-xl max-w-5xl gap-0 overflow-hidden p-0" showCloseButton>
         <DialogHeader className="gap-1 border-b border-popover-border px-4 py-3 pr-12">
           <DialogTitle className="truncate">{attachment?.filename ?? title}</DialogTitle>
@@ -86,6 +103,16 @@ export function ChatMediaAttachmentPreviewDialog({
             {attachment?.mediaType ?? title}
           </DialogDescription>
         </DialogHeader>
+        {isImage && attachment?.url ? (
+          <ImagePreviewSurface
+            ref={surfaceRef}
+            src={attachment.url}
+            alt={attachment.filename}
+            filename={attachment.filename}
+            onClose={() => onOpenChange(false)}
+            onSaved={() => onOpenChange(false)}
+          />
+        ) : (
         <div className="flex max-h-[72vh] min-h-64 items-center justify-center bg-background-alt p-4">
           {attachment?.pdfSource || attachment?.url ? (
             isPdf ? (
@@ -148,6 +175,7 @@ export function ChatMediaAttachmentPreviewDialog({
             </p>
           ) : null}
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );

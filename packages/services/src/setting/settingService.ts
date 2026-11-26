@@ -21,6 +21,7 @@ import { recordUserMigrationInDataRoot } from "../data-root/initializer.js";
 import { maybeThrowInjectedFsFault } from "../fs/fsFaultInjection.js";
 import { atomicWriteText } from "../fs/atomicFileUtils.js";
 import { withSettingsWriteQueueTimeout } from "./settingsWriteQueue.js";
+import { createUserInstructionsStore } from "./userInstructions.js";
 import {
   migrateLegacyAccountConnectionSettings,
   needsLegacyAccountConnectionMigration,
@@ -237,6 +238,9 @@ async function writeSettings(
   log("write done");
 }
 
+// 用户级自定义指令读写（设置页「个性化」）：实现见 ./userInstructions.ts（400 行门禁拆分）。
+const userInstructions = createUserInstructionsStore({ resolveUserHomeDir });
+
 export function createSettingService(): ISettingService {
   return createSettingServiceWithMigrations().service;
 }
@@ -383,6 +387,9 @@ export function createSettingServiceWithMigrations(): {
 
       await this.update({ dataBaseDir: newDir });
     },
+
+    getUserInstructions: () => userInstructions.read(),
+    saveUserInstructions: (content: string) => userInstructions.write(content),
 
     async ensureDefaultProject(userHomeDir: string): Promise<{ path: string; created: boolean }> {
       const path = join(userHomeDir, DEFAULT_PROJECT_NAME);

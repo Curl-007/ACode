@@ -48,6 +48,7 @@ import { PluginsSection } from "@/settings/PluginsSection.js";
 import { HooksSection } from "@/settings/HooksSection.js";
 import { WorkspaceFileSearchSection } from "@/settings/WorkspaceFileSearchSection.js";
 import { MemorySettingsSection } from "@/settings/MemorySettingsSection.js";
+import { PersonalizationSection } from "@/settings/PersonalizationSection.js";
 import { OfficialServicesSettingsSection } from "@/settings/OfficialServicesSection.js";
 import { BrowserSettingsSection } from "@/settings/BrowserSettingsSection.js";
 import { ComputerUseSection } from "@/settings/ComputerUseSection.js";
@@ -1126,6 +1127,7 @@ export function SettingsPage({
                             setTheme={(nextTheme) => handleFooterThemeChange(nextTheme)}
                             uiFontSizePx={uiFontSizePx}
                             setUiFontSizePx={(fontSizePx) => setUiFontSizePx(fontSizePx)}
+                            isMacDesktop={Boolean(isMacDesktop)}
                           />
                         ) : activeSection === "shortcuts" ? (
                           <ShortcutSettingsSection isDesktop={Boolean(isDesktop)} />
@@ -1150,6 +1152,15 @@ export function SettingsPage({
                             <TaskDefaultsSection
                               workspacePath={activeWorkspacePath ?? captionWorkspacePath ?? ""}
                               workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          </ServiceProvider>
+                        ) : activeSection === "personalization" ? (
+                          // 个性化写本机 ~/.acode/AGENTS.md，必须用本机 Host 服务：
+                          // 激活远端 workspace 时注入远端 Host 会写错机器。
+                          <ServiceProvider services={localHostServices}>
+                            <PersonalizationSection
+                              settingService={localHostServices.settingService}
+                              isDesktop={Boolean(isDesktop)}
                             />
                           </ServiceProvider>
                         ) : activeSection === "memory" ? (

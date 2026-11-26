@@ -89,6 +89,7 @@ export * from "./api.js";
 // apps/acode-cli/specs/m4-shared-barrel-removal.md §0）。legacy-types 同步甄别迁出。
 export * from "./acode-protocol-envelope.js";
 export * from "./acode-storage-startup.js";
+export * from "./userInstructions.js";
 export * from "./acode-agent-notifications.js";
 export * from "./acode-model-options.js";
 export * from "./acode-session-types.js";

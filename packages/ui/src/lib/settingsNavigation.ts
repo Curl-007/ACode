@@ -7,6 +7,7 @@ export type SettingsSectionId =
   | "migration"
   | "browser"
   | "modelProvider"
+  | "personalization"
   | "taskDefaults"
   | "memory"
   | "plugin"

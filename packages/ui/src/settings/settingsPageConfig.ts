@@ -22,6 +22,7 @@ import {
   Search,
   ShieldCheck,
   SlidersHorizontal,
+  User,
 } from "lucide-react";
 import { isSettingsSectionEnabled, type SettingsSectionId } from "@/lib/settingsNavigation.js";
 import type { Theme } from "@/useTheme.js";
@@ -79,6 +80,12 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
   },
   // 新建任务默认值紧跟「模型服务」：固定的是同一批模型/权限/档位选择，
   // 放在一起让用户在同一处理解「配置模型」与「新任务用哪个」的关系。
+  {
+    id: "personalization",
+    icon: User,
+    titleId: "settings.personalization.title",
+    groupId: "agentCapabilities",
+  },
   {
     id: "taskDefaults",
     icon: SlidersHorizontal,

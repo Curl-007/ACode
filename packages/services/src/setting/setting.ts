@@ -14,10 +14,27 @@ export interface ISettingService {
   /** Change the data base directory: copy data from old → new location, then persist the setting. */
   updateDataBaseDir(newDir: string | undefined): Promise<void>;
   ensureDefaultProject(homedir: string): Promise<{ path: string; created: boolean }>;
+  /**
+   * 读取用户级自定义指令（`~/.acode/AGENTS.md`，设置页「个性化」）。
+   * 文件不存在等价于未配置：返回空内容而不是报错。
+   */
+  getUserInstructions(): Promise<{ content: string; filePath: string }>;
+  /**
+   * 写入用户级自定义指令。内容超过 {@link USER_INSTRUCTIONS_MAX_BYTES} 时抛出
+   * `code === "user_instructions_too_large"` 的错误，调用方据此提示。
+   */
+  saveUserInstructions(content: string): Promise<{ filePath: string }>;
 }
 
 export const ISettingService = createServiceDescriptor<ISettingService>(ServiceChannels.Setting, {
-  allowedMethods: ["get", "update", "updateDataBaseDir", "ensureDefaultProject"],
+  allowedMethods: [
+    "get",
+    "update",
+    "updateDataBaseDir",
+    "ensureDefaultProject",
+    "getUserInstructions",
+    "saveUserInstructions",
+  ],
   argumentValidators: {
     get: (args) => requireNoArguments(args),
     update: (args) => {
@@ -38,6 +55,12 @@ export const ISettingService = createServiceDescriptor<ISettingService>(ServiceC
     ensureDefaultProject: (args) => {
       if (args.length !== 1) throw new Error("expected one homedir");
       requireString(args[0], "homedir");
+    },
+    getUserInstructions: (args) => requireNoArguments(args),
+    saveUserInstructions: (args) => {
+      if (args.length !== 1) throw new Error("expected one content");
+      // 内容允许空字符串（清空自定义指令是合法操作）。
+      requireString(args[0], "content");
     },
   },
 });

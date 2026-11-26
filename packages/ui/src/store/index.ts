@@ -36,6 +36,8 @@ import * as appearanceState from "@/store/appearancePreferencesState.js";
 // 用量状态栏/润色模型偏好切片同款落法（specs/usage-statusbar.md、specs/prompt-polish.md）。
 import * as usageStatusbarState from "@/store/usageStatusbarPreferencesState.js";
 import * as promptPolishState from "@/store/promptPolishPreferencesState.js";
+import * as fontSmoothingState from "@/store/fontSmoothingState.js";
+import { applyFontSmoothing } from "@/lib/fontSmoothing.js";
 import {
   isTaskNotificationEnabled,
   isTaskNotificationSoundPreferenceEnabled,
@@ -111,7 +113,8 @@ export interface ACodeState
   extends
     appearanceState.AppearancePreferencesSlice,
     usageStatusbarState.UsageStatusbarPreferencesSlice,
-    promptPolishState.PromptPolishPreferencesSlice {
+    promptPolishState.PromptPolishPreferencesSlice,
+    fontSmoothingState.FontSmoothingSlice {
   /** 展示详情偏好，不改变 Agent 权限或执行能力。 */
   interfaceMode: InterfaceMode;
   setInterfaceMode: (mode: InterfaceMode) => void;
@@ -233,6 +236,7 @@ const BROADCAST_FIELD_NAMES = [
   "appearancePreferences",
   "usageStatusbarPreferences",
   "promptPolishModel",
+  "fontSmoothingEnabled",
 ] as const;
 const BROADCAST_FIELDS = new Set<BroadcastField>(BROADCAST_FIELD_NAMES);
 
@@ -321,6 +325,7 @@ export function createACodeStore(
     // 用量状态栏/润色模型偏好切片（同款姊妹模块落法；事实源均在 lib，切片只做回显与广播载体）。
     ...usageStatusbarState.createSlice({ readState: get, writeState: (patch) => set(patch) }),
     ...promptPolishState.createSlice({ readState: get, writeState: (patch) => set(patch) }),
+    ...fontSmoothingState.createSlice({ readState: get, writeState: (patch) => set(patch) }),
 
     performanceMode: loadPerformanceMode(),
     setPerformanceMode: (enabled: boolean) => {
@@ -517,6 +522,8 @@ export function createACodeStore(
         usageStatusbarState.applyBroadcast(state.setUsageStatusbarPreferences, msg.payload);
       } else if (field === "promptPolishModel") {
         promptPolishState.applyBroadcast(state.setPromptPolishModel, msg.payload);
+      } else if (field === "fontSmoothingEnabled" && typeof msg.payload === "boolean") {
+        state.setFontSmoothingEnabled(msg.payload);
       }
     } finally {
       applyingBroadcast = false;
@@ -526,6 +533,8 @@ export function createACodeStore(
   syncSystemThemeListener(useStore.getState().theme);
   applyTheme(useStore.getState().theme);
   applyUiFontSizePx(useStore.getState().uiFontSizePx);
+  // 字体平滑是根 class 偏好：启动即按持久值写一次，关闭时 class 不出现（回到系统默认）。
+  applyFontSmoothing(useStore.getState().fontSmoothingEnabled);
   document.documentElement.classList.toggle(
     "dark",
     resolveTheme(useStore.getState().theme) === "dark",

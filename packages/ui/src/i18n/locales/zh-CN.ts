@@ -2078,6 +2078,9 @@ const zhCN: Record<string, string> = {
   "settings.appearance.codeDescription": "设置代码内容的主题、字号和显示方式，不受界面字号影响。",
   "settings.uiFontSize": "界面字号",
   "settings.uiFontSizeDescription": "调整应用界面的文字大小，图标和布局尺寸不受影响。",
+  "settings.fontSmoothing": "字体平滑",
+  "settings.fontSmoothingDescription":
+    "开启后使用灰度平滑，文字可能显得更细。效果因显示器而异。仅 macOS 桌面生效。",
   "settings.density": "界面密度",
   "settings.densityDescription": "调整列表、侧栏等已适配区域的行距与留白。",
   "settings.density.comfortable": "宽松",
@@ -2117,6 +2120,18 @@ const zhCN: Record<string, string> = {
   "engine.permissionMode.bypassPermissions": "绕过权限",
   "engine.permissionMode.autoEdit": "自动编辑",
   "engine.permissionMode.build": "构建",
+  "settings.personalization.title": "个性化",
+  "settings.personalization.description":
+    "编辑用户级自定义指令（~/.acode/AGENTS.md），对所有会话生效。适合写长期偏好、术语表和固定工作习惯。",
+  "settings.personalization.placeholder": "添加自定义指令…",
+  "settings.personalization.editorLabel": "个性化指令编辑器",
+  "settings.personalization.saved": "已保存，新会话生效",
+  "settings.personalization.saveFailed": "保存失败，请查看日志",
+  "settings.personalization.loadFailed": "读取个性化指令失败，请查看日志",
+  "settings.personalization.localOnly": "自定义指令只能在本机桌面端编辑；手机远控不读写本机文件。",
+  "settings.personalization.unsaved": "有未保存的修改",
+  "settings.personalization.sizeCount": "{used} / {limit}",
+  "settings.personalization.sizeOverLimit": "内容超过 Agent 读取上限，超出部分不会生效，请精简后再保存。",
   "settings.memory": "记忆",
   "settings.memory.workspaceMemory": "工作区记忆",
   "settings.memoryDescription":

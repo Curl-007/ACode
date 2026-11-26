@@ -2187,6 +2187,9 @@ const enUS: Record<string, string> = {
   "settings.uiFontSize": "UI font size",
   "settings.uiFontSizeDescription":
     "Adjust interface text without changing icons or layout dimensions.",
+  "settings.fontSmoothing": "Font smoothing",
+  "settings.fontSmoothingDescription":
+    "Uses grayscale smoothing, which can make text look thinner. The result varies by display. macOS desktop only.",
   "settings.density": "Interface density",
   "settings.densityDescription": "Tighten or relax spacing in interface areas that support it.",
   "settings.density.comfortable": "Comfortable",
@@ -2227,6 +2230,20 @@ const enUS: Record<string, string> = {
   "engine.permissionMode.bypassPermissions": "Bypass permissions",
   "engine.permissionMode.autoEdit": "Auto edit",
   "engine.permissionMode.build": "Build",
+  "settings.personalization.title": "Personalization",
+  "settings.personalization.description":
+    "Edit user-level custom instructions (~/.acode/AGENTS.md). They apply to every session — good for long-term preferences, glossaries and working habits.",
+  "settings.personalization.placeholder": "Add custom instructions…",
+  "settings.personalization.editorLabel": "Custom instructions editor",
+  "settings.personalization.saved": "Saved. Applies to new sessions.",
+  "settings.personalization.saveFailed": "Save failed. Check the logs.",
+  "settings.personalization.loadFailed": "Could not load custom instructions. Check the logs.",
+  "settings.personalization.localOnly":
+    "Custom instructions can only be edited on the local desktop; phone remote control does not read or write local files.",
+  "settings.personalization.unsaved": "Unsaved changes",
+  "settings.personalization.sizeCount": "{used} / {limit}",
+  "settings.personalization.sizeOverLimit":
+    "The content exceeds the limit the agent reads. The extra part will not take effect — trim it before saving.",
   "settings.memory": "Memory",
   "settings.memory.workspaceMemory": "Workspace Memory",
   "settings.memoryDescription":

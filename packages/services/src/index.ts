@@ -46,8 +46,13 @@ export {
 
 // Accessor
 export type { IServiceAccessor } from "./accessor.js";
-export { IProjectService } from "./project/contract.js";
+export { IProjectService, LEGACY_SINGLE_ROOT_PROJECT_PREFIX } from "./project/contract.js";
 export { IRemoteProjectService } from "./remote-projects/contract.js";
+export type {
+  RemoteProjectDirectory,
+  RemoteProjectEntry,
+  RemoteProjectHost,
+} from "./remote-projects/contract.js";
 // 扩展 Window Host 门面（上游 v4 B1，spec: apps/acode-cli/specs/extension-host-port.md）。
 export { IExtensionsService } from "./extensions/index.js";
 export type {

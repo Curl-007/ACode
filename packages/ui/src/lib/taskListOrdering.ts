@@ -1,15 +1,15 @@
 import type { ACodeTaskMeta } from "@acode/shared";
 import { isTaskListRowActive } from "@/v4/taskListRowActivity.js";
 
-type TaskListTimeSortBy = "created" | "updated";
+export type TaskListTimeSortBy = "created" | "updated";
 
-interface TaskListSortableItem {
+export interface TaskListSortableItem {
   taskId: string;
   createdAt: number;
   updatedAt: number;
 }
 
-function compareTaskListItemsByTime(
+export function compareTaskListItemsByTime(
   left: TaskListSortableItem,
   right: TaskListSortableItem,
   sortBy: TaskListTimeSortBy,

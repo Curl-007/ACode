@@ -47,6 +47,8 @@
   跟随。下载/复制不在本批范围（ACode 附件下载走既有链路）。
 - 上游 684 行 surface 按 400 行门禁拆成 `useImageEditor`（状态/保存）、`useImageGestures`
   （指针/捏合）与 `ImagePreviewSurface`（渲染壳）。
+- 上游的 `index.ts` barrel 未保留：本仓消费方都按具体模块导入（`ImagePreviewSurface.js` /
+  `composerTarget.js`），barrel 无消费者，knip 会报 unused file。
 - 预览对话框：图片分支渲染 `ImagePreviewSurface`，X/Esc/遮罩关闭经 `requestClose` 守卫；
   视频/PDF 分支不变。
 - composer 侧在 `useComposerAttachments` 注册接收方（`registerImageComposerTarget`）。

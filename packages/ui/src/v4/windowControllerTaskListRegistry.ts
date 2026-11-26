@@ -18,6 +18,15 @@ import { logger } from "@/logger.js";
 interface WindowControllerTaskListRegistry {
   subscribe(listener: () => void): () => void;
   getRevision(): number;
+  /** 项目目录（项目/归属）变化的修订号；流式活动不递增它。 */
+  getDirectoryRevision(): number;
+  /** 来源（远端上下线/成员变化）的修订号。 */
+  getSourceRevision(): number;
+  /** 当前在线来源上的任务活动投影；只读，不补行。 */
+  readActivities(): Array<{
+    address: WindowHostControllerTaskRow["address"];
+    activity: NonNullable<WindowHostControllerTaskRow["activity"]>;
+  }>;
   list(
     queryKey: string,
     version: WindowControllerTaskListVersion,
@@ -41,6 +50,19 @@ function taskAddressKey(address: WindowHostControllerTaskRow["address"]): string
     address.workspaceIdentity?.trim() || address.workspacePath,
     address.taskId,
   ]);
+}
+
+/** 归属三元组按值比较；Host 每次 upsert 都发新对象，按引用比较会让活动刷新推进目录修订。 */
+function sameMembership(
+  left: WindowHostControllerTaskRow["membership"],
+  right: WindowHostControllerTaskRow["membership"] | undefined,
+): boolean {
+  return (
+    Boolean(right) &&
+    left.pinned === right!.pinned &&
+    left.archived === right!.archived &&
+    left.active === right!.active
+  );
 }
 
 function queryContainsWorkspace(
@@ -85,6 +107,9 @@ export function getWindowControllerTaskListRegistry(
   >();
   const taskRows = new Map<string, WindowHostControllerTaskRow>();
   let revision = 0;
+  // 目录与来源修订号分开：项目树只关心归属/来源变化，流式活动不触发重读。
+  let directoryRevision = 0;
+  let sourceRevision = 0;
   let started = false;
   let generation = 0;
   let notificationScheduled = false;
@@ -156,6 +181,9 @@ export function getWindowControllerTaskListRegistry(
           taskRows.set(taskAddressKey(row.address), row);
         }
         queryCache.clear();
+        // 整份快照：目录与来源都可能变了。
+        directoryRevision += 1;
+        sourceRevision += 1;
       } else {
         for (const delta of taskFrame.payload.deltas) {
           const address = delta.op === "task.upserted" ? delta.task.address : delta.address;
@@ -164,6 +192,13 @@ export function getWindowControllerTaskListRegistry(
           const next = delta.op === "task.upserted" ? delta.task : undefined;
           if (next) taskRows.set(key, next);
           else taskRows.delete(key);
+          // 归属（membership）变化才动目录修订；只有活动变化时不递增。
+          // 必须按值比较：Host 每次 upsert 都发新对象，按引用比较会让任何活动刷新都推进
+          // 目录修订，项目侧栏随之整棵重读。
+          if (!previous || !sameMembership(previous.membership, next?.membership))
+            directoryRevision += 1;
+          // 来源可用性变化（远端上下线）动来源修订。
+          if (previous?.sourceAvailability !== next?.sourceAvailability) sourceRevision += 1;
 
           for (const [queryKey, cached] of queryCache) {
             const touchesWorkspace = queryContainsWorkspace(cached.query, address);
@@ -211,6 +246,19 @@ export function getWindowControllerTaskListRegistry(
         listeners.delete(listener);
         if (listeners.size === 0) stop();
       };
+    },
+    getDirectoryRevision() {
+      return directoryRevision;
+    },
+    getSourceRevision() {
+      return sourceRevision;
+    },
+    readActivities() {
+      return Array.from(taskRows.values()).flatMap((row) =>
+        row.sourceAvailability === "online" && row.activity
+          ? [{ address: row.address, activity: row.activity }]
+          : [],
+      );
     },
     getRevision() {
       return revision;

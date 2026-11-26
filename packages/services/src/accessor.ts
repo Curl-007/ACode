@@ -102,4 +102,16 @@ export interface IServiceAccessor {
   readonly extensionGrantsService?: import("@acode/services").IExtensionGrantsService;
   /** Gen UI 服务（上游 v4 B5-b）：文档读取、沙箱准备、widget 状态；仅本地桌面 Host。 */
   readonly genUiService?: import("@acode/services").IGenUiService;
+  /**
+   * 窗口级项目目录（上游 v4 B2）：Web 远端 attachment 的整体可选能力。整组选择，避免把窗口
+   * 项目与 Source 成员目录或广播混用；无该能力时消费方回退到 base 目录。
+   */
+  readonly windowProjectDirectory?: WindowProjectDirectoryServices;
+}
+
+/** 窗口项目目录的整组服务；读取、修改、订阅必须来自同一组。 */
+export interface WindowProjectDirectoryServices {
+  projectService: import("@acode/services").IProjectService;
+  remoteProjectService: import("@acode/services").IRemoteProjectService;
+  changesService: { onDidChange(listener: () => void): { dispose(): void } };
 }

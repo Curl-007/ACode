@@ -1,6 +1,6 @@
 # Spec：项目侧栏 / 项目层（B2）移植实施
 
-> 状态：**实施中**。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
+> 状态：**实施中**（B2-a 基础层 + owner 层已落地）。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
 > 作为侧栏一等实体，按上游信息架构实施。
 > 上游参照：`zai-org/ZCode` v4.0.0（`a4b44451`，Apache-2.0）
 > `packages/ui/src/project-sidebar/`（96 文件 16.6k 行）+ `project-workflow/` +
@@ -136,3 +136,16 @@ Host projectService.readTree  ──┐
 - 分组数据源：`services/src/task-groups` 不移植，改接 `useGroupedTaskView` + `ACodeTaskGroup`。
 - `windowProjectDirectory`：ACode 无该 attachment 能力时走 `?? services` 回退（与上游同一回退语义）。
 - 400 行门禁：上游超限文件按职责拆分（`ProjectEditor`/`ProjectComposerMenu`/`group-item` 等）。
+
+### 7.1 不移植的上游 hook 与理由（B2-a 实测）
+
+| 上游 | ACode 处置 | 理由 |
+|---|---|---|
+| `useProjectUnreadSignals` | 不移植 | ACode 已有唯一未读写入 owner：`lib/taskStatusUnreadSync.ts`（后台终态）+ `setActiveTaskId` 的 compare-and-clear。再挂一份会形成第二条写入路径。ACode 也没有 `onDynamicTaskUnreadSignal` 与手机远控查看状态（`WebRemoteControlStatus.mobileTaskView`）。 |
+| `useTaskGroups` | 不移植 | ACode 无 `services/src/task-groups`；分组由 `useGroupedTaskView` + `ACodeTaskGroup` 提供（§3.4）。 |
+| `useSourceServerDisplayNames` | 不移植 | ACode 无 `sourceServerManagementService` 名称注册表；设备标签取 `RemoteProjectHost` 自身投影。 |
+| `useProjectDisplayOrderSync` | 不移植 | ACode 的 `IWindowControllerService` 无 `setProjectDisplayOrder`（手机远控排序上报）。 |
+| 任务栏/Dock 角标写入 | 不移植 | `root/useRootPlatformEffects.ts` 的 `syncWindowUnreadCount` 已是单写者。 |
+| `task-mutation` 的归档批删预检/永久删除 | 不移植 | ACode 无 `previewArchivedTaskDeletion(s)` / `permanentlyDeleteArchivedTask`；侧栏不提供批量永久删除入口。 |
+| `task-mutation` 的 `readProjectTaskMeta` | 不移植 | ACode 的 `IWindowControllerService` 无 `getTaskMeta`；回落 base 服务会在远端任务上写错 Host。 |
+| `WindowHostControllerMutation.rename` | 不移植 | ACode 的 mutation 联合没有 `rename`；改名继续走既有 workspace 作用域入口。 |

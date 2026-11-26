@@ -1080,5 +1080,29 @@
       "packages/shared/src/gen-ui/contract.ts",
       "packages/services/src/gen-ui/adapters/service.ts"
     ]
+  },
+  {
+    "id": "ZCode project sidebar and project layer (B2-a foundation + owner layer)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451), batch B2 per user ruling 'B2 项目侧栏 以上游为准'. Ports the project layer as a first-class sidebar entity: project order reconciliation, archive grouping, grouped-view projection, timeline dates, view preference, project tree reader, window-level project directory owner with split contexts (full directory / actions / selection-only), sidebar preferences (order, view, per-project expansion) and the project tree read pipeline (single-flight refresh, request serials, accepted-snapshot stabilization, activity merge, first-commit gating, archived-task display cleanup, Controller directory/source revisions). ACode deviations: brand rename zcode -> acode for identifiers, storage keys and i18n prefixes; useProjectUnreadSignals is NOT ported because ACode already owns unread writes in lib/taskStatusUnreadSync.ts plus the compare-and-clear in setActiveTaskId, and has no onDynamicTaskUnreadSignal or mobile remote-viewing status; useTaskGroups is NOT ported because ACode has no services/src/task-groups (grouped view is served by useGroupedTaskView + ACodeTaskGroup); useSourceServerDisplayNames and useProjectDisplayOrderSync are NOT ported because ACode has no source-server name registry and no setProjectDisplayOrder controller command; the Dock/taskbar unread badge is not written here because root/useRootPlatformEffects.ts is its single writer; task-mutation drops archived-batch-deletion preview and permanent delete (ACode has neither command) and drops readProjectTaskMeta (no controller getTaskMeta; a base-service fallback would hit the wrong host for remote tasks); rename is not routed through task-mutation because ACode's WindowHostControllerMutation has no rename.",
+    "roots": [
+      "packages/ui/src/project-sidebar",
+      "packages/ui/src/v4/windowControllerTaskListRegistry.ts",
+      "packages/services/src/accessor.ts"
+    ],
+    "scope": "Listed roots and their contracts. The windowProjectDirectory optional service group in the service accessor, the navigation-commit emitter in acodeSessionStoreNavigation, the setActiveTaskId commit notification and the Controller directory/source revision counters are ACode integration seams. Tests are ACode-authored (node:test) covering project order and archive grouping, grouped projection and group keys, archived-task cleanup rules, first-commit gating, reference-stability comparisons and Controller revision separation. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/project-sidebar/useProjectTree.ts",
+      "packages/ui/src/project-sidebar/ProjectDirectoryProvider.tsx",
+      "packages/ui/src/project-sidebar/task-mutation.ts",
+      "packages/ui/src/project-sidebar/grouped-view.ts",
+      "packages/ui/src/project-sidebar/timelineDates.ts",
+      "packages/ui/src/v4/windowControllerTaskListRegistry.ts"
+    ]
   }
 ]

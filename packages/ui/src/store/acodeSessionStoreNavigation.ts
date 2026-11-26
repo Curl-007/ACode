@@ -14,7 +14,17 @@ import {
   type AutomationsNavigationTab,
   type WorkspaceNavEntry,
 } from "@/lib/taskNavigationHistory.js";
+import { Emitter } from "@acode/rpc";
+import type { TaskNavEntry } from "@/lib/taskNavigationHistory.js";
 import type { ACodeSessionStoreState } from "./acodeSessionStoreTypes.js";
+
+// 查看事实只由完整导航提交发布；tab 激活与历史游标移动都可能暴露缓存任务，不能代替提交。
+// 项目侧栏（B2）的未读基线只认这里的事件，不从列表缓存反推。
+const taskNavigationCommitted = new Emitter<TaskNavEntry>();
+export const onTaskNavigationCommitted = taskNavigationCommitted.event;
+export function notifyTaskNavigationCommitted(target: Omit<TaskNavEntry, "kind">): void {
+  taskNavigationCommitted.fire({ kind: "task", ...target });
+}
 
 type SetFn = (
   partial:

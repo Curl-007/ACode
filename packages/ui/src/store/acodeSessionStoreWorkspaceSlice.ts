@@ -16,6 +16,7 @@ import type { ACodeUiError } from "@/lib/acodeUiError.js";
 import { pushNavEntry } from "@/lib/taskNavigationHistory.js";
 import { resolveTaskRestorePreloadConfigOptions } from "@/lib/taskModelRecovery.js";
 import { useSidebarTaskRevealStore } from "@/store/sidebarTaskRevealStore.js";
+import { notifyTaskNavigationCommitted } from "@/store/acodeSessionStoreNavigation.js";
 import type {
   ACodeSessionStoreState,
   ConfigOptionsStatus,
@@ -308,6 +309,9 @@ export function createWorkspaceSlice(set: SetFn) {
 
         return { ...workspaceUpdate, ...navUpdate };
       });
+      // 查看事实只由完整导航提交发布（spec: project-sidebar-port.md §4）：
+      // tab 激活与历史游标移动都可能暴露缓存任务，不能代替提交。
+      if (id) notifyTaskNavigationCommitted({ workspacePath, workspaceIdentity, taskId: id });
     },
 
     promoteGroupedDraftTask: (

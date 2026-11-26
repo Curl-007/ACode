@@ -3143,6 +3143,8 @@ const zhCN: Record<string, string> = {
   "settings.modelProvider.reorderProvider": "拖拽调整供应商顺序",
   "settings.modelProvider.reorderModel": "拖拽调整模型顺序",
   "settings.modelProvider.empty": "暂无自定义模型供应商",
+  "settings.modelProvider.emptyDescription":
+    "添加一个供应商并填写 API Key 与模型，之后就能在聊天里选择使用。",
   "settings.modelProvider.deleteConfirm": '确定要删除"{name}"吗？',
   "settings.modelProvider.deleteConfirmTitle": "删除供应商“{name}”？",
   "settings.modelProvider.deleteConfirmDescription":
@@ -3661,12 +3663,12 @@ const zhCN: Record<string, string> = {
   "settings.plugin.tab.mcps": "MCP",
   "settings.plugin.tab.skills": "技能",
   "settings.plugin.tab.commands": "命令",
-    "settings.search.title": "搜索设置",
+  "settings.search.title": "搜索设置",
   "settings.search.description": "搜索设置项并跳转到对应位置",
   "settings.search.results": "搜索结果",
   "settings.search.empty": "未找到相关设置",
   "settings.search.section": "设置分类",
-"settings.search.clear": "清空搜索",
+  "settings.search.clear": "清空搜索",
   "settings.plugin.plugins.installed": "已安装",
   "settings.plugin.plugins.builtIn": "内置",
   "settings.plugin.mcp.installed": "已安装",

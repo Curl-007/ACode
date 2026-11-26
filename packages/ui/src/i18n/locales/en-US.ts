@@ -3590,6 +3590,8 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.reorderProvider": "Drag to reorder provider",
   "settings.modelProvider.reorderModel": "Drag to reorder model",
   "settings.modelProvider.empty": "No custom model providers yet",
+  "settings.modelProvider.emptyDescription":
+    "Add a provider with its API key and models to start using it in chat.",
   "settings.modelProvider.deleteConfirm": 'Delete "{name}"?',
   "settings.modelProvider.deleteConfirmTitle": 'Delete provider "{name}"?',
   "settings.modelProvider.deleteConfirmDescription":
@@ -3883,12 +3885,12 @@ const enUS: Record<string, string> = {
   "settings.plugin.tab.mcps": "MCP",
   "settings.plugin.tab.skills": "Skills",
   "settings.plugin.tab.commands": "Commands",
-    "settings.search.title": "Search settings",
+  "settings.search.title": "Search settings",
   "settings.search.description": "Search settings and jump to the matching item",
   "settings.search.results": "Search results",
   "settings.search.empty": "No matching settings",
   "settings.search.section": "Settings section",
-"settings.search.clear": "Clear search",
+  "settings.search.clear": "Clear search",
   "settings.plugin.plugins.installed": "Installed",
   "settings.plugin.plugins.builtIn": "Built-in",
   "settings.plugin.mcp.installed": "Installed",

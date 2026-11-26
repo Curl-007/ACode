@@ -42,6 +42,7 @@ import { ProviderImportDialog } from "./model-provider-section/ProviderImportDia
 import { resolveEntitledAccountProviderIds } from "./model-provider-section/entitledAccountProviderIds.js";
 import { openProviderApiKeyUrl } from "./model-provider-section/providerApiKeyUrl.js";
 import { ProviderTemplatePicker } from "./model-provider-section/ProviderTemplatePicker.js";
+import { ModelProviderEmptyState } from "./model-provider-section/ModelProviderEmptyState.js";
 import type { CodingPlanLoginOptions } from "./model-provider-section/codingPlanPricingCards.js";
 import { useModelProviderNavigation } from "./model-provider-section/useModelProviderNavigation.js";
 import {
@@ -1085,6 +1086,10 @@ export function ModelProviderSection({
             return handleCreateProvider({ providerName: label });
           }}
         />
+      ) : !presetLoading && !customLoading && navigationItems.length === 0 ? (
+        // 加载完成且没有任何供应商（预设/订阅卡已按裁决下线）：显示空态而不是永久「加载中」
+        // （spec: packages/ui/specs/model-provider-empty-state.md）。
+        <ModelProviderEmptyState onAddProvider={() => setTemplatePickerOpen(true)} />
       ) : (
         <ModelProviderSectionDetail
           connectionSelections={effectiveConnectionSelections}

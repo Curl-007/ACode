@@ -180,8 +180,9 @@ desktop 528、server 122、web 41。新增测试 8 例：`genUiVisualizeCard` +2
 
 ## 7. 净缺口立项建议（2026-11-26）
 
-1. **选区批注 UI**（`selection-comment`）：数据模型已落，缺浮层/编辑/正文标记；需要先定
-   正文标记的锚点方案（上游 `textAnchor.ts` 503 行）与 ACode 现有引用芯片的关系。
+1. **选区批注 UI**（`selection-comment`）：数据模型已落，缺浮层/编辑/正文标记；
+   **spec 已立项（2026-11-26）**：`apps/acode-cli/specs/conversation-selection-comment.md`
+   （含能力门 `conversationQuoteComment`、作用域存储扩展、锚点还原与验收场景），实现待排期。
 2. **设置搜索**（`settings-search`）：前置是 `SettingsPage.tsx` 拆分（棘轮上限 1347）。
 3. **附件图片编辑**（`image-preview-editor`）：前置是 composer 附件入队管线上的编辑目标注册。
 4. **语音输入**（`voice-input`）：前置是语音识别平台端口（desktop main + Web）。

@@ -101,5 +101,5 @@ sendText payload.conversationQuotes
 
 ## 8. 不做
 
-- 不搬 botGroupSource/群聊分支（B4 另立项）；不做批注 UI（comment 字段先落协议与模型面，
-  composer 批注交互另立项）；不改 createSession.firstInput 契约。
+- 不搬 botGroupSource/群聊分支（B4 另立项）；不做批注 UI（comment 字段先落协议与模型面；
+  composer 批注交互已在 `conversation-selection-comment.md` 立项）；不改 createSession.firstInput 契约。

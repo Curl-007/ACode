@@ -221,7 +221,7 @@ export function TaskDefaultsSection({
   return (
     <div className="space-y-4">
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.taskDefaults.reasoningPick"
           label={intl.formatMessage({ id: "settings.taskDefaults.reasoningPick" })}
           description={intl.formatMessage({ id: "settings.taskDefaults.reasoningPickDescription" })}
           control={
@@ -264,7 +264,7 @@ export function TaskDefaultsSection({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.taskDefaults.enabled"
           label={intl.formatMessage({ id: "settings.taskDefaults.enabled" })}
           description={intl.formatMessage({ id: "settings.taskDefaults.enabledDescription" })}
           control={
@@ -278,7 +278,7 @@ export function TaskDefaultsSection({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.taskDefaults.mode"
           label={intl.formatMessage({ id: "settings.taskDefaults.mode" })}
           description={intl.formatMessage({ id: "settings.taskDefaults.modeDescription" })}
           control={
@@ -308,7 +308,7 @@ export function TaskDefaultsSection({
             </Select>
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.taskDefaults.model"
           label={intl.formatMessage({ id: "settings.taskDefaults.model" })}
           description={intl.formatMessage({ id: "settings.taskDefaults.modelDescription" })}
           controlLayout="model"
@@ -337,7 +337,7 @@ export function TaskDefaultsSection({
             </span>
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.taskDefaults.reasoningLevel"
           label={intl.formatMessage({ id: "settings.taskDefaults.reasoningLevel" })}
           description={intl.formatMessage({
             id: catalogReady
@@ -367,7 +367,7 @@ export function TaskDefaultsSection({
           }
         />
         {speedValues.length > 0 ? (
-          <SettingsRow
+          <SettingsRow searchId="settings.taskDefaults.speed"
             label={intl.formatMessage({ id: "settings.taskDefaults.speed" })}
             description={intl.formatMessage({ id: "settings.taskDefaults.speedDescription" })}
             control={

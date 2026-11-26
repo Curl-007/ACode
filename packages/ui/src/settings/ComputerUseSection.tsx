@@ -723,7 +723,7 @@ export function ComputerUseSection({
     <div className="space-y-4">
       {/* 总开关：开/关 acode-cua 插件（同步其 MCP + skill） */}
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.computerUse.toggleLabel"
           label={intl.formatMessage({ id: "settings.computerUse.toggleLabel" })}
           description={intl.formatMessage({
             id: "settings.computerUse.toggleDescription",
@@ -743,7 +743,7 @@ export function ComputerUseSection({
             重启与版本更新都不会自愈。只管按钮渲不渲染，不影响插件启用态与进行中任务。
             电脑控制关闭时按钮无论如何都不渲染（cuaComposerEntryState 的插件门），
             此时把开关置灰并改文案说明前置条件——留一个可点却看不到效果的开关会被当成坏了。 */}
-        <SettingsRow
+        <SettingsRow searchId="settings.computerUse.composerEntry.label"
           label={intl.formatMessage({ id: "settings.computerUse.composerEntry.label" })}
           description={intl.formatMessage({
             id: cuaEnabled

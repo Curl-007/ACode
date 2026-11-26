@@ -92,6 +92,7 @@ export function AppearanceSectionContent({
   setTheme,
   uiFontSizePx,
   setUiFontSizePx,
+  isMacDesktop = false,
 }: {
   codePreviewSettings: CodePreviewSettings;
   setCodePreviewSettings: (settings: Partial<CodePreviewSettings>) => void;
@@ -99,6 +100,8 @@ export function AppearanceSectionContent({
   setTheme: (theme: Theme) => void;
   uiFontSizePx: number;
   setUiFontSizePx: (fontSizePx: number) => void;
+  /** 字体平滑只对 macOS 桌面有意义（上游同口径），其它平台不渲染该行。 */
+  isMacDesktop?: boolean;
 }) {
   const { intl } = useACodeIntl();
   const activePreviewMode = resolveTheme(theme);
@@ -106,6 +109,8 @@ export function AppearanceSectionContent({
   // props 钻透（存量大文件行数棘轮）；写入唯一入口是 store setter → lib。
   const appearancePreferences = useACodeStore((state) => state.appearancePreferences);
   const setAppearancePreferences = useACodeStore((state) => state.setAppearancePreferences);
+  const fontSmoothingEnabled = useACodeStore((state) => state.fontSmoothingEnabled);
+  const setFontSmoothingEnabled = useACodeStore((state) => state.setFontSmoothingEnabled);
 
   return (
     <>
@@ -163,6 +168,20 @@ export function AppearanceSectionContent({
                 />
               }
             />
+            {isMacDesktop ? (
+              <SettingsRow searchId="settings.fontSmoothing"
+                label={intl.formatMessage({ id: "settings.fontSmoothing" })}
+                description={intl.formatMessage({ id: "settings.fontSmoothingDescription" })}
+                control={
+                  <Switch
+                    data-testid="font-smoothing-switch"
+                    aria-label={intl.formatMessage({ id: "settings.fontSmoothing" })}
+                    checked={fontSmoothingEnabled}
+                    onCheckedChange={setFontSmoothingEnabled}
+                  />
+                }
+              />
+            ) : null}
             <SettingsRow searchId="settings.density"
               label={intl.formatMessage({ id: "settings.density" })}
               description={intl.formatMessage({
@@ -193,7 +212,7 @@ export function AppearanceSectionContent({
                 </Select>
               }
             />
-            <SettingsRow
+            <SettingsRow searchId="settings.textSize"
               label={intl.formatMessage({ id: "settings.textSize" })}
               description={intl.formatMessage({
                 id: "settings.textSizeDescription",
@@ -257,7 +276,7 @@ export function AppearanceSectionContent({
           </div>
           <Card className="border border-border bg-card py-0 shadow-none [&_[data-slot=select-trigger]]:w-full">
             <CardContent className="space-y-0 px-0">
-              <SettingsRow
+              <SettingsRow searchId="settings.lightTheme"
                 label={intl.formatMessage({ id: "settings.lightTheme" })}
                 description={intl.formatMessage({
                   id: "settings.lightThemeDescription",
@@ -269,7 +288,7 @@ export function AppearanceSectionContent({
                   />
                 }
               />
-              <SettingsRow
+              <SettingsRow searchId="settings.darkTheme"
                 label={intl.formatMessage({ id: "settings.darkTheme" })}
                 description={intl.formatMessage({
                   id: "settings.darkThemeDescription",
@@ -281,7 +300,7 @@ export function AppearanceSectionContent({
                   />
                 }
               />
-              <SettingsRow
+              <SettingsRow searchId="settings.showLineNumbers"
                 label={intl.formatMessage({ id: "settings.showLineNumbers" })}
                 description={intl.formatMessage({
                   id: "settings.showLineNumbersDescription",
@@ -295,7 +314,7 @@ export function AppearanceSectionContent({
                   />
                 }
               />
-              <SettingsRow
+              <SettingsRow searchId="settings.wrapLongLines"
                 label={intl.formatMessage({ id: "settings.wrapLongLines" })}
                 description={intl.formatMessage({
                   id: "settings.wrapLongLinesDescription",
@@ -309,7 +328,7 @@ export function AppearanceSectionContent({
                   />
                 }
               />
-              <SettingsRow
+              <SettingsRow searchId="settings.fontSize"
                 label={intl.formatMessage({ id: "settings.fontSize" })}
                 description={intl.formatMessage({
                   id: "settings.fontSizeDescription",

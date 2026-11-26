@@ -45,7 +45,7 @@ export function UsageStatusbarSettingsSection() {
   const preferences = usePreferences();
   return (
     <SettingsGroupCard>
-      <SettingsRow
+      <SettingsRow searchId="settings.usageStatusbar.title"
         label={intl.formatMessage({ id: "settings.usageStatusbar.title" })}
         description={intl.formatMessage({ id: "settings.usageStatusbar.description" })}
         control={

@@ -148,7 +148,7 @@ export function MemorySettingsSection({
   return (
     <div className="space-y-6">
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.memory.workspaceMemory"
           label={intl.formatMessage({
             id: "settings.memory.workspaceMemory",
           })}

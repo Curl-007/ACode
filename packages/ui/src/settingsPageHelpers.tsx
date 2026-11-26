@@ -679,7 +679,7 @@ export function GeneralSectionContent({
           />
         ) : null}
         {isDesktop ? (
-          <SettingsRow
+          <SettingsRow searchId="settings.supportBundle.title"
             label={intl.formatMessage({ id: "settings.supportBundle.title" })}
             description={intl.formatMessage({
               id: "settings.supportBundle.description",
@@ -706,7 +706,7 @@ export function GeneralSectionContent({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.acodeInteractionBehavior"
           label={intl.formatMessage({ id: "settings.acodeInteractionBehavior" })}
           description={intl.formatMessage({
             id: "settings.acodeInteractionBehaviorDescription",
@@ -733,7 +733,7 @@ export function GeneralSectionContent({
             </Select>
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.askUserQuestionAutoResolution"
           label={intl.formatMessage({
             id: "settings.askUserQuestionAutoResolution",
           })}
@@ -753,7 +753,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.botPermissionLocalApproval"
           label={intl.formatMessage({
             id: "settings.botPermissionLocalApproval",
           })}
@@ -773,7 +773,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.modelIoFullRetention"
           label={intl.formatMessage({ id: "settings.modelIoFullRetention" })}
           description={intl.formatMessage({
             id: "settings.modelIoFullRetentionDescription",
@@ -788,7 +788,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.messageStreamShowReasoning"
           label={intl.formatMessage({ id: "settings.messageStreamShowReasoning" })}
           description={intl.formatMessage({
             id: "settings.messageStreamShowReasoningDescription",
@@ -803,7 +803,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.messageStreamShowTodos"
           label={intl.formatMessage({ id: "settings.messageStreamShowTodos" })}
           description={intl.formatMessage({
             id: "settings.messageStreamShowTodosDescription",
@@ -823,7 +823,7 @@ export function GeneralSectionContent({
       <UsageStatusbarSettingsSection />
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.toolGroupingExplore"
           label={intl.formatMessage({ id: "settings.toolGroupingExplore" })}
           description={intl.formatMessage({
             id: "settings.toolGroupingExploreDescription",
@@ -838,7 +838,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.toolGroupingTerminal"
           label={intl.formatMessage({ id: "settings.toolGroupingTerminal" })}
           description={intl.formatMessage({
             id: "settings.toolGroupingTerminalDescription",
@@ -853,7 +853,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.toolGroupingChanges"
           label={intl.formatMessage({ id: "settings.toolGroupingChanges" })}
           description={intl.formatMessage({
             id: "settings.toolGroupingChangesDescription",
@@ -871,7 +871,7 @@ export function GeneralSectionContent({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.taskAutoArchive"
           label={intl.formatMessage({ id: "settings.taskAutoArchive" })}
           description={intl.formatMessage({
             id: "settings.taskAutoArchiveDescription",
@@ -885,7 +885,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.taskAutoArchiveDays"
           label={intl.formatMessage({ id: "settings.taskAutoArchiveDays" })}
           description={intl.formatMessage({
             id: "settings.taskAutoArchiveDaysDescription",
@@ -916,7 +916,7 @@ export function GeneralSectionContent({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.dataBaseDir"
           label={intl.formatMessage({ id: "settings.dataBaseDir" })}
           description={intl.formatMessage({
             id: "settings.dataBaseDirDescription",
@@ -933,7 +933,7 @@ export function GeneralSectionContent({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.onboarding"
           label={intl.formatMessage({ id: "settings.onboarding" })}
           description={intl.formatMessage({
             id: "settings.onboardingDescription",

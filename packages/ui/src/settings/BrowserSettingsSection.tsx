@@ -219,7 +219,7 @@ export function BrowserSettingsSection({
     <div className="space-y-5">
       <section className="space-y-3">
         <SettingsGroupCard>
-          <SettingsRow
+          <SettingsRow searchId="settings.browser.control.title"
             label={intl.formatMessage({ id: "settings.browser.control.title" })}
             description={intl.formatMessage({
               id: "settings.browser.control.description",
@@ -244,7 +244,7 @@ export function BrowserSettingsSection({
               清除类破坏性操作仍留在“浏览器数据”分组。
               Windows App-Bound 导入链路暂未开放，先隐藏入口但保留底层实现和清理能力。*/}
           {!isWindowsDesktop ? (
-            <SettingsRow
+            <SettingsRow searchId="settings.browser.import.title"
               label={intl.formatMessage({ id: "settings.browser.import.title" })}
               description={intl.formatMessage({
                 id: "settings.browser.import.description",
@@ -280,7 +280,7 @@ export function BrowserSettingsSection({
             {intl.formatMessage({ id: "settings.browser.security.section" })}
           </div>
           <SettingsGroupCard>
-            <SettingsRow
+            <SettingsRow searchId="settings.embeddedBrowserAllowInsecureCertificates"
               label={intl.formatMessage({
                 id: "settings.embeddedBrowserAllowInsecureCertificates",
               })}
@@ -317,7 +317,7 @@ export function BrowserSettingsSection({
           </div>
         ) : null}
         <SettingsGroupCard>
-          <SettingsRow
+          <SettingsRow searchId="settings.browser.clearCache.title"
             label={intl.formatMessage({
               id: "settings.browser.clearCache.title",
             })}
@@ -337,7 +337,7 @@ export function BrowserSettingsSection({
               </BrowserOperationButton>
             }
           />
-          <SettingsRow
+          <SettingsRow searchId="settings.browser.clearAll.title"
             label={intl.formatMessage({
               id: "settings.browser.clearAll.title",
             })}

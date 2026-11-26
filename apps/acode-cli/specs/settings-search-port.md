@@ -40,9 +40,16 @@
   放在返回按钮下方并包在 `px-2 pb-3` 容器里，复用同一按钮样式。**容器不能省**：按钮是
   `w-full`，缺少容器时会顶到 `aside` 边缘并横向溢出（实测 268px > aside 264px），左侧也与
   导航项（`nav` 的 `px-2`）对不齐。
-- 上游索引 40+ 条对应上游设置项；ACode 索引按本仓键表重写：首批覆盖
-  general（16 行）、appearance（4 行）、browser（1 行）；其余分区提供分区级入口。
-  行级覆盖随各分区把 `searchId` 挂到 `SettingsRow` 逐步扩大，未挂的行不产生行级结果。
+- 上游索引 49 条对应上游设置项；ACode 索引按本仓键表重写，2026-11-26 补齐到 57 条：
+  general 31（含并入常规的 agent 行为 6 项、用量状态栏、工具分组 3 项、任务自动归档 2 项、
+  数据目录、引导、支持包）、appearance 11（含 textSize / light-dark 主题 / 行号 / 换行 /
+  代码字号 / 字体平滑）、browser 6、memory 1、computerUse 2、taskDefaults 6。
+- **索引条目与行上的 `searchId` 必须成对**：只登记进索引、行上没挂 `searchId` 时，搜索会
+  「跳到分区但不高亮任何行」，是静默的半失效。`settingsSearch.test.ts` 有双向守护：
+  索引 → 分区真实存在（用 `createSettingsPageConfig` 的桌面全量集合，静态 `SETTINGS_SECTIONS`
+  刻意排除了 computerUse）；源码 `searchId` → 索引有条目。
+- 分区归属以**实际渲染位置**为准：`settings.interfaceMode` 渲染在「常规」分区，
+  曾误登记为 appearance，已修正。
 - `SettingsPage.tsx` 已到 god-component 行数棘轮上限（1347）：本批把左侧分区导航整体拆到
   `settings/SettingsSidebarNav.tsx`（行为逐字一致），SettingsPage 由 1347 降到 1322，
   搜索入口与定位上下文在腾出的行数内接入。

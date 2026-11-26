@@ -215,3 +215,37 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 
 **已闭环**：文件「保存副本」、选区批注 UI、设置搜索、附件图片圈画均已于 2026-11-26 落地，
 见 §6 的 `file-menu` / `selection-comment` / `settings-search` / `image-preview-editor` 行。
+
+## 8. 设置面差距收口（2026-11-26）
+
+按「上游设置 vs 本仓设置」逐分区核对后的处置。分四类：
+
+### 8.1 已补齐（本批）
+
+| 项 | 内容 | spec / 测试 |
+|---|---|---|
+| 设置搜索索引覆盖 | 21 → 57 条。补齐本仓实有但未登记的行：supportBundle / agent 行为 6 项 / 用量状态栏 / 工具分组 3 项 / 任务自动归档 2 项 / 数据目录 / 引导 / 外观 6 项（textSize、light/darkTheme、showLineNumbers、wrapLongLines、fontSize）/ 浏览器 5 项 / 记忆 / 电脑控制 2 项 / 新建任务默认值 6 项；并修正 `settings.interfaceMode` 的分区（appearance → general，实际渲染在常规分区） | `apps/acode-cli/specs/settings-search-port.md`；`settingsSearch.test.ts` 新增双向守护（索引条目必须在源码里挂到 SettingsRow 的 searchId） |
+| 外观「字体平滑」 | 上游 `settings.fontSmoothing`：仅 macOS 桌面显示，写根 class `font-smoothing-enabled`，CSS 消费 `-webkit-font-smoothing: antialiased`，默认开启，localStorage 持久 + 跨窗广播 | `packages/ui/specs/appearance-preference-axes.md` 邻接；`lib/fontSmoothing.ts` + `store/fontSmoothingState.ts` |
+| 设置页「个性化」分区 | 编辑 `~/.acode/AGENTS.md`（CLI 用户级默认指令，注入所有会话）。服务面新增 `ISettingService.getUserInstructions/saveUserInstructions`；100KB 上限与 CLI 读取截断同源；0600 私有原子写；模块级草稿 store（保存中卸载不丢）；仅桌面本地可编辑 | `packages/ui/specs/settings-personalization.md`；`services/test/userInstructions.test.ts` + `ui/test/personalizationSection.test.ts` |
+
+### 8.2 明确不补（红线 / 前置缺失）
+
+| 上游分区 | 结论 |
+|---|---|
+| `remoteDevices`（设备管理）、`dataSync`（跨设备同步） | 依赖 `sourceSettingsServiceStore`（设备设置源 attachment），本仓不存在；与 §6 `data-sync` / `workspace-config-catalog` 同一前置缺失 |
+| `archives`、`shares` | D 组红线（官方账号 / 分享面） |
+| `projects` 设置页版 | 项目层已按 B2 裁决落在侧栏；设置页版因 `SettingsPage.tsx` 行数上限未加分区 |
+| `agentBehavior` 分区壳 | 本仓把同批开关并入「常规」（toolSearch / 交互行为 / 提问自动继续 / 流式推理与待办 / 模型 I/O 保留 / 原生搜索增强），仅分区组织方式不同，不补壳 |
+| `replyLanguage`、`totalTokensReminder`、`agentAlwaysBackground`、`mobilePush` | 后端零命中：`apps/acode-cli/packages` 与 `packages/shared` 均无对应字段或消费点（`replyLanguage` 需要 runtime 的语言提醒注入链，本仓没有）。补 UI 会变成空开关，不补 |
+
+### 8.3 本仓独有（上游没有，保留）
+
+`taskDefaults`（新建任务默认值）、`dynamicWorkflow`、`toolSearch`（工具按需检索分区）、
+`officialServices`（Z.AI 服务开关）、`migration`（数据迁移）、外观三轴
+（`density` / `textSize` / `reduceMotion`）、工具分组 3 项、Bot 权限本机确认。
+
+### 8.4 门禁实测
+
+`node scripts/typecheck-gate.mjs --only packages` exit 0；`pnpm lint` 238 warnings / 0 errors；
+`pnpm architecture:check --changed` violations 356 / new 0 / regrown 0；新增测试
+`userInstructions.test.ts` 4/4、`personalizationSection.test.ts` 4/4、`settingsSearch.test.ts` 6/6。

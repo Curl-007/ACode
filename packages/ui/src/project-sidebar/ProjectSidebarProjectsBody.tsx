@@ -4,6 +4,7 @@
 // 受管 worktree 弹窗与手机远控入口（见 spec §7.1）。
 import { useCallback, useMemo, useState } from "react";
 import type { VirtualProject } from "@/project-sidebar/contract.js";
+import { buildRemoteHostWorkspaceIdentity } from "@/project-sidebar/contract.js";
 import { ProjectSidebarNode } from "@/project-sidebar/ProjectSidebarNode.js";
 import { ProjectTaskRows } from "@/project-sidebar/ProjectTaskRows.js";
 import { SortableProjects } from "@/project-sidebar/SortableProjects.js";
@@ -89,28 +90,32 @@ export function ProjectSidebarProjectsBody({
     },
     [preferences, projects],
   );
+  // 远端项目的 workspace 身份由 Host 规则派生；不能用 rootPath 冒充身份（同路径不同设备会串桶）。
+  const targetOf = useCallback((project: VirtualProject, rootPath: string) => {
+    return {
+      workspacePath: rootPath,
+      ...(project.hostId !== "local"
+        ? { workspaceIdentity: buildRemoteHostWorkspaceIdentity(project.hostId, rootPath) }
+        : {}),
+    };
+  }, []);
   const createIn = useCallback(
     (project: VirtualProject | null) => {
       const rootPath =
         project?.roots.find((root) => root.isPrimary)?.rootPath ?? project?.roots[0]?.rootPath;
-      if (project && rootPath)
-        onCreateTask({
-          workspacePath: rootPath,
-          ...(project.hostId !== "local" ? { workspaceIdentity: rootPath } : {}),
-        });
+      if (project && rootPath) onCreateTask(targetOf(project, rootPath));
       else onCreateTask({ workspacePath: "" });
     },
-    [onCreateTask],
+    [onCreateTask, targetOf],
   );
   const openFiles = useCallback(
     async (project: VirtualProject, rootPath: string) => {
       onOpenFileManager({
-        workspacePath: rootPath,
         workspaceName: rootPath,
-        ...(project.hostId !== "local" ? { workspaceIdentity: rootPath } : {}),
+        ...targetOf(project, rootPath),
       });
     },
-    [onOpenFileManager],
+    [onOpenFileManager, targetOf],
   );
   // 行内 pin 走同一份在途意图：命令与权威刷新都在 useProjectPinIntent 内串行。
   const taskPresentation = useMemo(() => ({ activeWorkspaceKey: undefined, onPin: pin }), [pin]);

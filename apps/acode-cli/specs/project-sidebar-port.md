@@ -148,4 +148,6 @@ Host projectService.readTree  ──┐
 | 任务栏/Dock 角标写入 | 不移植 | `root/useRootPlatformEffects.ts` 的 `syncWindowUnreadCount` 已是单写者。 |
 | `task-mutation` 的归档批删预检/永久删除 | 不移植 | ACode 无 `previewArchivedTaskDeletion(s)` / `permanentlyDeleteArchivedTask`；侧栏不提供批量永久删除入口。 |
 | `task-mutation` 的 `readProjectTaskMeta` | 不移植 | ACode 的 `IWindowControllerService` 无 `getTaskMeta`；回落 base 服务会在远端任务上写错 Host。 |
+| `ProjectComposerMenu` | 不移植 | ACode 的 composer 已有 workspace 切换菜单（`ChatEmptyWorkspacePreviewMenu`），项目行也提供「新建任务」；再挂一个项目菜单会形成第三条创建入口，违反「唯一写入路径」。 |
+| `ProjectManagement` / `ArchiveManagement` 视图 | 不移植（B2-c 复核） | ACode 已有归档视图（`WorkspaceArchivedTasksFlatSection`）与 workspace 管理入口；项目批量管理页与设置页项目页签随 B2-e 视需要再定。 |
 | `WindowHostControllerMutation.rename` | 不移植 | ACode 的 mutation 联合没有 `rename`；改名继续走既有 workspace 作用域入口。 |

@@ -875,16 +875,20 @@ export function SettingsPage({
                   </div> */}
               </div>
 
-              <SettingsSearch
-                sections={settingsSections}
-                availability={{
-                  desktop: Boolean(isDesktop),
-                  windowsDesktop: Boolean(isWindowsDesktop),
-                  workflow: false,
-                  computerUse: Boolean(isDesktop || isMacDesktop || isWindowsDesktop),
-                }}
-                onSelect={handleSettingsSearchSelect}
-              />
+              {/* 搜索入口必须与导航列表同宽同缩进：上游包在 px-3 容器里，移植时漏了这层，
+                  按钮 w-full 直接顶到 aside 边缘并横向溢出 4px（实测 268 > 264）。 */}
+              <div className="px-2 pb-3">
+                <SettingsSearch
+                  sections={settingsSections}
+                  availability={{
+                    desktop: Boolean(isDesktop),
+                    windowsDesktop: Boolean(isWindowsDesktop),
+                    workflow: false,
+                    computerUse: Boolean(isDesktop || isMacDesktop || isWindowsDesktop),
+                  }}
+                  onSelect={handleSettingsSearchSelect}
+                />
+              </div>
               <SettingsSidebarNav
                 settingsSectionGroups={settingsSectionGroups}
                 activeSection={activeSection}

@@ -53,6 +53,9 @@ test("匹配：英文标签大小写不敏感；空查询全命中", () => {
 test("接线守护：设置页渲染搜索入口并提供定位上下文；行按 searchId 消费目标", () => {
   const page = readFileSync(new URL("../src/SettingsPage.tsx", import.meta.url), "utf8");
   assert.match(page, /<SettingsSearch[\s\S]*?onSelect=\{handleSettingsSearchSelect\}/u);
+  // 搜索入口必须包在与导航同缩进的容器里：漏掉时按钮 w-full 会顶到 aside 边缘并横向溢出
+  //（实测 268px > aside 264px，spec: apps/acode-cli/specs/settings-search-port.md §3）。
+  assert.match(page, /<div className="px-2 pb-3">\s*<SettingsSearch/u);
   assert.match(page, /<SettingsSearchTargetContext\.Provider value=\{settingsSearchTarget\}>/u);
   const parts = readFileSync(
     new URL("../src/settings/SettingsPageParts.tsx", import.meta.url),

@@ -7,6 +7,7 @@ import { modelSelectionSchema } from "../model-selection.js";
 import { conversationQuotesSchema } from "../conversationSelection.js";
 import { submissionModeSchema } from "./submission.js";
 import { conversationInputSourceSchema } from "./conversation-input-source.js";
+import { botGroupInputSourceSchema } from "../bot-group-source.js";
 
 export const conversationInputDeliverySchema = z
   .object({
@@ -48,6 +49,10 @@ export const conversationInputIntentSchema = z
     // 队列提升自动保留）。消费方仅 CLI ambient 设计模式声明，见 browser-design-mode-port.md §3.6。
     inputOrigin: z.enum(["desktop", "mobile"]).optional(),
     source: conversationInputSourceSchema.optional(),
+    // 群聊/话题来源（B4）：只由可信 Host 注入，随 intent 贯穿冷热两路。
+    // channel-reply 与 ReadTopicResource 从这里解析可信目标；模型不能设置。
+    // schema 在叶子模块（bot-group-source.ts），避免 bots.ts ↔ 本文件成环。
+    botGroupSource: botGroupInputSourceSchema.optional(),
     // compact 是可排队的维护意图；消费时走 compact lifecycle，不投影为 user row。
     kind: z.enum(["sendText", "sendGoalCommand", "compact"]),
     text: z.string(),

@@ -24,6 +24,17 @@ export function parseBotCommand(text: string): BotCommand {
 
   const { name, rest } = parsed;
   switch (name) {
+    // 群聊命令（B4）：群主启用/停用群聊、切话题历史；/leave 退出当前话题。
+    case "leave":
+      return { type: "topic.leave" };
+    case "history":
+      return !rest || rest === "on" || rest === "off"
+        ? { type: "group.history", ...(rest ? { enabled: rest === "on" } : {}) }
+        : { type: "unknown", name, raw: text };
+    case "enable":
+      return { type: "group.enable" };
+    case "disable":
+      return { type: "group.disable" };
     case "bind":
       return rest ? { type: "bind", code: rest } : { type: "unknown", name, raw: text };
     case "help":

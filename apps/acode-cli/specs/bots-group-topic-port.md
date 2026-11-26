@@ -102,3 +102,25 @@ messageId/chatId/threadId 与授权目标不一致或已删除 → 失败；下�
 - `apps/acode-cli/packages/core/tests/topic-tools.test.ts`（7 例）：端口缺席、无授权、
   索引外资源、正常落盘、mime/字节不符、ReplyToChannel 绑定实际执行输入与三种失败。
 - 话题预备状态用例并入 `botTopicPipeline.test.ts`（第 10 例）。
+
+## 10. 群编排接线（2026-11-26 落地）
+
+- **持久化地基**：`botsStateFileSchema` 补上 `group` 记录与 `projectId`/`hostId`/
+  `additionalDirectories`。此前 strict schema 缺 `group`，群授权与话题状态在持久化往返中
+  被静默剥离，重启即丢。
+- **键分离**（`groupContext.ts`）：群默认、话题、私聊三条记录用不同键（`groupKeyOf` /
+  `topicKeyOf` / bot id），`readContext`/`writeContext` 都按状态键读写，互不覆盖。
+- **群激活**（`toggleGroupActivation`）：只由群主执行；重复启用同一状态幂等；切换状态换新的
+  `authorizationId`（迟到事件据此失效）；首次启用继承私聊工作区与配置快照，但不复制任务、
+  输入或审批授权；没有记录时停用不新建记录。
+- **话题派生**（`deriveTopicContext`）：父群记录必须已启用且 owner 匹配，否则返回 null；
+  只继承配置快照（`activeTaskId` 清空、`taskIds` 空、不继承 `pendingPermissionOptions`）。
+- **命令面**：`/enable`、`/disable`、`/history [on|off]`、`/leave` 进 `BotCommand`；
+  `withAuthorizedContext` 放开群分支——非飞书通道仍 `privateChatOnly`，群记录未启用报
+  `groupNotEnabled`，群管理命令（除 help/status/message/answer）只由群主执行。
+- **投递**：群消息按 `[botId, chat, thread]` 共享 250ms 发送额度；话题锚点失效按
+  `groupReply` 规则退到根消息，无安全目标时不重试（不误发到群主私聊）。
+- **ACode 差异**：`BotActor` 补 `topicTitle`/`topicUrl`/`mentionedBot`，
+  `BotOutboundMessage` 补群投递字段；依赖环已拆（见 §7），v4 intent wire 已带
+  `botGroupSource`。
+- 验收：`packages/services/test/botGroupOrchestration.test.ts`（11 例）。

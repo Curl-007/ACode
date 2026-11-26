@@ -9,7 +9,14 @@ const DEFAULT_BOT_MESSAGE_LOCALE: BotMessageLocale = "zh-CN";
 const messages = {
   "zh-CN": {
     botDisabled: "当前 bot 未启用。",
-    privateChatOnly: "Bots 暂不支持群聊，请在私聊中使用。",
+    privateChatOnly: "此操作只能在私聊中使用。",
+    groupOwnerOnly: "仅绑定机器人的用户可以执行此操作。",
+    groupEnabled: "群聊已启用。@ 我即可开始任务；群管理可发送 **/history on** 开启话题历史。",
+    groupDisabled: "群聊已停用。已接收的任务保留在 Desktop。",
+    groupNotEnabled: "群聊未启用。请绑定用户先发送 /enable。",
+    groupHistoryOn: "话题历史已开启：话题里 @ 我会带上此前消息。",
+    groupHistoryOff: "话题历史已关闭。",
+    topicLeft: "已退出这个话题。此前的任务保留在 Desktop。",
     bindPrivateOnly: "Bots 只允许在私聊中绑定。",
     userNotBound: "当前 bot 未绑定。请先在 acode UI 生成绑定码，然后发送 **/bind <code>**。",
     commandNotAllowed: "当前 bot 未启用这个命令。",
@@ -132,7 +139,15 @@ const messages = {
   },
   "en-US": {
     botDisabled: "This bot is not enabled.",
-    privateChatOnly: "Bots do not support group chats yet. Please use a private chat.",
+    privateChatOnly: "This action is only available in a private chat.",
+    groupOwnerOnly: "Only the bound bot owner can perform this action.",
+    groupEnabled:
+      "Group chat enabled. Mention me to start a task; the group admin can send **/history on** to enable topic history.",
+    groupDisabled: "Group chat disabled. Tasks already received stay in Desktop.",
+    groupNotEnabled: "Group chat is not enabled. Ask the bound user to send /enable first.",
+    groupHistoryOn: "Topic history enabled: mentioning me in a topic includes earlier messages.",
+    groupHistoryOff: "Topic history disabled.",
+    topicLeft: "Left this topic. Earlier tasks stay in Desktop.",
     bindPrivateOnly: "Bots can only bind in a private chat.",
     userNotBound:
       "This bot is not bound. Generate a bind code in the acode UI, then send **/bind <code>**.",

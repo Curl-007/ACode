@@ -23,6 +23,20 @@ import type { Locale } from "./protocol.js";
 import { channelContentPartsSchema } from "./channel-mention.js";
 import { conversationQuotesSchema } from "./conversationSelection.js";
 import { acodeProtocolTraceSchema } from "./acode-protocol-envelope.js";
+// B4 拆环：群聊/话题来源 schema 移进叶子模块，这里原样再导出，对外面不变。
+import { botGroupInputSourceSchema, type BotGroupInputSource } from "./bot-group-source.js";
+export {
+  botGroupInputSourceSchema,
+  botIdentitySchema,
+  botTopicContextSchema,
+  botTopicHistorySourceSchema,
+  botTopicInputMessageSchema,
+  botTopicMessageSchema,
+  type BotGroupInputSource,
+  type BotTopicHistoryBatch,
+  type BotTopicInputMessage,
+  type BotTopicMessage,
+} from "./bot-group-source.js";
 
 export const botProviders = [
   "telegram",
@@ -276,44 +290,7 @@ export const botTopicPreparationSchema = z
   .strict();
 export type BotTopicPreparation = z.infer<typeof botTopicPreparationSchema>;
 
-/** Bot 自身身份（B4-b）：展示用，不授予执行权限。 */
-export const botIdentitySchema = z
-  .object({ name: z.string().min(1), openId: z.string().min(1).optional() })
-  .strict();
 
-/** 话题历史材料索引（B4-b）：CLI 只收轻量索引，原文留在 Host 归档与文本附件。 */
-export const botTopicHistorySourceSchema = z
-  .object({
-    checkpoint: z.string().min(1).max(256),
-    hasGap: z.boolean(),
-    messageCount: z.number().int().min(0).max(201),
-    resourceMessages: z
-      .array(
-        z
-          .object({
-            messageId: z.string().min(1).max(256),
-            count: z.number().int().min(1).max(1000),
-          })
-          .strict(),
-      )
-      .max(201),
-  })
-  .strict();
-
-/** 话题批次里的单条输入（B4-b）：attachmentIndexes 指向 Host 归档的附件顺序。 */
-export const botTopicInputMessageSchema = z
-  .object({
-    contentParts: channelContentPartsSchema.optional(),
-    messageId: z.string().min(1),
-    senderId: z.string().min(1),
-    senderName: z.string(),
-    mentionedBot: z.boolean().optional(),
-    text: z.string(),
-    conversationQuotes: conversationQuotesSchema.optional(),
-    attachmentIndexes: z.array(z.number().int().nonnegative()),
-  })
-  .strict();
-export type BotTopicInputMessage = z.infer<typeof botTopicInputMessageSchema>;
 
 
 
@@ -324,6 +301,12 @@ export interface BotState {
   workspacePath: string;
   workspaceIdentity?: string;
   workspaceId?: string;
+  /** 项目绑定（B4）：群话题继承群默认记录的项目，单聊在首次建任务时绑定。 */
+  projectId?: string | null;
+  /** 所属 Host（B4）：`undefined` 表示旧状态待交接；明确 `null` 项目不会再次按目录归入。 */
+  hostId?: string;
+  /** 额外目录（B4）：群内多任务可能跨目录，执行时一并交给任务服务。 */
+  additionalDirectories?: string[];
   mode: BotContextMode;
   activeTaskId: string | null;
   draftOptions?: BotDraftOptions;
@@ -355,6 +338,8 @@ export interface BotRuntimeInfo {
 }
 
 export interface BotActor {
+  /** 本次可信输入是否明确提及机器人（B4）：用于话题回复提醒。 */
+  mentionedBot?: boolean;
   provider: BotProvider;
   botId: string;
   providerUserId: string;
@@ -363,6 +348,9 @@ export interface BotActor {
   chatId?: string;
   /** 平台线程 id（飞书话题）。群默认消息为空。 */
   threadId?: string;
+  /** 话题标题与链接（B4）：平台原生事件带；缺省时由 Host 读取补齐。 */
+  topicTitle?: string;
+  topicUrl?: string;
   /**
    * 会话级线程覆盖：`null` 表示显式回到群默认会话（不继承平台 threadId），
    * `undefined` 表示按平台 threadId 走。群键据此区分「群默认」与「话题」两条会话。
@@ -411,6 +399,11 @@ export interface BotInboundAttachment {
 }
 
 export type BotCommand =
+  // 群聊（B4）：/enable 与 /disable 只由群主执行；/history 只切话题历史读取。
+  | { type: "group.history"; enabled?: boolean }
+  | { type: "group.enable" }
+  | { type: "group.disable" }
+  | { type: "topic.leave" }
   | { type: "bind"; code: string }
   | { type: "help" }
   | { type: "status" }
@@ -487,6 +480,19 @@ export interface BotOutboundMessage {
   selection?: SelectionPrompt;
   elicitation?: BotOutboundElicitationRequest;
   providerContextToken?: string;
+  /** 会话级线程覆盖（B4）：`null` 表示显式回到群默认会话。 */
+  conversationThreadId?: string | null;
+  /** 无权限/过期回调只能提示操作者，不能覆盖群共享卡片。 */
+  callbackToastOnly?: boolean;
+  /** 管理员待办独立通知，不允许用拒绝提示覆盖共享卡片。 */
+  administratorAttention?: boolean;
+  /** 可信输入决定的提醒对象；只作展示，不授予群操作权限。 */
+  mentionedUserIds?: string[];
+  deliveryId?: string;
+  /** 任务回推需在实际发送前重新验证群当前关联。控制命令回复不携带。 */
+  groupTaskId?: string;
+  /** 可信任务事件中的输入命令，用于将投递状态定位到对应回复。 */
+  groupSourceCommandId?: string;
 }
 
 export interface BotTaskSummary {
@@ -683,97 +689,7 @@ export const botGroupCardSchema = z
   .strict();
 export type BotGroupCard = z.infer<typeof botGroupCardSchema>;
 
-export const botTopicMessageSchema = z
-  .object({
-    id: z.string().min(1),
-    chatId: z.string().min(1),
-    threadId: z.string().min(1),
-    senderId: z.string(),
-    senderName: z.string().optional(),
-    parentId: z.string().optional(),
-    attachments: z.array(z.object({ name: z.string(), kind: z.string() }).strict()).optional(),
-    senderType: z.enum(["user", "app"]),
-    text: z.string(),
-    createdAt: z.number(),
-    kind: z.string(),
-    controlCard: z.boolean().optional(),
-    deleted: z.boolean().optional(),
-  })
-  .strict();
-export type BotTopicMessage = z.infer<typeof botTopicMessageSchema>;
 
-export const botTopicContextSchema = z
-  .object({
-    messages: z.array(botTopicMessageSchema).max(201),
-    checkpoint: z.string().min(1),
-    hasGap: z.boolean(),
-  })
-  .strict();
-export type BotTopicHistoryBatch = z.infer<typeof botTopicContextSchema>;
-
-/**
- * 可信 Host 注入的输入来源（B4-b）：身份展示不能反向授予执行权限。
- * 话题批次的边界与作用域在 schema 层就钉死（见 superRefine）。
- */
-export const botGroupInputSourceSchema = z
-  .object({
-    botIdentity: botIdentitySchema.optional(),
-    appId: z.string().min(1).optional(),
-    contentParts: channelContentPartsSchema.optional(),
-    authorizationId: z.string().min(1).optional(),
-    botId: z.string().min(1),
-    provider: z.enum(["feishu", "lark"]),
-    chatId: z.string().min(1),
-    threadId: z.string().min(1).optional(),
-    rootMessageId: z.string().optional(),
-    senderId: z.string().min(1),
-    senderName: z.string(),
-    mentionedBot: z.boolean().optional(),
-    messageId: z.string().min(1),
-    messages: z.array(botTopicInputMessageSchema).min(1).max(200).optional(),
-    topicContext: botTopicContextSchema.optional(),
-    topicHistory: botTopicHistorySourceSchema.optional(),
-  })
-  .strict()
-  .superRefine((source, ctx) => {
-    if (
-      source.messages &&
-      (!source.threadId ||
-        source.messages.at(-1)?.messageId !== source.messageId ||
-        new Set(source.messages.map((message) => message.messageId)).size !==
-          source.messages.length)
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["messages"],
-        message: "Topic batch boundary mismatch",
-      });
-    }
-    if (
-      source.topicHistory &&
-      (!source.threadId || source.topicHistory.checkpoint !== source.messageId)
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["topicHistory"],
-        message: "Topic history scope mismatch",
-      });
-    }
-    if (
-      source.topicContext &&
-      (!source.threadId ||
-        source.topicContext.checkpoint !== source.messageId ||
-        source.topicContext.messages.some(
-          (message) => message.chatId !== source.chatId || message.threadId !== source.threadId,
-        ))
-    )
-      ctx.addIssue({
-        code: "custom",
-        path: ["topicContext"],
-        message: "Topic context scope mismatch",
-      });
-  });
-export type BotGroupInputSource = z.infer<typeof botGroupInputSourceSchema>;
 
 export const botGroupInputStatusSchema = z.enum([
   "waiting",
@@ -838,9 +754,69 @@ export const botsStateFileSchema = z
       z.string(),
       z.object({
         botId: z.string().min(1),
+        // 群聊会话记录（B4）：按 `getBotConversationKey` 派生。strict schema 漏掉它会在
+        // 持久化往返中静默剥离，群授权与话题状态重启即丢。
+        group: z
+          .object({
+            chatId: z.string().trim().min(1),
+            chatMode: z.enum(["group", "topic"]).optional(),
+            threadId: z.string().trim().min(1).optional(),
+            conversationThreadId: z.string().trim().min(1).nullable().optional(),
+            rootMessageId: z.string().min(1).optional(),
+            topicTitle: z.string().optional(),
+            topicUrl: z.string().optional(),
+            historyEnabled: z.boolean().optional(),
+            topicActive: z.boolean().optional(),
+            preparation: z.array(botTopicPreparationSchema).optional(),
+            topicAliases: z
+              .record(
+                z.string(),
+                z.object({ taskId: z.string().min(1), rootMessageId: z.string().min(1) }).strict(),
+              )
+              .optional(),
+            name: z.string(),
+            ownerId: z.string().min(1),
+            enabled: z.boolean(),
+            taskIds: z.array(z.string().min(1)),
+            taskWorkspaces: z
+              .record(
+                z.string(),
+                z
+                  .object({
+                    workspacePath: z.string().min(1),
+                    workspaceIdentity: z.string().optional(),
+                  })
+                  .strict(),
+              )
+              .optional(),
+            currentOptions: botCurrentOptionsSchema,
+            initiatorId: z.string().optional(),
+            authorizationId: z.string().optional(),
+            deliveries: z.record(z.string(), botGroupDeliverySchema).optional(),
+            autoReplyGuard: botAutoReplyGuardSchema.optional(),
+            backgroundHistory: botBackgroundHistorySchema.optional(),
+            inputs: z
+              .record(
+                z.string(),
+                z
+                  .object({
+                    taskId: z.string().min(1),
+                    source: botGroupInputSourceSchema,
+                    admission: z.enum(["pending", "accepted", "rejected"]).optional(),
+                    progress: botGroupInputProgressSchema.optional(),
+                  })
+                  .strict(),
+              )
+              .optional(),
+          })
+          .strict()
+          .optional(),
         workspacePath: z.string().min(1),
         workspaceIdentity: z.string().min(1).optional(),
         workspaceId: z.string().min(1).optional(),
+        projectId: z.string().min(1).nullable().optional(),
+        hostId: z.string().min(1).optional(),
+        additionalDirectories: z.array(z.string().min(1)).max(256).optional(),
         mode: z.enum(["draft", "task"]),
         activeTaskId: z.string().min(1).nullable(),
         draftOptions: botDraftOptionsSchema.optional(),

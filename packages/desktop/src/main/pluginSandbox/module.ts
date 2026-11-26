@@ -3,7 +3,7 @@
 // app 层：Main 进程内的 MCP Apps 沙箱（注册表、CSP、权限闸门、protocol、guest 策略、session 硬化）。
 export const pluginSandboxModule = {
   id: "plugin-sandbox",
-  requires: ["mcp-apps-protocol", "shared"],
+  requires: ["mcp-apps-protocol", "shared", "desktop"],
   provides: ["plugin-sandbox"],
   publicEntrypoints: ["index.ts"],
 } as const;

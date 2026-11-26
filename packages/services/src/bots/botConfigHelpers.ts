@@ -1,4 +1,5 @@
 import {
+  isFeishuBotProvider,
   normalizeBotReplyGranularity,
   type BotActor,
   type BotCommandPolicy,
@@ -43,6 +44,14 @@ export function findAuthorizedBot(
   config: BotsConfigFile,
   actor: BotActor,
 ): BotConfig | null {
+  // 群消息没有「绑定用户」这层：授权落在 bot 本身，具体权限由群记录（owner/启用）决定（B4）。
+  if (actor.chatType === "group" && isFeishuBotProvider(actor.provider)) {
+    return (
+      config.bots.find(
+        (bot) => bot.enabled && bot.id === actor.botId && bot.provider === actor.provider,
+      ) ?? null
+    );
+  }
   if (actor.provider === "weixin") {
     return config.bots.find((bot) => bot.enabled && bot.provider === "weixin" && bot.id === actor.botId) ?? null;
   }

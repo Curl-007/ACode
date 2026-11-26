@@ -155,6 +155,11 @@ import {
   resolveWorkspaceByValue,
 } from "./workspaceHelpers.js";
 import { getNativeModelProviderId } from "./modelSelectionHelpers.js";
+// B4 群聊：群键与状态键（群身份不能用发送者代替）。
+import { getBotConversationKey, getBotStateKey, isGroupOwnerCommand } from "./groupSessions.js";
+import { deriveTopicContext, groupKeyOf, toggleGroupActivation, topicKeyOf } from "./groupContext.js";
+import { getUnavailableReplyFallback } from "./groupReply.js";
+import { createGroupDeliveryThrottle } from "./groupDeliveryThrottle.js";
 import {
   formatStatusStreamToolProgress,
   formatStatusTaskLine,
@@ -794,6 +799,8 @@ export function createBotsService(
   const recentRemoteReconnectDeliveryAtByKey = new Map<string, number>();
   const recentInboundDeliveryAtByKey = new Map<string, number>();
   const inboundProcessingQueuesByContext = new Map<string, Promise<void>>();
+  // 群消息共享发送额度（B4）：只预留发送时间，不保存或执行任务输入。
+  const waitForGroupDeliverySlot = createGroupDeliveryThrottle();
   let botStorageMigrationPromise: Promise<void> | null = null;
   const cachedWorkspaceRefsByKey = new Map<
     string,
@@ -963,10 +970,11 @@ export function createBotsService(
     await repo.writeState(state);
   }
 
-  async function readContext(_actor: BotActor, bot: BotConfig): Promise<BotContextState | null> {
+  async function readContext(actor: BotActor, bot: BotConfig): Promise<BotContextState | null> {
     await ensureBotStorageMigrated();
     const state = await repo.readState();
-    const existing = state.bots[getContextKey(bot)];
+    // 群身份不能用发送者代替，否则多人会串到私聊或各自创建任务（B4）。
+    const existing = state.bots[getBotConversationKey(actor)] ?? state.bots[getContextKey(bot)];
     if (existing) {
       const latestWorkspaces = await listWorkspaceRefs();
       const canonicalWorkspace = resolveCanonicalContextWorkspace(existing, latestWorkspaces);
@@ -1000,6 +1008,21 @@ export function createBotsService(
       await writeContext(nextContext);
       return nextContext;
     }
+    // 话题记录：父群记录已启用才派生，只继承配置快照（B4）。
+    if (actor.chatType === "group" && actor.threadId) {
+      return deriveTopicContext(
+        {
+          readState: () => repo.readState(),
+          writeContext,
+          buildInheritedDraftOptions: (parent) =>
+            buildActiveTaskDraftOptions(parent, bot.currentOptions),
+        },
+        bot,
+        actor,
+      );
+    }
+    // 群默认记录还没有：不在这里建（要等群主 /enable），返回 null 由调用方报未启用。
+    if (actor.chatType === "group") return null;
     const workspace = firstAllowedWorkspace(await listWorkspaceRefs(), bot);
     if (!workspace) {
       return null;
@@ -1021,7 +1044,8 @@ export function createBotsService(
 
   async function writeContext(context: BotContextState): Promise<void> {
     const state = await repo.readState();
-    state.bots[context.botId] = { ...context, updatedAt: Date.now() };
+    // 群/话题记录按群键存，不能覆盖同 bot 的私聊上下文（B4）。
+    state.bots[getBotStateKey(context)] = { ...context, updatedAt: Date.now() };
     await repo.writeState(state);
   }
 
@@ -2164,7 +2188,20 @@ export function createBotsService(
     if (!adapter) {
       return;
     }
-    await adapter.send(bot, message);
+    // 群消息共享发送额度（B4）：同一群的多条回复按 250ms 排队，避免触发平台频控。
+    if (message.threadId || message.rootMessageId) {
+      await waitForGroupDeliverySlot(
+        JSON.stringify([bot.id, message.providerUserId, message.threadId ?? null]),
+      );
+    }
+    try {
+      await adapter.send(bot, message);
+    } catch (error) {
+      // 话题锚点失效时按 groupReply 的降级规则退到根消息，不能误发到群主私聊（B4）。
+      const fallback = getUnavailableReplyFallback(message);
+      if (!fallback) throw error;
+      await adapter.send(bot, { ...message, ...fallback });
+    }
   }
 
   function buildInboundDeliveryKey(message: BotInboundMessage): string | null {
@@ -4658,13 +4695,53 @@ export function createBotsService(
         reply: [createOutbound(message.actor, msg(locale, "botDisabled"))],
       };
     }
-    if (message.actor.chatType !== "private") {
+    // 群聊只对飞书/Lark 开放（B4）：其他通道没有群身份与群管理面。
+    if (message.actor.chatType !== "private" && !isFeishuBotProvider(bot.provider)) {
       return {
         ok: false,
         reply: [createOutbound(message.actor, msg(locale, "privateChatOnly"))],
       };
     }
-    const user = findBoundUser(bot, message.actor);
+    // 群记录（群默认或话题）必须已启用且 owner 匹配，否则不发任务（B4）。
+    const groupContext =
+      message.actor.chatType === "group" ? await readContext(message.actor, bot) : null;
+    if (message.actor.chatType === "group") {
+      if (!groupContext?.group?.enabled || groupContext.group.ownerId !== bot.providerUserId) {
+        return {
+          ok: false,
+          reply: [
+            {
+              ...createOutbound(message.actor, msg(locale, "groupNotEnabled")),
+              callbackToastOnly: true,
+            },
+          ],
+        };
+      }
+      // 群管理命令（除 help/status/message/answer）只由群主执行，避免任意成员改群配置。
+      if (
+        requestedCommand === "reply" ||
+        (isGroupOwnerCommand(requestedCommand) &&
+          message.actor.providerUserId !== bot.providerUserId)
+      ) {
+        return {
+          ok: false,
+          reply: [
+            {
+              ...createOutbound(message.actor, msg(locale, "groupOwnerOnly")),
+              callbackToastOnly: true,
+            },
+          ],
+        };
+      }
+    }
+    // 群会话的「用户」就是群记录本身：命令策略与选项读群配置，不读绑定用户。
+    const user = groupContext
+      ? {
+          ...bot,
+          currentOptions: groupContext.group!.currentOptions,
+          replyMode: "summary_changes" as const,
+        }
+      : findBoundUser(bot, message.actor);
     if (!user) {
       return {
         ok: false,
@@ -4677,7 +4754,8 @@ export function createBotsService(
         reply: [createOutbound(message.actor, msg(locale, "commandNotAllowed"))],
       };
     }
-    const context = await readContext(message.actor, bot);
+    // 群记录已读过一次（授权检查用），直接复用，不重复读状态。
+    const context = groupContext ?? (await readContext(message.actor, bot));
     if (!context) {
       return {
         ok: false,
@@ -4723,6 +4801,109 @@ export function createBotsService(
       context,
       locale,
     };
+  }
+
+  /** 群聊启用/停用（B4）：只由群主执行，语义见 groupContext.ts。 */
+  async function handleGroupToggle(
+    message: BotInboundMessage,
+    enabled: boolean,
+  ): Promise<BotOutboundMessage[]> {
+    const locale = await readMessageLocale();
+    const config = await repo.readConfig();
+    const bot = findBot(config, message.botId);
+    if (!bot?.enabled || !isFeishuBotProvider(bot.provider)) {
+      return [createOutbound(message.actor, msg(locale, "privateChatOnly"))];
+    }
+    const outcome = await toggleGroupActivation(
+      {
+        readState: () => repo.readState(),
+        writeContext,
+        readConfig: () => repo.readConfig(),
+        readPrivateContext: (actor, target) => readContext(actor, target),
+        buildInheritedDraftOptions: (context) =>
+          buildActiveTaskDraftOptions(context, bot.currentOptions),
+      },
+      bot,
+      message.actor,
+      enabled,
+    );
+    switch (outcome.kind) {
+      case "not-group":
+        return [createOutbound(message.actor, msg(locale, "privateChatOnly"))];
+      case "owner-only":
+        return [
+          {
+            ...createOutbound(message.actor, msg(locale, "groupOwnerOnly")),
+            callbackToastOnly: true,
+          },
+        ];
+      case "no-workspace":
+        return [createOutbound(message.actor, msg(locale, "noWorkspaceAllowed"))];
+      case "disabled-without-record":
+        return [createOutbound(message.actor, msg(locale, "groupDisabled"))];
+      case "unchanged":
+      case "toggled":
+      case "activated":
+        return [
+          createOutbound(message.actor, msg(locale, enabled ? "groupEnabled" : "groupDisabled")),
+        ];
+    }
+  }
+
+  /**
+   * 话题历史开关（B4）：只由群主在群默认会话里执行；没有参数时只回当前状态。
+   * 话题记录按群授权读取这个开关，不能各自改。
+   */
+  async function handleGroupHistoryToggle(
+    message: BotInboundMessage,
+    enabled: boolean | undefined,
+  ): Promise<BotOutboundMessage[]> {
+    const locale = await readMessageLocale();
+    const config = await repo.readConfig();
+    const bot = findBot(config, message.botId);
+    if (!bot?.enabled || !isFeishuBotProvider(bot.provider)) {
+      return [createOutbound(message.actor, msg(locale, "privateChatOnly"))];
+    }
+    if (message.actor.chatType !== "group" || !message.actor.chatId) {
+      return [createOutbound(message.actor, msg(locale, "privateChatOnly"))];
+    }
+    const state = await repo.readState();
+    const record = state.bots[groupKeyOf(message.actor)];
+    if (!record?.group?.enabled || record.group.ownerId !== bot.providerUserId) {
+      return [createOutbound(message.actor, msg(locale, "groupOwnerOnly"))];
+    }
+    if (enabled === undefined) {
+      return [
+        createOutbound(
+          message.actor,
+          msg(locale, record.group.historyEnabled ? "groupHistoryOn" : "groupHistoryOff"),
+        ),
+      ];
+    }
+    await writeContext({
+      ...record,
+      group: { ...record.group, historyEnabled: enabled },
+    });
+    return [
+      createOutbound(
+        message.actor,
+        msg(locale, enabled ? "groupHistoryOn" : "groupHistoryOff"),
+      ),
+    ];
+  }
+
+  /** 退出当前话题（B4）：删掉这条话题记录，群默认记录与已建任务都保留。 */
+  async function handleTopicLeave(message: BotInboundMessage): Promise<BotOutboundMessage[]> {
+    const locale = await readMessageLocale();
+    const key = topicKeyOf(message.actor);
+    if (!key) {
+      return [createOutbound(message.actor, msg(locale, "privateChatOnly"))];
+    }
+    const state = await repo.readState();
+    if (!state.bots[key]) return [];
+    delete state.bots[key];
+    await repo.writeState(state);
+    return [createOutbound(message.actor, msg(locale, "topicLeft"))];
   }
 
   async function handleBind(
@@ -5706,6 +5887,14 @@ export function createBotsService(
         switch (command.type) {
           case "selection.cancel":
             return handleSelectionCancel(message);
+          case "group.enable":
+            return handleGroupToggle(message, true);
+          case "group.disable":
+            return handleGroupToggle(message, false);
+          case "group.history":
+            return handleGroupHistoryToggle(message, command.enabled);
+          case "topic.leave":
+            return handleTopicLeave(message);
           case "bind":
             return handleBind(message, command.code);
           case "help":

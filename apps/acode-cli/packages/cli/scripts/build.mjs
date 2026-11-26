@@ -215,6 +215,41 @@ export const resolveBuildAliases = ({
     "../../packages/shared/src/acodeEndpoint.ts",
   ),
   "@acode/shared/node": resolve(rootDirectory, "../../packages/shared/src/node.ts"),
+  // B1-d 会话读连接（packages/services/src/extensions/sessionReads*.ts）直连
+  // `@acode/shared/extension-host`。通用 "@acode/shared" alias 会把子路径前缀改写成
+  // `src/index.ts/extension-host`，dev:desktop 的 agent bundle 构建因此以 90 个
+  // "Cannot read directory" 失败。同批把 shared 已导出但未登记的其余子路径一并精确声明，
+  // 避免下一次新增导入以同样方式再次阻断构建（前缀改写规则同上）。
+  "@acode/shared/app-control/navigation": resolve(
+    rootDirectory,
+    "../../packages/shared/src/app-control/navigation.ts",
+  ),
+  "@acode/shared/app-control": resolve(
+    rootDirectory,
+    "../../packages/shared/src/app-control/contract.ts",
+  ),
+  "@acode/shared/extension-host": resolve(
+    rootDirectory,
+    "../../packages/shared/src/extension-host/index.ts",
+  ),
+  "@acode/shared/account-provider-state": resolve(
+    rootDirectory,
+    "../../packages/shared/src/account-provider-state.ts",
+  ),
+  "@acode/shared/gen-ui": resolve(rootDirectory, "../../packages/shared/src/gen-ui/index.ts"),
+  "@acode/shared/managed-worktree": resolve(
+    rootDirectory,
+    "../../packages/shared/src/managed-worktree/index.ts",
+  ),
+  "@acode/shared/mcp-apps": resolve(rootDirectory, "../../packages/shared/src/mcp-apps/index.ts"),
+  "@acode/shared/node-repl-browser-broker": resolve(
+    rootDirectory,
+    "../../packages/shared/src/browser-use/nodeReplBroker.ts",
+  ),
+  "@acode/shared/sqlite-migrations": resolve(
+    rootDirectory,
+    "../../packages/shared/src/sqlite-migrations/index.ts",
+  ),
   "@acode/shared": resolve(rootDirectory, "../../packages/shared/src/index.ts"),
   "@acode/core": resolve(cliDirectory, "../core/dist/index.js"),
 });

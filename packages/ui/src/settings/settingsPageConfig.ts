@@ -7,6 +7,7 @@ import {
   Bot,
   Palette,
   Sun,
+  Archive,
   BarChart3,
   Terminal,
   AlarmClock,
@@ -189,6 +190,14 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     id: "usage",
     icon: BarChart3,
     titleId: "settings.usageTitle",
+    groupId: "dataAndStats",
+  },
+  // 归档管理排在用量之后、官方服务之前：同属「数据与统计」，且归档是用户最常来清理的数据。
+  // spec: packages/ui/specs/settings-archives.md
+  {
+    id: "archives",
+    icon: Archive,
+    titleId: "archives.nav",
     groupId: "dataAndStats",
   },
   {

@@ -49,6 +49,7 @@ import { HooksSection } from "@/settings/HooksSection.js";
 import { WorkspaceFileSearchSection } from "@/settings/WorkspaceFileSearchSection.js";
 import { MemorySettingsSection } from "@/settings/MemorySettingsSection.js";
 import { PersonalizationSection } from "@/settings/PersonalizationSection.js";
+import { ArchiveManagement } from "@/project-sidebar/ArchiveManagement.js";
 import { OfficialServicesSettingsSection } from "@/settings/OfficialServicesSection.js";
 import { BrowserSettingsSection } from "@/settings/BrowserSettingsSection.js";
 import { ComputerUseSection } from "@/settings/ComputerUseSection.js";
@@ -1174,6 +1175,10 @@ export function SettingsPage({
                               workspaceDisplayNames={memoryWorkspaceDisplayNames}
                             />
                           </ServiceProvider>
+                        ) : activeSection === "archives" ? (
+                          // 归档管理读本机 Host 的项目目录（与侧栏同一份事实）；
+                          // spec: packages/ui/specs/settings-archives.md
+                          <ArchiveManagement />
                         ) : activeSection === "officialServices" ? (
                           <OfficialServicesSettingsSection
                             switches={sharedSettings?.officialServices}

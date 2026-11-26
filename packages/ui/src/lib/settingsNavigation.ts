@@ -17,6 +17,7 @@ export type SettingsSectionId =
   | "toolSearch"
   | "plugins"
   | "usage"
+  | "archives"
   | "subagents"
   | "commands"
   | "hooks"

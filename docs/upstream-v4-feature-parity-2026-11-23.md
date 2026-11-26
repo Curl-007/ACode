@@ -249,3 +249,76 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 `node scripts/typecheck-gate.mjs --only packages` exit 0；`pnpm lint` 238 warnings / 0 errors；
 `pnpm architecture:check --changed` violations 356 / new 0 / regrown 0；新增测试
 `userInstructions.test.ts` 4/4、`personalizationSection.test.ts` 4/4、`settingsSearch.test.ts` 6/6。
+
+## 9. 非设置面前端差距（2026-11-26 全量目录比对）
+
+设置页之外的前端差距。方法：`packages/ui/src` 全量文件集 `comm`（上游 2127 / 本仓 1853 / 交集 1447），
+逐项用「导出名全仓 grep（排除自身目录与 `contract.example.ts`）」判定是否真挂载，再分四类。
+本节只列**有用户可见差异**的项；纯脚手架、纯品牌改名、上游死代码不单列。
+
+### 9.1 可直接补（前置齐备，成本从低到高）
+
+| 项 | 上游落点 | 本仓现状 | 影响 |
+|---|---|---|---|
+| **欢迎页/登录页无窗口控件** | `DesktopOverlayWindowControls.tsx`（10 行），挂 `WelcomeScreen.tsx:58,156` | `WelcomeScreen.tsx` 只有 drag 层（`:20`），无任何窗控；`Root.tsx:1003` 的 welcome 分支只渲染 `RootShell` + `WelcomeScreen`。已核实：`desktopWindowChrome.ts:152,164` Windows/Linux 均 `frame: false`；本仓**没有** `DesktopOverlayWindowControls.tsx`，只有 `DesktopWindowControls.tsx`，其 4 个挂载点（SettingsPage / WorkspaceHeaderActionSection / OccupationOnboarding / AnimatedSidePanePanel）全在 welcome 之后 | 该屏**没有可见的最小化/最大化/关闭按钮**（鼠标无法操作；`Alt+F4` 未被拦截、任务栏仍可用，故不是完全无法关闭）。`DesktopWindowControls` 已有，只需包一层挂上去 |
+| **原生媒体控件不跟随应用主题** | `nativeMediaControls.css`（11 行，`video[controls]`/`audio[controls]` 的 `color-scheme`），`styles.css:9` import | 全仓 `video[controls]`/`audio[controls]` 的 `color-scheme` 规则 **0 条**；`<video controls>` 存在于 `ChatMediaAttachmentPreviewDialog.tsx:150`、`previewPaneMediaContent.tsx:43,55`。本仓 `useTheme.ts:46` 的 `root.style.colorScheme` 只在 `data-acode-browser-theme-surface` 存在时生效，该属性**仅 `packages/web/index.html:35` 设置**，桌面 renderer 的 `index.html` 无此属性也无 `color-scheme` meta | 桌面端原生控件条跟随 **OS** 明暗而非应用主题：深色应用 + 浅色系统 = 白色控件条 |
+| **中文紧贴 URL 不被识别为链接** | `lib/markdownCjkBareUrl.ts`（196 行），`message.tsx:1980` 调用 | 无此归一化 | 中文正文里 `详见https://example.com/a` 整段不成为链接（GFM 的 CJK 边界问题） |
+| **MCP 工具进度条** | `ToolCallProgressIndicator.tsx` + `toolProgressSchema` 含 `fraction`/`total`/`message` | `toolProgressSchema`（`toolDisplay.ts:213`）只有 `bytes`/`previewLine`/`updatedAt`，且 `bytes` 是**必填**（上游为可选）；`ToolCallBlocks/` 内无任何 `progress` 读取 | MCP 长调用只有「运行中」，没有百分比/进度文案。补齐需协议与 UI 两侧同改 |
+| **任务行悬停详情卡** | `task-row-hover/`（6 文件 440 行，卡片本体 360 行：目录、最近活动、HEAD、变更数），挂上游 `grouped/task-row.tsx:496` 与 `TaskListItem.tsx:886` | 无。前置齐备（已逐个核实存在）：`lib/taskChangeSummary.ts`、`WorkspaceHeaderSections/WorkspaceLastActivity.tsx`、`WorkspaceHeaderSections/WorkspaceContextPath.tsx`、`components/ui/hover-card.tsx` | 侧栏无法在悬停时看任务的目录/分支/改动量 |
+| **动态工作流模式图标** | `components/icons/dynamicWorkflowModeIcons.ts`（34 行，3 个模式图标），挂上游 `settings/DynamicWorkflowModeSetting.tsx:13-15` | `settings/DynamicWorkflowSection.tsx:2` 只用 `CircleIcon` 一个图标（`:111`），三档渲染同一图标 | 三档模式在设置页长得一样 |
+| **设置页「归档管理」分区** | `project-sidebar/ArchiveManagement.tsx`（189 行）+ `ArchiveGroupCard` + `useArchiveManagement` | `project-sidebar/archive-view.ts`（56 行）**生产代码零消费者**，只被 `packages/ui/test/projectSidebarFoundation.test.ts:10` 引用（已核实：`packages/ui/src`、`desktop/src`、`services/src` 均无 import）；侧栏 `WorkspaceArchivedTasksFlatSection` 是平铺列表，不是分组管理页 | 归档任务无法按项目/主机分组检索、排序、批量清理；已移植的分组逻辑目前只被测试用到 |
+| **MCP App 卡片 / 插件 UI 侧栏 tab** | `plugin-ui/`（72 文件）：`PluginUiCard`、`PluginUiSidePane`、`PluginUiFollowUpDialogHost`、`PluginUiModelContextChip`、`PluginUiLauncherItems` | 本仓 `plugin-ui/` 11 文件，只有 page plane（`pluginUiPageManager`），无任何宿主 UI 面 | 插件的 UI 只能在页面层跑，不能作为工具卡/侧栏 tab/上下文 chip 出现 |
+| **扩展日志面板 / 扩展 @ 提及 / 扩展权限节** | `extension-slots/`：`ExtensionLogsPane`、`useExtensionMentionGroups`、`ExtensionPermissionsSection`、`useFileViewerRouter` | 本仓有 `ExtensionViewPane`、`NavPrimarySlot`、`ComposerStatusSlot`，缺这四件 | 扩展排障无日志面板；扩展不能贡献 @ 提及；权限看不到 |
+| **session fleet 工具卡** | `ToolCallBlocks/session/`（`session.tsx` + `ToolDetailSection`） | CLI 侧 7 个工具契约齐备（`contracts/src/tools/session-fleet.ts`），UI 无卡片 → 落 `FallbackToolCallBlock` | `ListSessions`/`SendToSession`/`HandOffToSession` 等只能看到裸 JSON |
+| **Worktree 管理弹窗** | `project-sidebar/ManagedWorktreesDialog.tsx`（601 行：列表/移除/prune） | 只有创建面（`managed-worktrees/` 的创建行与分支选择），无列表与清理入口；`git.managedWorktree.dialog.prune` 文案键存在但**零消费者**。Agent 侧有 `ReapSessionWorktrees` 工具（`contracts/src/tools/session-worktree.ts:25`），但那是模型可调的、按天数的批量清理，不是用户可见的列表 | 用户无法在界面里看到有哪些 worktree、逐个移除或 prune |
+| **完成卡「保存 / 再次运行」** | `project-workflow/`（716 行）+ `WorkflowSavePopover`(260)/`WorkflowSaveFields`(251)/`workflowRunSave`(109) + 后端 `workflows/save` RPC（`shared/src/zcode-protocol/index.ts:4522`） | 都没有。注意区分：本仓有 `SaveWorkflow` **工具卡**（`renderers/save-workflow.tsx` + `SaveWorkflowPermissionBlock.tsx`，消费 `chat.toolCall.workflow.save.*`），那是模型调 SaveWorkflow 工具时的展示；上游完成卡那套用的是另一组键 `chat.toolCall.workflow.saveRun.*`（上游 33 个，本仓 **0** 个）。`workflows/save` 命令本仓不存在（精确 grep 无命中） | 跑完的工作流不能一键存成可复用定义（需模型再调一次 SaveWorkflow 工具），也不能按原实参重跑 |
+| **确认窗可调 run 设置** | `WorkflowAskSettingsLines`/`Parts`/`workflowAskSettings`（约 550 行）+ `permissionWorkflowSettings.ts` + CLI `adjustable_settings` | CLI 契约无 `adjustable_settings`/`model_bindings` 字段；UI 无对应块 | 确认窗里不能改子代理模型/并发数，只能整窗拒绝后让模型重来 |
+| **工作流时间线 hole/fill 可视化** | `timeline-holes.ts`(344) + `timeline-frames.ts`(240) + `WorkflowTimelineFills`(300) + `use-fill-growth`(78) + `WorkflowStreamChevrons`(110) + `WorkflowHoleParts`(101) + `app-shell/WorkflowRunFillFrames`(152) + `WorkflowRunHoleParts`(148) | 只有 `WorkflowRunHoleRow.tsx`（140 行只读行，挂在 `WorkflowRunSidePane.tsx:401`）；`TimelineStation`（`timeline-model.ts:86-106`）无 `hole`/`fill` 字段，`timeline-model.ts` 与 `WorkflowTimeline.tsx` 内 `hole`/`fill` 关键字**零命中**，无流轨 chevron，无补全生长动画。协议侧 `pendingHoles` 是有的（`shared/src/acode-protocol-v4/workflow-runs-holes.ts`） | 挖洞-填充在时间线上看不见：洞停在哪个站、补全后占了哪片区域都没有视觉 |
+| **side-pane 完整视图** | `side-pane-full-view/`（1166 行）：面板占满对话区、对话变第一个 tab、浮动输入窗 | `app-shell/AnimatedSidePanePanel.tsx:721` 有注释掉的「Expand Panel」按钮，注释原文即「相关逻辑已删除」 | 面板无法临时全屏；宽表格/长 diff 只能在窄面板里看 |
+| **多语言 ja-JP / ko-KR / ru-RU** | 上游 `Locale = "zh-CN" \| "en-US" \| "ja-JP" \| "ru-RU" \| "ko-KR"`，5 份词典 | 本仓 `Locale = "zh-CN" \| "en-US"`，2 份 | 只有中英两语 |
+
+### 9.2 上游死代码（不补）
+
+`components/ai-elements/{audio-player,inline-citation,jsx-preview}`、`components/ui/{carousel,radio-group,smooth-metric-value}`、
+`manual-claim-plan/*`、`MessageChangeSummaryPanel`、`TodoPanel`、`SidebarShortcutHint`、
+`ModelTrajectoryAssistantDetailCard`、`TaskSearchDialog`、`quickpick/QuickPickCommandDialog`、
+`feedback/` 的 6 个未挂载文件（`FeedbackProcessView`/`TicketDetail`/`feedbackProgress`/`feedbackTimeline`/`FeedbackSupplementComposer`/`feedbackScreenshotDraft`）、
+`lib/` 里 21 个全仓零引用文件（`patchDiffOptions`/`planModeTool`/`taskRestoreRuntime`/`contextCompactionRuntime` 等）。
+判定依据：导出名在全仓 `packages/` 内零引用（自身目录与 `contract.example.ts` 除外）。
+
+另有 `WindowsCaptionMenuButton.tsx`（312 行）：上游 `docs/windows-caption-help-menu.md` 明确记载
+2026-09 起「不再挂载」，全仓零引用；本仓同样没有 → 等价，不补。
+
+### 9.3 红线 / 前置缺失（不补）
+
+| 上游模块 | 规模 | 结论 |
+|---|---|---|
+| `components/marketing-touch/`(1457) + `cloud-content-dialog/`(1154) + `global-notice/`(245) + `sidebar-activity/`(23) | 2879 | D2/D4：领 token banner、运营弹窗、云内容；本仓零营销面 |
+| `highspeed/`(2965) + `v4/highspeed/` + `CodingPlanBillingDiscount.tsx`(331) | 3655 | D2：官方付费档位与折扣面 |
+| `rewards/`(383) + `web/share/` + `web/share-manage/` + `ConversationShare*`（root 3 + `conversation-share-interaction/` 13 文件） | 约 1.9k（share 部分） | D4：官方账号 / 分享云 |
+| `web-remote-control/`（本仓 `WebRemoteControlDialog` 是 Bot Channel 配置，语义不同）+ `remote-connection-flow/`(2850) + `remote/`(453) | 约 4.4k | D5：依赖仓外 relay；本仓手机远控走 replayable 浏览器链路 |
+| `data-sync/`(4151) + `workspace-config-catalog/`(233) + `settings-scope/`(775) + `web/.../sourceSettingsServicePortBridge` | 约 5.2k | 前置缺失：`sourceSettingsServiceStore`（设备设置源 attachment）本仓不存在 |
+| `voice-input/` | 1082 | D8：官方 ASR + 登录态 |
+| `preinstalled-tools/` | 464 | 前置缺失：无 utilityProcess 预装工具快照端口 |
+| `v4/telemetry/*`（7 文件）+ `lib/` 遥测族（19 文件）+ `onboarding/useOnboardingTelemetry` + `ToolCallBlocks/ToolPresentation` | 约 6.4k | D1：本仓零遥测代码（`grep -i telemetry packages/ui/src` 零命中） |
+| `request-security-edition/`(68) + `request-security.ts`(6) + `web/auth/` | 约 1k | 官方登录/请求签名面 |
+| `project-sidebar/{RemoteProjectPicker,RemoteProjectList,RemoteProjectMenu,RemoteConversationDisconnected,HomeOnlyWorkspaceRows,OfflineRemoteProjectRows}` | 约 600 | 本仓远端 workspace 是「已连接 tab」形态，连接状态由 workspace 行承载（B2 裁决）；远程断连无独立横幅是已知差异 |
+
+### 9.4 本仓领先（上游没有，保留）
+
+团队面板（`Team*` 11 文件 + `TeamSidePane*` 5 文件）、统一编排侧板（`OrchestrationSidePane` + `orchestrationPanelModel`）、
+composer 用量状态栏（`v4/composer/usage-bar/` 16 文件）、对话状态面板（`v4/conversation-status-panel/` 12 文件）、
+提示词润色（`usePromptPolish`/`PromptPolishButton`）、可视化沙箱（`lib/visualization*` + `VisualizationArtifactRow`）、
+页内查找（`find-in-page/`）、文件类型图标（`components/FileTypeIcon` + `fileTypeIconMap`）、
+工作区文件「保存副本」、选区批注、附件图片圈画、设置搜索、个性化分区、外观三轴。
+
+### 9.5 结论
+
+- **真正会让用户「觉得跟上游差很多」的**：欢迎页无可见窗控按钮（Windows/Linux，`Alt+F4` 与任务栏仍可用）、
+  桌面端原生媒体控件不跟随应用主题、中文紧贴 URL 不可点、归档管理页缺失（分组逻辑已移植但只被测试引用）、
+  worktree 无用户可见的列表/清理、完成卡不能保存/重跑工作流、工作流洞与补全在时间线上看不见、
+  side-pane 不能全屏、多语言只有两语。
+- 其余差异是上游死代码、D 组红线，或本仓产品模型（远端 tab 形态、无营销面、无遥测）决定的不补项。
+- 下一批若要动手，建议顺序：9.1 表前四项（`DesktopOverlayWindowControls` 10 行 + `nativeMediaControls.css` 11 行
+  + `markdownCjkBareUrl.ts` 196 行 + MCP 进度条需协议与 UI 两侧同改，前两项当天可完成）→
+  归档管理页 → worktree 弹窗 → 工作流保存/重跑 → 洞与补全可视化。

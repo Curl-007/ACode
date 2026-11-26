@@ -2,11 +2,13 @@
 // Modified by ACode:
 // - `zcodeTaskService` 语义的 Host 服务改为 ACode 的 `IProjectService`。
 // - 去掉 `useZCodeStoreWithDefault(hideProjectDeviceNames)`：ACode 无该偏好，设备名始终显示。
-// - 去掉 worktree 入口与 `setPendingSettingsSectionIntent("remoteDevices")` 的设备设置跳转
+// - 去掉 `setPendingSettingsSectionIntent("remoteDevices")` 的设备设置跳转
 //   （ACode 设置页无 remoteDevices 分区）。
+// - 恢复 worktree 入口（spec: packages/ui/specs/managed-worktrees-dialog.md）；入口是否出现
+//   由调用方按「本机项目 + 本地桌面 + Host 提供服务」决定。
 import { memo } from "react";
 import { shallow } from "zustand/shallow";
-import { Plug } from "lucide-react";
+import { FolderGit2, Plug } from "lucide-react";
 import type {
   IProjectService,
   IRemoteProjectService,
@@ -51,6 +53,8 @@ type Props = Pick<
   onEdit(value: { project: VirtualProject }): void;
   onViewFiles(project: VirtualProject, rootPath: string): Promise<void>;
   remoteActions(project: VirtualProject): ProjectRowAction[];
+  /** 缺省表示不显示「受管 worktree」入口（非桌面 / 远端项目 / Host 不提供服务）。 */
+  onOpenWorktrees?(project: VirtualProject): void;
 };
 
 // Bug 根因：任务活动每秒更新目录，父组件随之重建所有项目的菜单与回调，穿透内容层 memo。
@@ -67,6 +71,7 @@ export const ProjectSidebarNode = memo(
     onEdit,
     onViewFiles,
     remoteActions,
+    onOpenWorktrees,
     ...display
   }: Props) {
     const { intl } = useACodeIntl();
@@ -80,6 +85,17 @@ export const ProjectSidebarNode = memo(
         remoteHost={remoteHost}
         additionalActions={[
           ...remoteActions(project),
+          // worktree 只由本机 Host 管理；远程项目与手机远控不显示入口。
+          ...(onOpenWorktrees && !remoteHost && project.hostId === "local"
+            ? [
+                {
+                  id: "worktrees",
+                  label: msg("worktrees"),
+                  icon: FolderGit2,
+                  run: () => onOpenWorktrees(project),
+                },
+              ]
+            : []),
           ...(remoteHost && remoteHost.connectionStatus !== "online"
             ? [
                 {

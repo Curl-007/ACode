@@ -1,10 +1,12 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
 // Modified by ACode: 侧栏「项目」分区的项目层主体，从上游 `index.tsx` 的 projects 分支抽出
-// （400 行门禁 + 复用 ACode 现有 WorkspacePurposeSection 外壳）。去掉远端设备选择、
-// 受管 worktree 弹窗与手机远控入口（见 spec §7.1）。
+// （400 行门禁 + 复用 ACode 现有 WorkspacePurposeSection 外壳）。去掉远端设备选择与手机远控入口；
+// 受管 worktree 弹窗已恢复（spec: packages/ui/specs/managed-worktrees-dialog.md）。
 import { useCallback, useMemo, useState } from "react";
 import type { VirtualProject } from "@/project-sidebar/contract.js";
 import { buildRemoteHostWorkspaceIdentity } from "@/project-sidebar/contract.js";
+import { ManagedWorktreesDialog } from "@/managed-worktrees/ManagedWorktreesDialog.js";
+import { useManagedWorktreeService } from "@/managed-worktrees/useManagedWorktreeList.js";
 import { ProjectSidebarNode } from "@/project-sidebar/ProjectSidebarNode.js";
 import { ProjectTaskRows } from "@/project-sidebar/ProjectTaskRows.js";
 import { SortableProjects } from "@/project-sidebar/SortableProjects.js";
@@ -39,6 +41,8 @@ export interface ProjectSidebarProjectsBodyProps {
     workspaceRemoteSessionId?: string;
   }): void;
   onAddProject(): void;
+  /** 受管 worktree 只由本地桌面 Host 管理；非桌面不显示入口。 */
+  isDesktop?: boolean;
   expanded: boolean;
   onExpandedChange(open: boolean): void;
 }
@@ -50,6 +54,7 @@ export function ProjectSidebarProjectsBody({
   onReconnectRemoteWorkspace,
   onOpenFileManager,
   onAddProject,
+  isDesktop = false,
   expanded,
   onExpandedChange,
 }: ProjectSidebarProjectsBodyProps) {
@@ -73,6 +78,10 @@ export function ProjectSidebarProjectsBody({
   const { tree, pin } = useProjectPinIntent(authoritativeTree);
   const [editor, setEditor] = useState<{ project: VirtualProject | null } | null>(null);
   const [managing, setManaging] = useState(false);
+  const [worktreeProject, setWorktreeProject] = useState<VirtualProject | null>(null);
+  const managedWorktreeService = useManagedWorktreeService();
+  // 入口条件：本地桌面 + Host 提供服务；是否 Git 仓库交给弹窗空态表达。
+  const canManageWorktrees = Boolean(managedWorktreeService && isDesktop);
   const msg = (id: string) => intl.formatMessage({ id: `project.${id}` });
   const preferences = directory.preferences;
   const projects = preferences.sort(authoritativeTree.projects.filter((p) => !p.deleted));
@@ -145,6 +154,7 @@ export function ProjectSidebarProjectsBody({
       onEdit={setEditor}
       onViewFiles={openFiles}
       remoteActions={() => []}
+      onOpenWorktrees={canManageWorktrees ? setWorktreeProject : undefined}
     />
   );
   const localTasks = selectProjectRows(tree, { kind: "project", projectId: null }).filter(
@@ -262,6 +272,15 @@ export function ProjectSidebarProjectsBody({
           onSaved={async () => {
             await refresh();
           }}
+        />
+      ) : null}
+      {worktreeProject && managedWorktreeService ? (
+        <ManagedWorktreesDialog
+          key={projectKey(worktreeProject)}
+          project={worktreeProject}
+          service={managedWorktreeService}
+          onClose={() => setWorktreeProject(null)}
+          onOpenTask={onSelectTask}
         />
       ) : null}
     </ProjectTaskListContext.Provider>

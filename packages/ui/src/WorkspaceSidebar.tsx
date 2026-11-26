@@ -1212,6 +1212,7 @@ export const WorkspaceSidebar = memo(function WorkspaceSidebarComponent({
                                 onReconnectRemoteWorkspace={onReconnectRemoteWorkspace}
                                 onOpenFileManager={handleOpenWorkspaceFileTree}
                                 onAddProject={onOpenFolderFromWorkspaceMenu}
+                                isDesktop={isDesktop}
                               />
                             </ProjectDirectoryProvider>
                           ) : sectionId === "projects" ? (

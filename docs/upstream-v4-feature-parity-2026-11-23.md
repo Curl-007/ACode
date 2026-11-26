@@ -126,7 +126,9 @@ acode-cli 1258。之前记录的 services gitPostureGatewayWiring 1 例在全量
 design 插件缺 tier 且描述漂移，见 5167b3c0），以及本批自查引入的 design 插件两份宿主
 清单不一致（见 2519b1d5）。
 
-**2026-11-26 第二批门禁**：lint 0 errors / architecture new 0 / knip:gate 绿 / typecheck 通过。
-ledger inputs 有 2 项漂移（`packages/ui/package.json` 与 `pnpm-lock.yaml`，因新增
-`@modelcontextprotocol/ext-apps`、`@modelcontextprotocol/client`、`@floating-ui/dom` 依赖），
-**按既定纪律不提交本机 Windows 重生成产物，由 CI Linux 重生成**。
+**2026-11-26 第二批门禁**：lint 0 errors / architecture new 0 / knip:gate 绿 / typecheck 通过 /
+ledger inputs 全绿（2904 项，新增 3 项输入哈希已按 CRLF→LF 归一重算，与 CI 口径一致）；
+全量 `pnpm test` 全部 `fail 0`（acode-cli 3363、services 778、ui 1278、desktop 528、shared 529）。
+第二批新增测试 30 例：`extensionSessionControls`（11）、`botGroupOrchestration`（11）、
+`genUiHostPrimitives`（9）、`plugin-sandbox-execution-lease`（4）、`plugin-sandbox-register-relay`（6）
+—— 注：后两项 10 例计入 desktop，故 desktop 由 518 增至 528。

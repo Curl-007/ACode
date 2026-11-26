@@ -126,6 +126,8 @@ export async function sendHostCasCommandV4<T extends CommandType>(input: {
   sessionId: string;
   contextMessage: string;
   maxAttempts?: number;
+  /** 调用方身份；缺省为 Host 自己。扩展经此标记 `extension:<pluginId>`（§17.12）。 */
+  clientId?: string;
 }): Promise<CommandAck> {
   const maxAttempts = input.maxAttempts ?? 4;
   let baseRevision = 0;
@@ -137,6 +139,7 @@ export async function sendHostCasCommandV4<T extends CommandType>(input: {
         payload: input.payload,
         sessionId: input.sessionId,
         baseRevision,
+        ...(input.clientId ? { clientId: input.clientId } : {}),
       }),
     );
     if (ack.status === "stale") {

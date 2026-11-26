@@ -55,6 +55,7 @@ import type { IExtensionViewsService } from "#src/extensions/views/contract.js";
 import type { AppControlServiceHandle } from "#src/app-control/contract.js";
 import type { IACodeAgentService } from "#src/acode-agent/acodeAgent.js";
 import type { IModelSelectionService } from "#src/model-provider/providerFacadeServices.js";
+import type { IProjectService } from "#src/project/contract.js";
 
 export interface WindowHostExtensionsDeps {
   /** 读插件清单（静态表、settings.*）。 */
@@ -78,6 +79,8 @@ export interface WindowHostExtensionsDeps {
   taskRows?: import("#src/extensions/sessionListPump.js").ExtensionTaskRowsSource;
   /** 本机 source server id。 */
   localSourceServerId(): string | undefined;
+  /** B1-d 插件项目（§17.4）：createSession 不带 project 时放进这里。 */
+  projects?: Pick<IProjectService, "readProjects" | "saveProject">;
   postToMain(message: ExtensionWindowToMainMessage): void;
 }
 
@@ -146,10 +149,12 @@ export function createWindowHostExtensions(deps: WindowHostExtensionsDeps): Wind
       ...(deps.taskRows ? { taskRows: deps.taskRows } : {}),
       localSourceServerId: deps.localSourceServerId,
       currentGen: () => (connection ? connection.gen : null),
+      ...(deps.projects ? { projects: deps.projects } : {}),
       logger,
     },
     {
       table: () => table,
+      declarations: () => declarations,
       connection: () =>
         connection ? { gen: connection.gen, host: connection.host } : null,
     },

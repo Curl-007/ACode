@@ -451,7 +451,8 @@ modules:
     managed: true
     owner: desktop
     # session-control：B1-d 会话能力经 session-control 的 App facade 契约做客户端调用。
-    requires: [shared, extension-host-protocol, rpc, services, session-control]
+    # project / project-storage：§17.4 插件项目按目录在项目库里找或建（项目库是唯一事实源）。
+    requires: [shared, extension-host-protocol, rpc, services, session-control, project, project-storage]
     publicEntrypoints:
       - packages/services/src/extensions/index.ts
       - packages/services/src/extensions/contract.ts

@@ -158,8 +158,29 @@ Electron Main
     `packages/plugin-api/test/version.test.ts`（2 例）、
     `packages/services/test/extensionDraftRelay.test.ts`（5 例）、
     `packages/services/test/extensionWorkbenchCapabilities.test.ts`（5 例）。
-  - **仍未落**：`sessions.resolveInteraction`/`sessions.setPermissionMode` 仍显式
-    `unavailable`（要 CLI 的 pendingInteractions 回写通道）。
+  - **仍未落**：无（交互回写已于 2026-11-26 落地，见下）。
+
+## B1-d 交互回写与插件项目（2026-11-26 落地）
+
+- **插件项目**（`pluginProjects.ts`，§17.4）：`ensure(pluginId)` 按 `<dataPath>/workspace` 在项目库里找
+  本机未删除的项目（主目录优先），没有就 `saveProject` 新建；同一插件并发只建一次。`projectIds(pluginId)`
+  只读不建。项目库是唯一事实源，本模块不碰数据库。没有 `dataPath` 时 `ensure` 报 `unavailable`、
+  `projectIds` 为空集合（不为检查新建项目）。
+- **交互控制**（`sessionControls.ts`，§17.12）：`resolveInteraction` 先经 `reads.readInteractions` 取
+  当前快照，交互不在里面返回 `{status:"stale"}` 且**不发命令**；`permission` 的 `optionId` 必须是该交互
+  `options` 或 `fullAccessOption` 里的 id，否则 `invalid-input`；选 `fullAccess` 另要 `sessions.fullAccess`。
+  `setPermissionMode` 当前模式已是目标值返回 `{status:"unchanged"}`，否则发 CAS `switchCollaborationMode`。
+  两条命令都走扩展读连接作用域（`extension-host:<gen>:<pluginId>`，`web-remote-replayable`），
+  `clientId = extension:<pluginId>`，CLI 是唯一事实源、先到先得。
+- **完全访问三态**：静态表声明了 `sessions.fullAccess` → 看授权记录给 `granted`/`not-granted`；没声明
+  → `not-declared`。
+- **范围**：`controlScope` 与 `assertScope` 同一条规则（会话必须在调用方插件的项目里），订阅、回答、
+  切换三种操作共用。
+- **createSession**：不带 `project` 时放进插件项目；带 `mode` 时只能建在插件项目里，`yolo` 另要
+  `sessions.fullAccess`。
+- **ACode 适配**：`sendHostCasCommandV4` 增加可选 `clientId`，让扩展发起的 CAS 命令带自己的身份；
+  缺省仍是 Host 自己。
+- 验收：`packages/services/test/extensionSessionControls.test.ts`（11 例）。
 - B1-d 会话列表泵（2026-11-26 落地）：
   - `sessionListPump.ts`：有列表订阅者时才订阅 Window Host 控制器的任务投影，最后一个退订即退订。
     首帧整份 `snapshot`（`rev` 不变），之后每次投影回调把行映射成列表行 v1 并按行比较，

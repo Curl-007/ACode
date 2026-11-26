@@ -2610,6 +2610,11 @@ export function createLocalServices(options: {
         extensionsDataDir: resolveAppConfigDir(),
         // 列表行引用用的本机 source id：与项目存储的 host id 同源。
         localSourceServerId: () => options?.projectStorageHostId ?? "local",
+        // 插件项目（§17.4）：项目库是唯一事实源，createSession 不带 project 时放进插件项目。
+        // 项目服务在下方装配：惰性读取，避免装配顺序耦合。
+        get projects() {
+          return projectService;
+        },
         // 会话列表泵的来源（§17.5）：桥没给投影时列表订阅保持 unavailable。
         ...(options.extensionWindowBridge.taskRows
           ? { taskRows: options.extensionWindowBridge.taskRows }

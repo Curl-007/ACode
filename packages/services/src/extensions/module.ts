@@ -6,6 +6,14 @@
 // node:fs 只在 manifestReader（读 plugin.json），经 app 层异步 IO。
 export const extensionsModule = {
   id: "extensions",
-  requires: ["shared", "extension-host-protocol", "rpc", "services", "session-control"],
+  requires: [
+    "shared",
+    "extension-host-protocol",
+    "rpc",
+    "services",
+    "session-control",
+    "project",
+    "project-storage",
+  ],
   provides: ["extensions-service", "extension-views-service"],
 } as const;

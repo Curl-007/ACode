@@ -1,8 +1,7 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
 // Modified by ACode: brand rename；B1-d 会话能力处理函数。读/写都经 sessionsBackend
 // （与模型的会话控制工具同一份 facade）；订阅类能力与行分页经 sessionReads（连接镜像，
-// §17.5）。回答审批/切换模式要 CLI 的 pendingInteractions 回写通道，本批仍显式 unavailable——
-// 绝不用假事件或假成功占位。
+// §17.5）。回答审批/切换模式经 sessionControls（§17.12），走界面同一套 V4 命令。
 import type { AppSessionControl, AppTrustedContext } from "@acode/session-control/contracts";
 import {
   ExtensionError,
@@ -14,10 +13,13 @@ import {
 import type { CapabilityCallContext, CapabilitySubscription } from "#src/extensions/capabilityTypes.js";
 import type { SessionsBackend, SessionAuditDetails } from "#src/extensions/sessionsBackend.js";
 import type { SessionReads } from "#src/extensions/sessionReads.js";
+import type { SessionControls } from "#src/extensions/sessionControls.js";
+import type { PluginProjects } from "#src/extensions/pluginProjects.js";
+import { EXTENSION_FULL_ACCESS_MODE } from "@acode/shared/extension-host";
 
 /** 会话读连接缺席时，订阅类与行分页会话能力统一以 unavailable 结束（不伪造事件）。 */
 const PROJECTION_UNAVAILABLE = "session projections are not available in this build";
-/** 回答审批与切换权限模式要 CLI 的 pendingInteractions 回写通道；本批未接。 */
+/** 交互控制缺席时，回答审批与切换权限模式统一以 unavailable 结束（不伪造成功）。 */
 const INTERACTION_UNAVAILABLE = "interaction answers are not available in this build";
 
 /** 由 sessionsBackend 支撑的会话能力 id 闭集。 */
@@ -75,11 +77,16 @@ export function createSessionCapabilityHandlers(deps: {
   sessions: SessionsBackend;
   /** B1-d 会话读连接：列表泵、按会话共享的镜像与 readRows；缺席时显式 unavailable。 */
   reads?: SessionReads;
+  /** B1-d 交互控制（§17.12）：回答审批与切换权限模式；缺席时显式 unavailable。 */
+  controls?: SessionControls;
+  /** B1-d 插件项目（§17.4）：createSession 不带 project 时放进插件项目。 */
+  pluginProjects?: Pick<PluginProjects, "ensure" | "projectIds">;
 }): SessionCapabilityHandlers {
   const projectionUnavailable = () => {
     throw new ExtensionError("unavailable", PROJECTION_UNAVAILABLE);
   };
   const reads = deps.reads;
+  const controls = deps.controls;
   const interactionUnavailable = () => {
     throw new ExtensionError("unavailable", INTERACTION_UNAVAILABLE);
   };
@@ -125,11 +132,49 @@ export function createSessionCapabilityHandlers(deps: {
     "sessions.onDidChangeInteractions": reads
       ? reads.onDidChangeInteractions
       : projectionUnavailable,
-    "sessions.resolveInteraction": interactionUnavailable,
-    "sessions.setPermissionMode": interactionUnavailable,
-    "sessions.createSession": handler("sessions.createSession", (ctx, control, input) =>
-      control.createSession(ctx, input),
-    ),
+    "sessions.resolveInteraction": controls
+      ? (input: CapabilityInput<"sessions.resolveInteraction">, call: CapabilityCallContext) =>
+          controls.resolveInteraction(call, input)
+      : interactionUnavailable,
+    "sessions.setPermissionMode": controls
+      ? (input: CapabilityInput<"sessions.setPermissionMode">, call: CapabilityCallContext) =>
+          controls.setPermissionMode(call, input)
+      : interactionUnavailable,
+    // 不带 project 时先找（或新建）插件项目，再按带 project 的普通调用进 facade（§17.4）。
+    // 带 mode 时（§17.12）：只能建在插件项目里，完全访问另要 sessions.fullAccess。
+    "sessions.createSession": (
+      input: CapabilityInput<"sessions.createSession">,
+      call: CapabilityCallContext,
+    ) =>
+      deps.sessions.run(
+        call,
+        "sessions.createSession",
+        async (ctx, control) => {
+          if (input.mode === EXTENSION_FULL_ACCESS_MODE) controls?.assertFullAccess(call.pluginId);
+          if (input.mode && input.project) {
+            const allowed = await deps.pluginProjects?.projectIds(call.pluginId);
+            if (!allowed?.has(input.project.projectId))
+              throw new ExtensionError(
+                "forbidden",
+                "a permission mode can only be chosen for sessions in the plugin's project",
+              );
+          }
+          // 不带 project 时放进插件项目（§17.4）：没有插件项目后端就明确报 unavailable，
+          // 不退化成「随便找个工作区建会话」。
+          const project =
+            input.project ??
+            (deps.pluginProjects
+              ? await deps.pluginProjects.ensure(call.pluginId)
+              : (() => {
+                  throw new ExtensionError(
+                    "unavailable",
+                    "creating a session without a project is unavailable",
+                  );
+                })());
+          return control.createSession(ctx, { ...input, project });
+        },
+        input,
+      ),
     "sessions.forkSession": handler("sessions.forkSession", (ctx, control, input) =>
       control.forkSession(ctx, input),
     ),

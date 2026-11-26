@@ -52,6 +52,12 @@ export const hostCapabilitiesSchema = z.object({
    * 旧 Host 缺失等价于 false，客户端必须用 === true 判断后才发起预测。
    */
   inputPrediction: z.boolean().optional(),
+  /**
+   * 本 Host 在会话引用（conversationQuotes）上保留 `comment` 字段并把它交给模型
+   * （spec: apps/acode-cli/specs/conversation-selection-comment.md）。旧 Host 会静默剥掉
+   * comment，因此 UI 的「批注」入口必须用 `=== true` 判定后才显示；缺席 = false。
+   */
+  conversationQuoteComment: z.boolean().optional(),
 });
 export type HostCapabilities = z.infer<typeof hostCapabilitiesSchema>;
 
@@ -130,6 +136,11 @@ export function clientSupportsWorkflowRunDeltas(clientHello: ClientHello): boole
 
 export function hostSupportsInteractionAnswerRoster(capabilities: HostCapabilities): boolean {
   return capabilities.interactionAnswerRoster === true;
+}
+
+/** 本 Host 保留会话引用的 comment 并交给模型；缺席 = 旧 Host（UI 隐藏批注入口）。 */
+export function hostSupportsConversationQuoteComment(capabilities: HostCapabilities): boolean {
+  return capabilities.conversationQuoteComment === true;
 }
 
 export function hostSupportsPermissionCheckStatus(capabilities: HostCapabilities): boolean {

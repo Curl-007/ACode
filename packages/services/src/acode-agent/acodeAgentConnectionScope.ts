@@ -245,6 +245,11 @@ function createHello(context: ACodeAgentV4ConnectionContext): HelloMessage {
       // 手机远控输入预测：受 Host 开关控制；缺席/false 时客户端不得发起 inputPrediction。
       // 与 conversationInputPredictionV4 的转发门禁共用同一判定（spec remote-input-prediction.md §4）。
       inputPrediction: isRemoteInputPredictionEnabled(),
+      // 本 Host 保留会话引用的 comment 并把它交给模型（spec:
+      // apps/acode-cli/specs/conversation-selection-comment.md）。声明与发出面同批：
+      // v4 intent 的 conversationQuotes 已按带 comment 的 schema 校验并透传；
+      // UI 的「批注」入口用 hostSupportsConversationQuoteComment === true 判定。
+      conversationQuoteComment: true,
     },
     auth: {},
   };

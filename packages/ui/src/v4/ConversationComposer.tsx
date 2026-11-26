@@ -152,6 +152,7 @@ import { PptxElementReferenceChip } from "@/v4/composer/PptxElementReferenceChip
 import { useOpenPptxElementReference } from "@/v4/composer/useOpenPptxElementReference.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import { useConversationSelectionReferences } from "@/v4/composer/useConversationSelectionReferences.js";
+import { recordSentConversationSelections } from "@/lib/conversationSelectionAnnotations.js";
 import { ConversationBackgroundWorkTrigger } from "@/v4/composer/ConversationBackgroundWorkTrigger.js";
 import { V4ComposerCuaEntry } from "@/v4/composer/V4ComposerCuaEntry.js";
 import {
@@ -1356,13 +1357,17 @@ function ConversationComposerImpl({
         const sendResult = await onSendText(promptText, {
           submission,
           // 结构化引用随命令携带（specs/conversation-quote-context.md §5）。
-          // ACode 选区参考只有 text/path（sender/comment/agent 等字段随批注 UI 另立项）。
+          // comment 是批注 UI 写的作用域字段（conversation-selection-comment.md）；
+          // anchor 只给渲染层定位，绝不进发送载荷。
           ...(currentConversationSelections.length
             ? {
-                conversationQuotes: currentConversationSelections.map(({ text, path }) => ({
-                  text,
-                  ...(path ? { path } : {}),
-                })),
+                conversationQuotes: currentConversationSelections.map(
+                  ({ text, path, comment }) => ({
+                    text,
+                    ...(path ? { path } : {}),
+                    ...(comment ? { comment } : {}),
+                  }),
+                ),
               }
             : {}),
           ...(requestedDelivery ? { requestedDelivery } : {}),
@@ -1406,6 +1411,11 @@ function ConversationComposerImpl({
         currentPptxElementReferences.forEach((reference) =>
           removePptxElementReference(reference.id),
         );
+        // 批注随消息发出后转成正文里的灰色已发送标记（conversation-selection-comment.md）：
+        // 先把带锚点的引用记入已发送集合，再逐条从作用域移除。
+        if (sessionId) {
+          recordSentConversationSelections(sessionId, workspaceKey, currentConversationSelections);
+        }
         currentConversationSelections.forEach((reference) =>
           removeConversationSelectionReference(reference.id),
         );

@@ -9,6 +9,21 @@ export type ConversationSelectionContentType = "user" | "assistant" | "reasoning
 export interface ConversationSelectionText {
   text: string;
   path?: string;
+  /** 用户对这段选区的批注；只有「批注」动作写入（conversation-selection-comment.md）。 */
+  comment?: string;
+}
+
+/**
+ * 选区在来源行里的文字位置，只给正文内的注释标记定位用，不进入发送载荷。
+ * regionIndex 是行内第几个 `[data-conversation-selectable]` 区域，start/end 是该区域
+ * 文本节点拼接串里的字符偏移（左闭右开）。
+ */
+export interface ConversationSelectionTextAnchor {
+  regionIndex: number;
+  start: number;
+  end: number;
+  /** 描述时 Range.toString() 去空白后的文字；还原时用同一口径校验，对不上不画标记。 */
+  rangeText?: string;
 }
 
 export interface MessageSelectionReference extends ConversationSelectionText {
@@ -16,6 +31,8 @@ export interface MessageSelectionReference extends ConversationSelectionText {
   sourceSessionId: string;
   sourceRowId: number;
   contentType: ConversationSelectionContentType;
+  /** 仅渲染层使用的定位信息；缺失（旧引用、无法定位）时正文不画标记，chip 照常。 */
+  anchor?: ConversationSelectionTextAnchor;
 }
 
 export interface MarkdownSelectionReference extends ConversationSelectionText {
@@ -44,7 +61,7 @@ interface ConversationSelectionAddEventDetail {
 }
 
 export type ConversationSelectionLimitReason = "count" | "single" | "total";
-type ConversationSelectionAppendResult =
+export type ConversationSelectionAppendResult =
   | {
       ok: true;
       references: readonly ConversationSelectionReference[];
@@ -56,8 +73,34 @@ const ADD_EVENT = "acode:conversation-selection-add";
 const USER_SELECT_BLOCK_PATTERN = /(?:\n\n)?# userselect:\n```userselect\n([\s\S]*?)\n```\s*$/;
 const LEGACY_BLOCK_PATTERN =
   /(?:\n\n)?# Conversation selections:\n```acode-conversation-selections\n([\s\S]*?)\n```\s*$/;
+// 空快照必须是同一个引用：useSyncExternalStore 的 getSnapshot 每次返回新数组会无限重渲染。
+const EMPTY_REFERENCES: readonly ConversationSelectionReference[] = [];
 const referencesByScope = new Map<string, readonly ConversationSelectionReference[]>();
 const limitReasonByScope = new Map<string, ConversationSelectionLimitReason>();
+// 批注面（conversation-selection-comment.md）：composer chip、正文标记、列表都要对同一份
+// 作用域数据保持同步，由这里统一广播。
+const scopeListeners = new Set<() => void>();
+
+function notifyScopeListeners(): void {
+  // setConversationSelectionReferenceScope 会在 React setState updater（渲染阶段）里被调用；
+  // 同步通知订阅者会在渲染别的组件时触发它们的更新，必须推迟到微任务。
+  queueMicrotask(() => {
+    for (const listener of scopeListeners) listener();
+  });
+}
+
+/** 订阅任一引用作用域的变化（chip 删除、正文标记编辑/删除、发送清空都会触发）。 */
+export function subscribeConversationSelectionReferenceScopes(listener: () => void): () => void {
+  scopeListeners.add(listener);
+  return () => {
+    scopeListeners.delete(listener);
+  };
+}
+
+/** 内部：批注模块写自己的附带状态（如「已发送」集合）后要求订阅者刷新，与 set 同款微任务通知。 */
+export function notifyConversationSelectionScopes(): void {
+  notifyScopeListeners();
+}
 
 function referenceScopeKey(sessionId: string | null, workspaceKey: string): string {
   return `${workspaceKey}\0${sessionId ?? "__draft__"}`;
@@ -67,7 +110,7 @@ export function getConversationSelectionReferenceScope(
   sessionId: string | null,
   workspaceKey: string,
 ): readonly ConversationSelectionReference[] {
-  return referencesByScope.get(referenceScopeKey(sessionId, workspaceKey)) ?? [];
+  return referencesByScope.get(referenceScopeKey(sessionId, workspaceKey)) ?? EMPTY_REFERENCES;
 }
 
 export function setConversationSelectionReferenceScope(
@@ -79,6 +122,7 @@ export function setConversationSelectionReferenceScope(
   if (references.length > 0) referencesByScope.set(key, references);
   else referencesByScope.delete(key);
   limitReasonByScope.delete(key);
+  notifyScopeListeners();
 }
 
 export function getConversationSelectionReferenceLimitReason(
@@ -94,6 +138,7 @@ export function clearConversationSelectionReferenceScope(
 ): void {
   referencesByScope.delete(referenceScopeKey(sessionId, workspaceKey));
   limitReasonByScope.delete(referenceScopeKey(sessionId, workspaceKey));
+  notifyScopeListeners();
 }
 
 export function clearConversationSelectionReferenceLimitReason(
@@ -121,7 +166,7 @@ function getConversationSelectionDedupeKey(reference: ConversationSelectionRefer
   ].join("\0");
 }
 
-function appendConversationSelectionReference(
+export function appendConversationSelectionReference(
   current: readonly ConversationSelectionReference[],
   reference: ConversationSelectionReference,
 ): ConversationSelectionAppendResult {
@@ -129,8 +174,20 @@ function appendConversationSelectionReference(
     return { ok: false, reason: "single" };
   }
   const key = getConversationSelectionDedupeKey(reference);
-  if (current.some((item) => getConversationSelectionDedupeKey(item) === key)) {
-    return { ok: true, references: current, duplicate: true };
+  const existingIndex = current.findIndex(
+    (item) => getConversationSelectionDedupeKey(item) === key,
+  );
+  if (existingIndex >= 0) {
+    // 对已引用的同一段再次写批注时更新原条目，不能被去重静默吞掉；
+    // 不带批注的重复引用不覆盖已有批注（上游同款语义）。
+    const existing = current[existingIndex];
+    if (!reference.comment || !existing || existing.comment === reference.comment) {
+      return { ok: true, references: current, duplicate: true };
+    }
+    const references = current.map((item, index) =>
+      index === existingIndex ? { ...item, comment: reference.comment } : item,
+    );
+    return { ok: true, references, duplicate: true };
   }
   if (current.length >= CONVERSATION_SELECTION_MAX_COUNT) {
     return { ok: false, reason: "count" };

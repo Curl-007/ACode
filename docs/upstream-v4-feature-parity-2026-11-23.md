@@ -157,7 +157,7 @@ desktop 528、server 122、web 41。新增测试 8 例：`genUiVisualizeCard` +2
 
 | 上游模块 | 规模 | 用途 | ACode 现状与证据 | 处置 |
 |---|---|---|---|---|
-| `selection-comment/` | 11 文件 1.2k（`textAnchor.ts` 503） | 选区批注浮层、正文编号标记 | A3 已落 `comment` 字段与模型指引（`conversationSelection.ts`），`conversation-quote-context.md`:104 明确「批注 UI 另立项」；`v4/ConversationSelectionTooltip.tsx`（144 行）只有「加入当前任务 / 侧聊提问」两动作 | 已立项未落（A3 显式延后项，见 §7） |
+| `selection-comment/` | 11 文件 1.2k（`textAnchor.ts` 503） | 选区批注浮层、正文编号标记 | **✅ 已移植（2026-11-26）**：`ui/src/selection-comment/`（锚点/编号/编辑器/标记/动作，KaTeX 分支不搬）+ `lib/conversationSelectionAnnotations.ts`（作用域写操作）+ `v4/selectionAnchoredPosition.ts`（共用定位）+ 能力位 `conversationQuoteComment`（v4 hello）+ tooltip 第三动作 + 发送载荷带 comment + 已发送标记；13 例新测试；spec `conversation-selection-comment.md` | ✅ 已落 |
 | `file-menu/` | 14 文件 917 | 文件系统关联应用列表 + 保存副本 | 关联应用族等价面已有：`lib/openWithEditors.ts`、`WorkspaceEditorButtonGroup`、`OpenSplitButton`、platform `ApplicationIcon`/`OpenInEditor*`。「保存副本」**已移植（2026-11-26）**：文件树行上下文菜单 `WorkspaceFileTreeSaveCopyItem`（读前读后 stat 核对、50 MiB 上限、远端经 Host 读字节），spec 见 `packages/ui/specs/workspace-file-save-copy.md`，6 例单测 | ✅ 等价 + 保存副本已落 |
 | `settings-search/` | 9 文件 652（含 `pinyin-pro` 依赖） | 设置项模糊搜索 + 行定位高亮 | 无设置搜索；`SettingsPage.tsx` 1347 行正处 god-component 棘轮上限，行定位需逐行挂稳定 id | ⛔ 结构阻塞（与 B2-e 同因），需先拆 SettingsPage |
 | `image-preview-editor/` | 11 文件 1.4k | 附件图片裁剪/标注后写回 composer | `ChatMediaAttachmentPreviewDialog.tsx` 只做只读预览，无 transform/标注/PNG 导出 | ⛔ 前置缺失（附件编辑管线） |
@@ -174,19 +174,17 @@ desktop 528、server 122、web 41。新增测试 8 例：`genUiVisualizeCard` +2
 | `data-sync` 之外的 `remote/`、`remote-connection-flow/` | 目录 | 远端项目连接流程 | 归 B2-b 处置（ACode 远端是「已连接 tab」，连接状态由既有 workspace 行承载） | 见 B2 spec §7.0 |
 | `web-remote-control/*`、`ConversationShare*`、`request-security*`、`rewards/`、`marketing-touch*`、`highspeed/` | 目录 | 官方账号/分享/推送/付费运营面 | — | ⛔ D 组 |
 
-结论：模块级扫描的后处置——「保存副本」已移植（§6 `file-menu` 行）；选区批注 UI 前置已具备、
-待立项（§7 第 1 项）；其余为前置缺失（语音/设备设置源/预装工具/附件编辑管线/设置页拆分）、
+结论：模块级扫描的后处置——「保存副本」与选区批注 UI 均已移植（§6 `file-menu` /
+`selection-comment` 行）；其余为前置缺失（语音/设备设置源/预装工具/附件编辑管线/设置页拆分）、
 已有等价面、上游死代码或 D 组红线。
 
 ## 7. 净缺口立项建议（2026-11-26）
 
-1. **选区批注 UI**（`selection-comment`）：数据模型已落，缺浮层/编辑/正文标记；
-   **spec 已立项（2026-11-26）**：`apps/acode-cli/specs/conversation-selection-comment.md`
-   （含能力门 `conversationQuoteComment`、作用域存储扩展、锚点还原与验收场景），实现待排期。
-2. **设置搜索**（`settings-search`）：前置是 `SettingsPage.tsx` 拆分（棘轮上限 1347）。
-3. **附件图片编辑**（`image-preview-editor`）：前置是 composer 附件入队管线上的编辑目标注册。
-4. **语音输入**（`voice-input`）：前置是语音识别平台端口（desktop main + Web）。
+1. **设置搜索**（`settings-search`）：前置是 `SettingsPage.tsx` 拆分（棘轮上限 1347）。
+2. **附件图片编辑**（`image-preview-editor`）：前置是 composer 附件入队管线上的编辑目标注册。
+3. **语音输入**（`voice-input`）：前置是语音识别平台端口（desktop main + Web）。
 
-第 1 项为纯 UI 增量、不触协议；2–4 需要先补前置。D 组与上游死代码不在此列。
+三项都需要先补前置。D 组与上游死代码不在此列。
 
-**已闭环**：文件「保存副本」（原 §7 第 2 项）已于 2026-11-26 落地，见 §6 `file-menu` 行。
+**已闭环**：文件「保存副本」（原 §7 第 2 项）与选区批注 UI（原 §7 第 1 项）均已于
+2026-11-26 落地，见 §6 `file-menu` 与 `selection-comment` 行。

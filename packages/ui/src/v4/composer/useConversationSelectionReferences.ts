@@ -6,6 +6,7 @@ import {
   getConversationSelectionAddEventName,
   isConversationSelectionAddEvent,
   setConversationSelectionReferenceScope,
+  subscribeConversationSelectionReferenceScopes,
   type ConversationSelectionLimitReason,
   type ConversationSelectionReference,
 } from "@/lib/conversationSelectionReference.js";
@@ -44,6 +45,21 @@ export function useConversationSelectionReferences(options: {
         return next;
       });
     },
+    [options.sessionId, options.workspaceKey],
+  );
+
+  // 正文批注层（conversation-selection-comment.md）与 composer chip 读写同一份作用域：
+  // 编辑/删除批注走 storage 写路径，这里必须跟着订阅刷新，否则 chip 显示旧评论。
+  useEffect(
+    () =>
+      subscribeConversationSelectionReferenceScopes(() => {
+        setReferencesState(
+          getConversationSelectionReferenceScope(options.sessionId, options.workspaceKey),
+        );
+        setLimitReason(
+          getConversationSelectionReferenceLimitReason(options.sessionId, options.workspaceKey),
+        );
+      }),
     [options.sessionId, options.workspaceKey],
   );
 

@@ -1128,5 +1128,40 @@
       "packages/ui/src/workspace-file-tree/saveFileCopy.ts",
       "packages/ui/src/workspace-file-tree/WorkspaceFileTreeSaveCopyItem.tsx"
     ]
+  },
+  {
+    "id": "ZCode conversation selection comment UI",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). ui/src/selection-comment 全文移植（锚点描述/还原、行矩形、编号气泡、批注编辑器、正文标记、删除撤销），KaTeX 公式分支不搬（ACode 不渲染 KaTeX），代码块 Shadow DOM 分支保留；作用域写操作按 400 行门禁拆到 lib/conversationSelectionAnnotations.ts；定位 hook 抽到 v4/selectionAnchoredPosition.ts；能力门改查 v4 hello capabilities.conversationQuoteComment；tooltip 在 ACode 既有实现上加第三动作，不搬上游 521 行版本。测试由 vitest 改写成 node:test。Spec: apps/acode-cli/specs/conversation-selection-comment.md.",
+    "roots": [
+      "packages/ui/src/selection-comment/textAnchor.ts",
+      "packages/ui/src/selection-comment/selectionText.ts",
+      "packages/ui/src/selection-comment/AnnotationNumber.tsx",
+      "packages/ui/src/selection-comment/SelectionCommentEditor.tsx",
+      "packages/ui/src/selection-comment/ConversationAnnotationMarks.tsx",
+      "packages/ui/src/selection-comment/annotationActions.ts",
+      "packages/ui/src/selection-comment/useSelectionCommentSupport.ts",
+      "packages/ui/src/lib/conversationSelectionAnnotations.ts",
+      "packages/ui/src/v4/selectionAnchoredPosition.ts",
+      "packages/ui/test/conversationSelectionAnnotations.test.ts",
+      "packages/ui/test/selectionCommentAnchors.test.ts"
+    ],
+    "scope": "正文批注的锚点、标记、编辑器与作用域动作。ConversationAnnotationLayer.tsx 是 ACode 自己的挂载组合（订阅作用域 + 渲染标记/编辑器），不归因上游；ConversationSelectionTooltip 只新增第三动作与冻结逻辑。",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/selection-comment/textAnchor.ts",
+      "packages/ui/src/selection-comment/selectionText.ts",
+      "packages/ui/src/selection-comment/AnnotationNumber.tsx",
+      "packages/ui/src/selection-comment/SelectionCommentEditor.tsx",
+      "packages/ui/src/selection-comment/ConversationAnnotationMarks.tsx",
+      "packages/ui/src/selection-comment/annotationActions.ts",
+      "packages/ui/src/selection-comment/useSelectionCommentSupport.ts",
+      "packages/ui/src/lib/conversationSelectionAnnotations.ts",
+      "packages/ui/src/v4/selectionAnchoredPosition.ts"
+    ]
   }
 ]

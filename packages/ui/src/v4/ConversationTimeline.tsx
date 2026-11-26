@@ -94,6 +94,7 @@ import { useConversationTimelineFind } from "@/v4/useConversationTimelineFind.js
 import { useConversationFindInPageProvider } from "@/v4/useConversationFindInPageProvider.js";
 import { FIND_SCOPE_EXCLUDE_ATTRIBUTE } from "@/find-in-page/findInPageDomSearch.js";
 import { ConversationSelectionTooltip } from "@/v4/ConversationSelectionTooltip.js";
+import { ConversationAnnotationLayer } from "@/selection-comment/ConversationAnnotationLayer.js";
 import type { ConversationSelectionReference } from "@/lib/conversationSelectionReference.js";
 
 // memo 组件参数中的 `pendingGuides = []` 会在每次调用时创建新引用，
@@ -1621,10 +1622,23 @@ function ConversationTimelineImpl({
           rootRef={scrollRef}
           rows={rows}
           sourceSessionId={sessionKey}
+          workspacePath={rowContext.workspacePath}
+          workspaceIdentity={rowContext.workspaceIdentity}
+          sessionId={rowContext.sessionId ?? null}
           enabled={selectionActions.enabled}
           sideActionDisabled={selectionActions.sideActionDisabled}
           onAddToCurrentTask={selectionActions.onAddToCurrentTask}
           onAskInSideChat={selectionActions.onAskInSideChat}
+        />
+      ) : null}
+      {selectionActions?.enabled ? (
+        // 正文批注标记与编辑浮层（conversation-selection-comment.md）：订阅 composer 作用域，
+        // 标记以锚点覆盖层画在消息层上，不改行渲染。
+        <ConversationAnnotationLayer
+          sessionId={rowContext.sessionId ?? null}
+          workspacePath={rowContext.workspacePath}
+          workspaceIdentity={rowContext.workspaceIdentity}
+          rootRef={scrollRef}
         />
       ) : null}
       <ConversationScrollMemoryScopeCapture

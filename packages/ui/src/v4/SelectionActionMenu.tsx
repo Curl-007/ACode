@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/components/lib/utils.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
+import { useSelectionAnchoredPosition } from "@/v4/selectionAnchoredPosition.js";
 
 // 问题原因：Markdown 曾复制一份固定宽度的竖排菜单，与对话流逐渐分叉。
 // 两处只传选区位置与动作，共用展示和尺寸测量，避免再次出现样式差异。
@@ -14,6 +15,7 @@ export function SelectionActionMenu({
   sideDisabledTitle,
   onAddToCurrentTask,
   onAskInSideChat,
+  onComment,
 }: {
   center: number;
   top: number;
@@ -23,23 +25,15 @@ export function SelectionActionMenu({
   sideDisabledTitle?: string;
   onAddToCurrentTask: () => void;
   onAskInSideChat: () => void;
+  /**
+   * 提供时显示「批注」并取代「添加到当前任务」：批注的评论可选，留空即等于原来的添加原文。
+   * 不提供（旧 Host 未声明 conversationQuoteComment）时继续显示「添加到当前任务」。
+   */
+  onComment?: () => void;
 }) {
   const { intl, locale } = useACodeIntl();
   const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const menu = ref.current;
-    if (!menu) return;
-    const position = () => {
-      const rect = menu.getBoundingClientRect();
-      menu.style.left = `${Math.max(12, Math.min(window.innerWidth - rect.width - 12, center - rect.width / 2))}px`;
-      const preferredTop = top - rect.height - 8 >= 12 ? top - rect.height - 8 : bottom + 8;
-      menu.style.top = `${Math.max(12, Math.min(window.innerHeight - rect.height - 12, preferredTop))}px`;
-    };
-    position();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(position);
-    observer?.observe(menu);
-    return () => observer?.disconnect();
-  }, [center, top, bottom, singleLimit, locale]);
+  useSelectionAnchoredPosition(ref, { center, top, bottom }, `${String(singleLimit)}:${locale}`);
   return createPortal(
     <div
       ref={ref}
@@ -60,14 +54,25 @@ export function SelectionActionMenu({
         </div>
       ) : (
         <>
-          <button
-            type="button"
-            data-conversation-selection-action="add-to-task"
-            className="min-w-0 px-2.5 py-1.5 hover:bg-menu-hover"
-            onClick={onAddToCurrentTask}
-          >
-            {intl.formatMessage({ id: "chat.selections.addToTask" })}
-          </button>
+          {onComment ? (
+            <button
+              type="button"
+              data-conversation-selection-action="comment"
+              className="min-w-0 px-2.5 py-1.5 hover:bg-menu-hover"
+              onClick={onComment}
+            >
+              {intl.formatMessage({ id: "chat.selections.comment" })}
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-conversation-selection-action="add-to-task"
+              className="min-w-0 px-2.5 py-1.5 hover:bg-menu-hover"
+              onClick={onAddToCurrentTask}
+            >
+              {intl.formatMessage({ id: "chat.selections.addToTask" })}
+            </button>
+          )}
           <div className="w-px shrink-0 bg-border" />
           <button
             type="button"

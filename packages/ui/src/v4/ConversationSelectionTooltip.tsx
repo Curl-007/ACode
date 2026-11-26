@@ -1,24 +1,44 @@
 import { SelectionActionMenu } from "@/v4/SelectionActionMenu.js";
 import { useTextSelection } from "@/hooks/useTextSelection.js";
-import { useCallback, useRef, type RefObject } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
 import type { ConversationRow } from "@acode/shared/acode-protocol-v4";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
 import {
   createConversationSelectionReference,
+  getConversationSelectionReferenceScope,
+  dispatchConversationSelectionAdd,
   type ConversationSelectionContentType,
   type ConversationSelectionReference,
+  type ConversationSelectionTextAnchor,
 } from "@/lib/conversationSelectionReference.js";
 import {
   guardConversationSelectionCandidate,
   hasExcludedConversationSelectionEndpoint,
 } from "@/lib/conversationSelectionGuard.js";
+import { describeSelectionTextAnchor } from "@/selection-comment/textAnchor.js";
+import { readSelectionText } from "@/selection-comment/selectionText.js";
+import { SelectionCommentEditor } from "@/selection-comment/SelectionCommentEditor.js";
+import { useSelectionCommentSupport } from "@/selection-comment/useSelectionCommentSupport.js";
 
 interface TooltipState {
   center: number;
   bottom: number;
   top: number;
   reference?: ConversationSelectionReference;
+  /** 批注要的冻结原文与文字锚点：必须在选区还活着时算好，打开浮层后选区会被折叠。 */
+  commentText?: string;
+  commentAnchor?: ConversationSelectionTextAnchor;
   error?: "single";
+}
+
+interface CommentDraft {
+  reference: ConversationSelectionReference;
+  text: string;
+  anchor?: ConversationSelectionTextAnchor;
+  number: number;
+  center: number;
+  top: number;
+  bottom: number;
 }
 
 const SELECTABLE_SELECTOR = "[data-conversation-selectable]";
@@ -40,6 +60,9 @@ export function ConversationSelectionTooltip({
   rootRef,
   rows,
   sourceSessionId,
+  workspacePath,
+  workspaceIdentity,
+  sessionId,
   enabled,
   sideActionDisabled,
   onAddToCurrentTask,
@@ -48,6 +71,10 @@ export function ConversationSelectionTooltip({
   rootRef: RefObject<HTMLDivElement | null>;
   rows: readonly ConversationRow[];
   sourceSessionId: string;
+  workspacePath: string;
+  workspaceIdentity?: string;
+  /** 真实会话 id；草稿为 null（批注作用域按 null 记草稿键）。 */
+  sessionId: string | null;
   enabled: boolean;
   sideActionDisabled?: boolean;
   onAddToCurrentTask: (reference: ConversationSelectionReference) => void;
@@ -105,8 +132,12 @@ export function ConversationSelectionTooltip({
     if (guardResult === "single-limit") {
       return { ...position, error: "single" };
     }
+    // 批注动作要用的冻结原文与锚点在这里算好：菜单点击后选区可能已被折叠。
+    const commentAnchor = describeSelectionTextAnchor(range, startRow);
     return {
       ...position,
+      ...(commentAnchor ? { commentAnchor } : {}),
+      commentText: readSelectionText(selection, range),
       reference: createConversationSelectionReference({
         sourceSessionId,
         sourceRowId: rowId,
@@ -121,7 +152,61 @@ export function ConversationSelectionTooltip({
     inspect: inspectSelection,
     scopeKey: sourceSessionId,
   });
+  const workspaceKey = workspaceIdentity?.trim() || workspacePath;
+  const commentSupported = useSelectionCommentSupport(workspacePath, workspaceIdentity, enabled);
+  const [draft, setDraft] = useState<CommentDraft | null>(null);
+  const [draftError, setDraftError] = useState<string | null>(null);
 
+  const startComment = useCallback(() => {
+    if (!state?.reference) return;
+    setDraftError(null);
+    setDraft({
+      reference: state.reference,
+      text: state.commentText ?? state.reference.text,
+      ...(state.commentAnchor ? { anchor: state.commentAnchor } : {}),
+      number: getConversationSelectionReferenceScope(sessionId, workspaceKey).length + 1,
+      center: state.center,
+      top: state.top,
+      bottom: state.bottom,
+    });
+    close();
+  }, [close, sessionId, state, workspaceKey]);
+
+  if (draft) {
+    return (
+      <SelectionCommentEditor
+        mode="add"
+        number={draft.number}
+        center={draft.center}
+        top={draft.top}
+        bottom={draft.bottom}
+        error={draftError}
+        onSave={(comment) => {
+          // tooltip 只处理消息行（contentTypeForRow 不产出 markdown），这里防御性收窄。
+          if (draft.reference.contentType === "markdown") return false;
+          const result = dispatchConversationSelectionAdd({
+            targetSessionId: sessionId,
+            workspaceKey,
+            reference: createConversationSelectionReference({
+              sourceSessionId: draft.reference.sourceSessionId,
+              sourceRowId: draft.reference.sourceRowId,
+              contentType: draft.reference.contentType,
+              text: draft.text,
+              ...(draft.anchor ? { anchor: draft.anchor } : {}),
+              ...(comment ? { comment } : {}),
+            }),
+          });
+          if (!result.ok) {
+            setDraftError(intl.formatMessage({ id: `chat.selections.limit.${result.reason}` }));
+            return false;
+          }
+          setDraft(null);
+          return true;
+        }}
+        onCancel={() => setDraft(null)}
+      />
+    );
+  }
   if (!state) return null;
   return (
     <SelectionActionMenu
@@ -139,6 +224,7 @@ export function ConversationSelectionTooltip({
         if (state.reference) onAskInSideChat(state.reference);
         close();
       }}
+      {...(commentSupported ? { onComment: startComment } : {})}
     />
   );
 }

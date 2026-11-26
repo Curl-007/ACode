@@ -1213,5 +1213,28 @@
       "packages/ui/src/image-preview-editor/useImageEditor.ts",
       "packages/ui/src/image-preview-editor/ImagePreviewSurface.tsx"
     ]
+  },
+  {
+    "id": "ZCode settings personalization",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). 上游 ui/src/settings/PersonalizationSection.tsx（307 行）与 services 的 getUserInstructions/saveUserInstructions 移植：唯一事实源改为 ACode 的 ~/.acode/AGENTS.md（与 CLI adapters 读取面一致），写入改用本仓 atomicWritePrivateTextFile（0600 原子写），服务面收窄到 ACode ISettingService。草稿模块级 store 与 generation/loadRequestId 双层失效边界逐字保留。测试由 vitest 改写成 node:test。Spec: packages/ui/specs/settings-personalization.md.",
+    "roots": [
+      "packages/ui/src/settings/PersonalizationSection.tsx",
+      "packages/services/src/setting/userInstructions.ts",
+      "packages/shared/src/userInstructions.ts",
+      "packages/ui/test/personalizationSection.test.ts",
+      "packages/services/test/userInstructions.test.ts"
+    ],
+    "scope": "个性化分区编辑器、服务层读写实现与共享上限常量。setting.ts / settingService.ts 的接线改动与 UI 分区注册属 ACode 适配，不单独归因。",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/settings/PersonalizationSection.tsx",
+      "packages/services/src/setting/userInstructions.ts",
+      "packages/shared/src/userInstructions.ts"
+    ]
   }
 ]

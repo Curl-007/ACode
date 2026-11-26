@@ -44,6 +44,14 @@ export interface ToolCallProgressPayload {
   toolCallId: ToolCallId;
   toolName?: string;
   elapsedMs?: number;
+  /**
+   * MCP `notifications/progress` 的原样转发（spec: apps/acode-cli/specs/mcp-tool-progress.md）。
+   * `progress` 是当前值、`total` 是服务端给的上限（可能缺）、`message` 是服务端的进度文案。
+   * 与下面的 Bash 输出进度字段互斥：一次事件只会带其中一组。
+   */
+  progress?: number;
+  total?: number;
+  message?: string;
   pid?: number;
   stdoutBytes?: number;
   stderrBytes?: number;

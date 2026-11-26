@@ -821,6 +821,7 @@ class NodeMcpAdapter implements McpPort {
         request,
         remainingMcpDeadlineMs(deadline, timeoutMessage),
         options.signal,
+        options.onProgress,
       );
     } catch (error) {
       // 连接建立后 token 过期、被撤销或 scope 不足时，
@@ -836,6 +837,7 @@ class NodeMcpAdapter implements McpPort {
           timeoutMessage,
           trigger,
           ...(options.signal ? { signal: options.signal } : {}),
+          ...(options.onProgress ? { onProgress: options.onProgress } : {}),
         });
       }
       // 防 onclose 尚未派发的竞态：SDK 在 transport 已断时抛裸 "Not connected"。
@@ -879,6 +881,7 @@ class NodeMcpAdapter implements McpPort {
         request,
         remainingMcpDeadlineMs(deadline, timeoutMessage),
         options.signal,
+        options.onProgress,
       );
     }
   }
@@ -1029,6 +1032,7 @@ class NodeMcpAdapter implements McpPort {
     request: McpCallToolRequest,
     timeoutMs: number,
     signal: AbortSignal | undefined,
+    onProgress: McpCallToolOptions["onProgress"],
   ): Promise<McpToolCallResult> {
     // 工具调用此前完全无日志：超时时既看不到预算是多少，也无法区分"服务端慢"与
     // "客户端预算太小"。这里记录预算与耗时，但只记参数的 key（值可能是用户输入）。
@@ -1059,7 +1063,21 @@ class NodeMcpAdapter implements McpPort {
         {
           signal,
           timeout: timeoutMs,
+          // 进度通知重置超时：长任务只要持续上报就不会被 timeoutMs 打断；
+          // 总时长由工具级 _meta.timeoutMs 约束（spec: apps/acode-cli/specs/mcp-tool-progress.md）。
           resetTimeoutOnProgress: true,
+          ...(onProgress
+            ? {
+                onprogress: (notification: { progress: number; total?: number; message?: string }) =>
+                  onProgress({
+                    progress: notification.progress,
+                    ...(notification.total !== undefined ? { total: notification.total } : {}),
+                    ...(notification.message !== undefined
+                      ? { message: notification.message }
+                      : {}),
+                  }),
+              }
+            : {}),
         },
       );
 
@@ -1421,6 +1439,7 @@ class NodeMcpAdapter implements McpPort {
   private async recoverToolCallAuthorization(input: {
     deadline: McpDeadline;
     error: unknown;
+    onProgress?: McpCallToolOptions["onProgress"];
     record: McpServerRecord;
     request: McpCallToolRequest;
     signal?: AbortSignal;
@@ -1465,6 +1484,7 @@ class NodeMcpAdapter implements McpPort {
       request,
       remainingMcpDeadlineMs(input.deadline, input.timeoutMessage),
       input.signal,
+      input.onProgress,
     );
   }
 

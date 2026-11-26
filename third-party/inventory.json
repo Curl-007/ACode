@@ -1489,7 +1489,7 @@
     "packages/ui/src/components/ai-elements/markdown-list.tsx": "ecf50ad4f48cd460ddcf90db7b463671f915d8c22c7cb8e7760ff3b02282c7f1",
     "packages/ui/src/components/ai-elements/markdown-table.tsx": "48309e2361093f40db2f061efaddf36bbf517f0a70300fbbf208d831bddd1745",
     "packages/ui/src/components/ai-elements/mermaid-block.tsx": "2a92d857e3d9f909edb56bdd52d8afb773acd593e91d38dfeca21ae5056c5f5a",
-    "packages/ui/src/components/ai-elements/message.tsx": "4025fc8562d776d5252056ce1d847a75166df7601b99a40a8c04ccd0b59726c1",
+    "packages/ui/src/components/ai-elements/message.tsx": "e7303557e51d1e3be3d5e925ea4c796c0537152b0ee13d81f5965206dd993a8a",
     "packages/ui/src/components/ai-elements/messageFileLinkTargets.ts": "729948c9447e64df9c70745a67d63322b728754e4ff1a9ace01854edc767ba36",
     "packages/ui/src/components/ai-elements/messageMarkdownMath.ts": "8ebf4827bc301d54487c38fa2f0dda1ecc62558425a12866c2a98c4bcb376b7d",
     "packages/ui/src/components/ai-elements/node.tsx": "886c85babeb7df31d2b649de0f761caa71f0bd0b0f7afcf1707e72bb0bb6ee45",
@@ -1561,7 +1561,7 @@
     "packages/ui/src/components/ui/tooltip.tsx": "301dbf3a6f8b1bc496f9bdc6fbc5fe6202ed373182897f39cd1ecd19b00fdfbe",
     "packages/ui/src/components/ui/usePdfZoomOverlay.ts": "c8c91b003ce2fded32c7a2369dc6eac43aa4b9dc9c830a0f5ceccb21d366b610",
     "packages/ui/src/lib/builtinSkillI18n.ts": "3d4870ce39e38d5a8726b482fb08774ff6ed877957e359a4c82230baaf720819",
-    "packages/ui/src/styles.css": "e74d9442898233206724103d0f2e3bf461710c143ef0b8dbeca30a4c32c46b0d",
+    "packages/ui/src/styles.css": "06d8d56fed3d605571ad71e43439280dc5f359a51a6b1f386cfa4f671afc56ff",
     "packages/web/package.json": "7be564ed1d0ef76e7b66e29883b7c423fdb3f83ed1db40a09d2e3f07716ba48b",
     "packages/web/public/material-icons/3d.svg": "9527b849f0fba57ca7640e2717b3a19cb5f5e046712cbbd8b75d73af338c68fb",
     "packages/web/public/material-icons/abap.svg": "1335bd7eb9a0ed49deb622330d680c2e97731726a7a5eee8e4f46dc1e5db4de4",
@@ -2716,7 +2716,7 @@
     "scripts/license-texts/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "scripts/native-search-tools-config.mjs": "54cee5ce2aa05e1c47f15758a700567ce4c822213c3f68392c18309142aa77ab",
     "scripts/remote-native-search-tools-config.mjs": "472322a66f84c7452f96aa9e16e9c4e0600f7c2588a03dc6bc869229161b1cb2",
-    "third-party/copied-components.json": "1d11643d242747fe615c193d4824cca52787ef071983cea5d3c08469f6d48e70",
+    "third-party/copied-components.json": "b3ff7579cb52da7879b9ac533e682a65a95fa1966eabb65eca64c0712bfdec18",
     "third-party/embedded-components.json": "9586ccca15897f56d4ca1d703dffe9e02880fedd766c1dff93f7ac1f52ea891a",
     "third-party/native-search/licenses/00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce.txt": "00373c9bf56a894b2ed67586596bc1e8b0630cabbaf1ab46c75fc754b6bcd1ce",
     "third-party/native-search/licenses/01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
@@ -14576,7 +14576,7 @@
         },
         {
           "file": "packages/ui/src/styles.css",
-          "sha256": "e74d9442898233206724103d0f2e3bf461710c143ef0b8dbeca30a4c32c46b0d"
+          "sha256": "06d8d56fed3d605571ad71e43439280dc5f359a51a6b1f386cfa4f671afc56ff"
         }
       ]
     },
@@ -14830,7 +14830,7 @@
         },
         {
           "file": "packages/ui/src/components/ai-elements/message.tsx",
-          "sha256": "4025fc8562d776d5252056ce1d847a75166df7601b99a40a8c04ccd0b59726c1"
+          "sha256": "e7303557e51d1e3be3d5e925ea4c796c0537152b0ee13d81f5965206dd993a8a"
         },
         {
           "file": "packages/ui/src/components/ai-elements/messageFileLinkTargets.ts",

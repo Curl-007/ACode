@@ -210,9 +210,23 @@ export const toolOutputSchema = z.object({
 });
 export type ToolOutput = z.infer<typeof toolOutputSchema>;
 
+/**
+ * 工具运行中的进度（spec: apps/acode-cli/specs/mcp-tool-progress.md）。
+ *
+ * 两个来源共用一份 schema：
+ * - Bash 输出进度写 `bytes` / `previewLine`（shell 流式输出）。
+ * - MCP `notifications/progress` 写 `fraction` / `total` / `message`（服务端上报）。
+ * `bytes` 由必填改可选——MCP 进度没有字节数，必填会让整块 progress 被 schema 剥掉。
+ */
 export const toolProgressSchema = z.object({
-  bytes: z.number(),
+  bytes: z.number().optional(),
   previewLine: z.string().optional(),
+  /** 0..1 的完成比例；`total` 缺失或 ≤ 0 时省略（UI 画不确定态）。 */
+  fraction: z.number().min(0).max(1).optional(),
+  /** 服务端给的上限，原样保留供 UI 展示「3/10」。 */
+  total: z.number().optional(),
+  /** 服务端的进度文案，截到 200 字符。 */
+  message: z.string().max(200).optional(),
   updatedAt: timestampSchema,
 });
 export type ToolProgress = z.infer<typeof toolProgressSchema>;

@@ -1236,5 +1236,34 @@
       "packages/services/src/setting/userInstructions.ts",
       "packages/shared/src/userInstructions.ts"
     ]
+  },
+  {
+    "id": "ZCode MCP tool progress + overlay chrome + CJK bare URLs",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). 三项同批移植：(1) MCP 进度通知 —— adapters/src/mcp 的 onprogress 透传、core/src/mcp 的 createMcpProgressEvent、bootstrap 的 projectMcpToolProgress 折叠、ui/src/ToolCallBlocks/ToolCallProgressIndicator.tsx；(2) ui/src/DesktopOverlayWindowControls.tsx 与 ui/src/nativeMediaControls.css 逐字移植；(3) ui/src/lib/markdownCjkBareUrl.ts 逐字移植。品牌名 zcode→acode、schema 导入路径改到 @acode/shared。Specs: apps/acode-cli/specs/mcp-tool-progress.md、packages/ui/specs/desktop-chrome-and-media.md、packages/ui/specs/markdown-cjk-bare-url.md.",
+    "roots": [
+      "packages/ui/src/DesktopOverlayWindowControls.tsx",
+      "packages/ui/src/nativeMediaControls.css",
+      "packages/ui/src/lib/markdownCjkBareUrl.ts",
+      "packages/ui/src/ToolCallBlocks/ToolCallProgressIndicator.tsx",
+      "apps/acode-cli/packages/core/src/mcp/tool-progress.ts",
+      "packages/ui/test/desktopChromeAndMedia.test.ts",
+      "packages/ui/test/markdownCjkBareUrl.test.ts",
+      "packages/ui/test/toolCallProgress.test.ts",
+      "apps/acode-cli/tests/mcp-tool-progress.test.mjs"
+    ],
+    "scope": "四个移植模块本体与它们的测试。接线改动（WelcomeScreen / styles.css / message.tsx / mcp.tsx / toolCallRowAdapter / toolDisplay.ts / contracts 三处 / adapters mcp / bootstrap 投影 / core mcp）属 ACode 适配，不单独归因；其中 styles.css 与 message.tsx 已被 shadcn / ai-elements 条目覆盖。",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/DesktopOverlayWindowControls.tsx",
+      "packages/ui/src/nativeMediaControls.css",
+      "packages/ui/src/lib/markdownCjkBareUrl.ts",
+      "packages/ui/src/ToolCallBlocks/ToolCallProgressIndicator.tsx",
+      "apps/acode-cli/packages/core/src/mcp/tool-progress.ts"
+    ]
   }
 ]

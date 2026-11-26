@@ -119,6 +119,9 @@ export function toolCallRowToLegacyNode(row: ToolCallRow): TaskChatToolCallTreeN
         error: row.error,
         rawOutput: row.output?.text,
         outputPreview: row.outputPreview,
+        // MCP 运行中进度（spec: apps/acode-cli/specs/mcp-tool-progress.md）：
+        // renderers 经 readToolCallProgress 从这里读，schema 不通过时当作没有。
+        ...(row.progress ? { progress: row.progress } : {}),
         outputTruncated: row.output?.truncated,
         status: legacyStatus,
         toolCallId: row.toolCallId,

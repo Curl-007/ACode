@@ -32,6 +32,7 @@ import {
   normalizeMcpToolResultForModel,
 } from "./image-normalization.js";
 import { toMcpToolName, toModelVisibleMcpNamePart } from "./name.js";
+import { createMcpProgressEvent } from "./tool-progress.js";
 
 export { toMcpToolName } from "./name.js";
 
@@ -328,6 +329,17 @@ function createMcpToolEntry(
           {
             signal: context.abortSignal,
             timeoutMs,
+            // MCP 进度通知 → ToolCallProgress：与 Bash 输出进度同一事件类型，
+            // UI 走已有的工具行进度路径（spec: apps/acode-cli/specs/mcp-tool-progress.md）。
+            ...(context.emitEvent
+              ? {
+                  onProgress: (progress) => {
+                    void context.emitEvent?.(
+                      createMcpProgressEvent(context, name, auditStartedAt, progress),
+                    );
+                  },
+                }
+              : {}),
           },
         );
       } catch (error) {

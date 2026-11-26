@@ -2241,3 +2241,37 @@ body {
 [data-acode-reduce-motion="reduce"] .usage-statusbar-value-swap {
   animation: none;
 }
+
+/* 工具摘要行细进度条的 indeterminate 扫光（ToolCallProgressIndicator）。
+ * spec: apps/acode-cli/specs/mcp-tool-progress.md
+ * Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
+ * Modified by ACode: 追加到本仓 styles.css 尾部，并补应用内 reduce 覆盖（本仓双闸约定）。 */
+.tool-call-progress-indeterminate {
+  animation: tool-call-progress-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes tool-call-progress-indeterminate {
+  0% {
+    left: -33%;
+  }
+
+  100% {
+    left: 100%;
+  }
+}
+
+/* 双闸之一：prefers-reduced-motion 媒体查询基线。 */
+@media (prefers-reduced-motion: reduce) {
+  .tool-call-progress-indeterminate {
+    animation: none;
+    left: 0;
+    width: 100%;
+  }
+}
+
+/* 双闸之二：应用内 reduce 覆盖，与媒体查询语义一致。 */
+[data-acode-reduce-motion="reduce"] .tool-call-progress-indeterminate {
+  animation: none;
+  left: 0;
+  width: 100%;
+}

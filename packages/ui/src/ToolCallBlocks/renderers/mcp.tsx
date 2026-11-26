@@ -15,6 +15,10 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
+import {
+  ToolCallProgressIndicator,
+  readToolCallProgress,
+} from "@/ToolCallBlocks/ToolCallProgressIndicator.js";
 import { ToolLayout } from "@/ToolCallBlocks/ToolLayout.js";
 import { ToolSnapshotFieldNotice } from "@/ToolCallBlocks/ToolSnapshotFieldNotice.js";
 import type { ToolCallBlockRenderContext } from "@/ToolCallBlocks/shared.js";
@@ -177,6 +181,10 @@ export function McpToolCallBlock(context: ToolCallBlockRenderContext) {
     toolCall.status === "failed" ? (toolCall.error ?? context.errorText) : undefined;
   const hasPrimaryResult = Boolean(resultText || visibleError);
   const isSummaryOnlyLifecycle = toolCall.status === "pending" || toolCall.status === "stopped";
+  // R7：运行中且 agent 投影了 MCP 进度时，摘要行显示细进度条 + message；
+  // 终态由投影清除（spec: apps/acode-cli/specs/mcp-tool-progress.md）。
+  const progress =
+    toolCall.status === "in_progress" ? readToolCallProgress(toolCall.raw) : null;
   const stoppedSummaryStatus =
     toolCall.status === "stopped" ? (
       <span className="inline-flex items-center gap-2">
@@ -344,7 +352,10 @@ export function McpToolCallBlock(context: ToolCallBlockRenderContext) {
       summaryContentSeparator="·"
       // Pending/Running/Completed 都是正常生命周期，不在摘要重复状态；Stopped 是异常终态，
       // 用显式分隔节点避免非动画摘要的两个文本节点粘连。Failed 使用专用错误状态槽位。
-      secondaryText={stoppedSummaryStatus}
+      secondaryText={
+        stoppedSummaryStatus ??
+        (progress ? <ToolCallProgressIndicator progress={progress} /> : undefined)
+      }
       statusLabel={failedSummaryStatus}
       statusTooltip={toolCall.status === "failed" ? context.errorText : undefined}
       showFailureStatus={toolCall.status === "failed"}

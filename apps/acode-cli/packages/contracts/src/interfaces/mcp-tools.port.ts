@@ -114,7 +114,22 @@ export interface McpCallToolRequest {
   turnId?: string;
 }
 
+/** MCP server 经 `notifications/progress` 上报的一条进度（spec: apps/acode-cli/specs/mcp-tool-progress.md）。 */
+export interface McpToolProgressNotification {
+  /** 当前值，服务端自定义单位。 */
+  progress: number;
+  /** 上限；缺失表示服务端不给总量。 */
+  total?: number;
+  /** 服务端的人类可读进度文案。 */
+  message?: string;
+}
+
 export interface McpCallToolOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
+  /**
+   * 进度回调。给了就同时开启 `resetTimeoutOnProgress`：持续上报的长任务不会被 timeoutMs 打断
+   * （MCP 规范行为，与进度展示同一条接线）。
+   */
+  onProgress?: (progress: McpToolProgressNotification) => void;
 }

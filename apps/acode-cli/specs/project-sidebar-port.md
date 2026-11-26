@@ -1,6 +1,6 @@
 # Spec：项目侧栏 / 项目层（B2）移植实施
 
-> 状态：**实施中**（B2-a 基础层 + owner 层已落地）。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
+> 状态：**实施中**（B2-a 基础层 + owner 层 + UI 层 + B2-b 入口登记已落地）。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
 > 作为侧栏一等实体，按上游信息架构实施。
 > 上游参照：`zai-org/ZCode` v4.0.0（`a4b44451`，Apache-2.0）
 > `packages/ui/src/project-sidebar/`（96 文件 16.6k 行）+ `project-workflow/` +
@@ -136,6 +136,24 @@ Host projectService.readTree  ──┐
 - 分组数据源：`services/src/task-groups` 不移植，改接 `useGroupedTaskView` + `ACodeTaskGroup`。
 - `windowProjectDirectory`：ACode 无该 attachment 能力时走 `?? services` 回退（与上游同一回退语义）。
 - 400 行门禁：上游超限文件按职责拆分（`ProjectEditor`/`ProjectComposerMenu`/`group-item` 等）。
+
+### 7.0 B2-b 远端入口登记（ACode 适配）
+
+上游的远端入口由连接向导显式 `saveHost` + `addEntry` 写入；ACode 的远端 workspace 是
+「已连接的 tab」，项目层原本没有生产者。落地方案：
+
+- `useRemoteProjectEntrySync`（provider 内）：把**已连接且带 workspaceIdentity 的远端 tab**
+  幂等投影为 Host + 入口（`projectId = legacy-single-root:<path>`，上游同款旧单目录形态）。
+- 归属边界不变：远端会话事实仍由 `useRemoteWorkspaceHistory` 与 tabStore 唯一持有；
+  该 hook 只写「本机有哪些远端项目入口」，不建连接、不改 tab、不写会话。
+- 项目树仍按 Host 读权威 `readTree`；入口只是展示缓存，远端返回真实项目后由
+  `resolveEntryProject` 自动升级（服务层已有 CAS 去重）。
+- 离线/不可解析由 `mergeProjectTrees` 的 `availability.online` / `unresolved` 表达，
+  项目行沿用同一状态做灰显与「连接设备」操作。
+
+未移植：上游的设备分区（远程设备卡、连接进度条、诊断面板）——ACode 的远程连接状态由
+既有 `ReconnectingRemoteWorkspaceLogTooltip` 与侧栏 workspace 行承载；再建一套设备分区会
+形成第二份连接状态展示。
 
 ### 7.1 不移植的上游 hook 与理由（B2-a 实测）
 

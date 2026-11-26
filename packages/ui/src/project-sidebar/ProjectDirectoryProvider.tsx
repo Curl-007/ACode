@@ -12,10 +12,13 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useProjectTree } from "@/project-sidebar/useProjectTree.js";
 import { useProjectSidebarPreferences } from "@/project-sidebar/useProjectSidebarPreferences.js";
 import { selectSortedProjects } from "@/project-sidebar/view.js";
+import { useRemoteProjectEntrySync } from "@/project-sidebar/useRemoteProjectEntrySync.js";
 
 type DirectoryState = ReturnType<typeof useDirectoryState>;
 
 function useDirectoryState() {
+  // 已连接的远端 tab 投影为项目层入口（幂等）；没有远程服务时是 no-op。
+  useRemoteProjectEntrySync();
   const result = useProjectTree();
   const sortedProjects = useMemo(
     () => selectSortedProjects(result.factTree),

@@ -12,6 +12,7 @@ import {
   selectConfirmedCommitTargets,
 } from "../src/project-sidebar/project-tree-apply.js";
 import { getWindowControllerTaskListRegistry } from "../src/v4/windowControllerTaskListRegistry.js";
+import { collectRemoteProjectEntryCandidates } from "../src/project-sidebar/useRemoteProjectEntrySync.js";
 import type { ProjectTask, ProjectTree } from "../src/project-sidebar/contract.js";
 
 function task(overrides: Partial<ProjectTask> = {}): ProjectTask {
@@ -213,4 +214,46 @@ test("Controller 修订号：快照同时推进目录与来源，活动 delta �
   assert.equal(registry.readActivities().length, 0);
 
   unsubscribe();
+});
+
+// ── B2-b：远端 tab 投影为项目层入口 ─────────────────────────────────────────
+test("远端入口投影：只收已连接且带身份的远端 tab", () => {
+  const tabs = [
+    { kind: "workspace", workspacePath: "/local", remoteSessionId: "s1" },
+    { kind: "workspace", workspacePath: "/w", workspaceIdentity: "remote:ssh:h:22:u:/w" },
+    {
+      kind: "workspace",
+      workspacePath: "/w",
+      workspaceIdentity: "remote:ssh:h:22:u:/w",
+      remoteSessionId: "s2",
+      remoteTarget: { kind: "ssh", host: "h", username: "u" },
+    },
+    { kind: "settings", workspacePath: "" },
+  ];
+  const pending = collectRemoteProjectEntryCandidates(tabs as never, new Set());
+  assert.equal(pending.length, 1);
+  assert.equal(pending[0]!.hostId, "remote:ssh:h:22:u");
+  assert.equal(pending[0]!.workspacePath, "/w");
+});
+
+test("远端入口投影：已登记的键不重复提交，同设备不同目录各一条", () => {
+  const base = {
+    kind: "workspace" as const,
+    workspacePath: "/w",
+    workspaceIdentity: "remote:ssh:h:22:u:/w",
+    remoteSessionId: "s2",
+    remoteTarget: { kind: "ssh" as const, host: "h", username: "u" },
+  };
+  const other = { ...base, workspacePath: "/x", workspaceIdentity: "remote:ssh:h:22:u:/x" };
+  const key = "remote:ssh:h:22:u|remote:ssh:h:22:u:/w";
+  assert.equal(
+    collectRemoteProjectEntryCandidates([base, other], new Set([key])).length,
+    1,
+    "同一设备另一目录仍要登记",
+  );
+  assert.equal(
+    collectRemoteProjectEntryCandidates([base], new Set([key])).length,
+    0,
+    "已登记的同一 workspace 不再提交",
+  );
 });

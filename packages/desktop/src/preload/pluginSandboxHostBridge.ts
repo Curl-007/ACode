@@ -44,9 +44,13 @@ export function installPluginSandboxHostBridge(): void {
     contextBridge.executeInMainWorld({ func: enableSandboxRetainedMoves }) === true;
   contextBridge.exposeInMainWorld("acodePluginSandbox", {
     supportsRetainedMove,
-    // ACode 差异：可逆后台执行租约未移植（上游用 DesktopBrowserScreenshotActivityController
-    // 的 plugin-execution reason；ACode 该控制器只支持 browser-screenshot），故不暴露
-    // setExecutionActive——端口可选字段缺席，UI 据此不提供该能力，而不是调用后报错。
+    setExecutionActive: (sandboxId: string, initId: number, active: boolean) =>
+      ipcRenderer.invoke(
+        PlatformChannels.PluginSandboxExecutionActive,
+        sandboxId,
+        initId,
+        active,
+      ) as Promise<void>,
     copyImage: (input: PluginSandboxCaptureRequest) =>
       ipcRenderer.invoke(PlatformChannels.PluginSandboxCopyImage, input) as Promise<void>,
     getOwnerWebContentsId: () =>

@@ -99,11 +99,21 @@ Shell 文档只加载打包资源，不联网：`default-src 'none'; script-src 
 | host 侧登记桥 | ✅ 已落+测试 | `packages/desktop/src/host/pluginSandbox/` |
 | renderer relay shell + guest preload | ✅ 已落+测试 | `renderer/src/plugin-sandbox/`、`preload/pluginSandbox.ts` |
 | gen-ui 协议与服务 | ✅ 已落+测试 | `packages/shared/src/gen-ui`、`packages/services/src/gen-ui` |
+| 可逆后台执行租约（`PluginSandboxExecutionActive`） | ✅ 已落+测试（2026-11-26） | `main/pluginSandbox/host.ts`、`browserView/browserScreenshotActivityController.ts`（reason 拓宽）、`preload/pluginSandboxHostBridge.ts` |
 | gen-ui 运行时资源（visualize/vendor/calendar）与 UI 面板 | ⛔ 未落 | 需要上游打包资产与面板路由 |
 | renderer 侧 `IPlatformService.pluginSandbox` 桥与 UI 卡片 | ⛔ 未落 | 需要 B1 视图面接入沙箱句柄 |
 
-**ACode 差异（明确记录）**：上游的可逆后台执行租约（DesktopBrowserScreenshotActivityController）
-在 ACode 无对应实现，本批不接；Electron 41 仍用同步 `clipboard.writeImage`；gen-ui 文档在
+**可逆后台执行租约（2026-11-26 落地）**：复用 ACode 已有的
+`DesktopBrowserScreenshotActivityController`，把 `acquire` 的 `reason` 从字面量
+`"browser-screenshot"` 拓宽为 `"browser-screenshot" | "plugin-execution"`；控制器内部语义
+（capturer count、泵节奏、失效信号）完全不变，只按 reason 区分调用方。
+main 侧 `PluginSandboxExecutionActive` 按 sender 归属 + initId + 非 gen-ui 三项校验后
+持有/释放租约；guest `did-stop-loading` 承接早到的活动请求（页面仍在 loading 时拿不到稳定
+surface）；guest 销毁与 `onDispose` 都释放租约。preload 桥暴露 `setExecutionActive`，
+renderer 侧 `IPlatformService.pluginSandbox.setExecutionActive` 随即从可选字段变为可用。
+验收：`packages/desktop/tests/plugin-sandbox-execution-lease.test.mjs`（4 例）。
+
+**ACode 差异（明确记录）**：Electron 41 仍用同步 `clipboard.writeImage`；gen-ui 文档在
 运行时资源缺席时诚实返回 500，不返回半成品。
 
 ## 11. 验收场景

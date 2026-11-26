@@ -37,6 +37,8 @@ export interface WorkspaceFileTreeContextMenuLabels {
   openFailed: string;
   openWith: string;
   reveal: string;
+  /** 「保存副本」（file-menu 移植）：读原字节另存到用户选定路径。 */
+  saveCopy: string;
 }
 
 export interface WorkspaceFileTreeEditorState {

@@ -1617,6 +1617,12 @@ const enUS: Record<string, string> = {
   "workspaceFileTree.openInBrowser": "Open in built-in browser",
   "workspaceFileTree.openFailed": "Could not open this item",
   "workspaceFileTree.addToChat": "Add to chat",
+  "workspaceFileTree.saveCopy": "Save a copy…",
+  "workspaceFileTree.saveCopyDone": "Saved to {path}",
+  "workspaceFileTree.saveCopyFailed": "Could not save a copy",
+  "workspaceFileTree.saveCopyNotAFile": "Only files can be saved",
+  "workspaceFileTree.saveCopyTooLarge": "The file exceeds 50 MiB and cannot be copied",
+  "workspaceFileTree.saveCopyChanged": "The file changed while it was being read; try again",
   "workspaceFileTree.gitStatus.ignored": "Ignored",
 
   // SSH dialog

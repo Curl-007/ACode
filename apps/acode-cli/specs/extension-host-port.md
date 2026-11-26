@@ -219,9 +219,14 @@ Electron Main
   `acode`；desktop 扩展进程的内联常量 `mcpAppsLite.ts` 删除并改引本包。测试
   `packages/shared/test/mcpAppsContract.test.ts` 6 例覆盖 `_meta` 归一化、CSP origin 白名单、
   权限四键、iframe allow、App 工具描述符与模型侧命名。
-- **B5-b（未落）**：main 侧沙箱（pluginSandbox registry/protocol/guestPolicy/permissionGate/csp）、
-  host 侧 pluginSandbox 端口、renderer 沙箱页与 widget 状态通道、gen-ui 服务与 UI 组件。
-  这些依赖 Electron `<webview>` 与 MessageChannel 生命周期，需独立立项按上游逐文件移植。
+- **B5-b（已落，2026-11-26）**：main 侧沙箱（pluginSandbox registry/protocol/guestPolicy/
+  permissionGate/csp）、host 侧 pluginSandbox 端口、renderer 沙箱页与 widget 状态通道、
+  gen-ui 服务与 UI 组件（plugin-ui 宿主原语 + gen-ui 沙箱页面 + useGenUi + 服务装配 +
+  可逆后台执行租约）。落点与验收见 `apps/acode-cli/specs/mcp-apps-sandbox-port.md`。
+- **B5 不移植面**（2026-11-26 裁定）：gen-ui 运行时资产（上游 visualize-plugin 自带约 916K
+  打包物）与上游 `GenUiCard`/`TweakPanel`/`GenUiMessageResponse` 卡片——ACode 的对话内卡片
+  是 `packages/ui/src/v4/VisualizationArtifactRow.tsx`（上游 expand 放大面已按等价语义并入），
+  理由见 `packages/ui/specs/gen-ui-visualize-card.md`「放大视图」节。
 
 ## B1-d settings.update（2026-11-26 落地）
 

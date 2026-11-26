@@ -1,6 +1,7 @@
 # Spec：项目侧栏 / 项目层（B2）移植实施
 
-> 状态：**实施中**（B2-a 基础层 + owner + UI、B2-b 入口登记、B2-c 项目批量管理、B2-d 分组视图已落地）。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
+> 状态：**已完成（2026-11-26）**（B2-a 基础层 + owner + UI、B2-b 入口登记、B2-c 项目批量管理、
+> B2-d 分组视图、B2-e 设置入口已落地）。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
 > 作为侧栏一等实体，按上游信息架构实施。
 > 上游参照：`zai-org/ZCode` v4.0.0（`a4b44451`，Apache-2.0）
 > `packages/ui/src/project-sidebar/`（96 文件 16.6k 行）+ `project-workflow/` +
@@ -178,5 +179,5 @@ Host projectService.readTree  ──┐
 | `task-mutation` 的归档批删预检/永久删除 | 不移植 | ACode 无 `previewArchivedTaskDeletion(s)` / `permanentlyDeleteArchivedTask`；侧栏不提供批量永久删除入口。 |
 | `task-mutation` 的 `readProjectTaskMeta` | 不移植 | ACode 的 `IWindowControllerService` 无 `getTaskMeta`；回落 base 服务会在远端任务上写错 Host。 |
 | `ProjectComposerMenu` | 不移植 | ACode 的 composer 已有 workspace 切换菜单（`ChatEmptyWorkspacePreviewMenu`），项目行也提供「新建任务」；再挂一个项目菜单会形成第三条创建入口，违反「唯一写入路径」。 |
-| `ProjectManagement` / `ArchiveManagement` 视图 | 不移植（B2-c 复核） | ACode 已有归档视图（`WorkspaceArchivedTasksFlatSection`）与 workspace 管理入口；项目批量管理页与设置页项目页签随 B2-e 视需要再定。 |
+| `ProjectManagement` / `ArchiveManagement` 视图 | 不移植（B2-c/B2-e 已裁定） | 项目批量管理已改为分区菜单对话框（§7.0.1）；归档由既有 `WorkspaceArchivedTasksFlatSection` 承担；设置页项目页签因 `SettingsPage.tsx` 棘轮上限不新增分区，入口放在项目分区菜单。 |
 | `WindowHostControllerMutation.rename` | 不移植 | ACode 的 mutation 联合没有 `rename`；改名继续走既有 workspace 作用域入口。 |

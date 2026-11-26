@@ -110,12 +110,12 @@
 | A2b context 查询/预演面 | ✅ 已移植+测试（2026-11-25 随 B1-c；查询/预演/修订号/Host client/contextPump 全链；预演按 ACode 公告链重写，modelRequestMetrics 遥测剥离） | apps/acode-cli/specs/extension-host-port.md §10 B1-c |
 | A6b guarded 协作模式 | ✅ 已移植+测试（2026-11-25 用户裁决「以上游为准」；320 用例） | apps/acode-cli/specs/guarded-collaboration-mode-port.md |
 | C2 office-runtime | ✅ 裁定不移植（2026-11-26 复核：ACode 已有等价 previewPane 内联链——docx/xlsx/legacy doc/pptx/pdf 2209 行覆盖同格式，且 .doc 领先；上游 10.2k 行是沙箱面板架构差异，非能力缺口） | apps/acode-cli/specs/office-runtime-port-assessment.md |
-| B1 Extension Host | 🚧 B1-a/b/c/d 已落地+测试（2026-11-25 裁决以上游为准）：shared 协议面+扩展进程+Main 监管器+Window Host 服务，B1-b UI 插槽与示例插件，B1-c pumps+A2b 查询/预演/修订号；**B1-d** grants 档位链/协议版本/授权状态/审计、sessionsBackend 与 12 个会话能力、网关三段准入复查；**B1-d 剩余批（2026-11-26）**：`@acode/plugin-api` 类型包、mention/sessionActions/plugin-host-queries 协议、**B1-d 会话列表泵（2026-11-26）**：`sessionListPump` 接控制器任务投影（snapshot/delta/rev/截断，desktop Host 注入来源）；**B1-d 会话读连接（2026-11-26）**：`sessionReads` 按会话共享镜像（reset/rows/stale、字节预算、断档重同步）、`readRows` 游标分页、每插件 8 / 全局 32 上限；**B1-d grants 授权 UI 与中继（2026-11-26）**：授权对话框/启用确认/最近操作 hook 面与 `grants.request`/`notifications.show` 中继。**B1-d settings.update（2026-11-26）**：按 userConfig 校验键与值类型后写 user 层。**B1-d 交互回写与插件项目（2026-11-26）**：pluginProjects（按 dataPath/workspace 找或建项目）+ sessionControls（回答审批/提问、切换权限模式，走界面同一套 V4 命令，stale 不发命令）+ 完全访问三态 + controlScope 范围检查 + createSession 插件项目默认。B1-d 面已收口 | apps/acode-cli/specs/extension-host-port.md |
+| B1 Extension Host | ✅ B1-a/b/c/d 已落地+测试（2026-11-25 裁决以上游为准）：shared 协议面+扩展进程+Main 监管器+Window Host 服务，B1-b UI 插槽与示例插件，B1-c pumps+A2b 查询/预演/修订号；**B1-d** grants 档位链/协议版本/授权状态/审计、sessionsBackend 与 12 个会话能力、网关三段准入复查；**B1-d 剩余批（2026-11-26）**：`@acode/plugin-api` 类型包、mention/sessionActions/plugin-host-queries 协议、**B1-d 会话列表泵（2026-11-26）**：`sessionListPump` 接控制器任务投影（snapshot/delta/rev/截断，desktop Host 注入来源）；**B1-d 会话读连接（2026-11-26）**：`sessionReads` 按会话共享镜像（reset/rows/stale、字节预算、断档重同步）、`readRows` 游标分页、每插件 8 / 全局 32 上限；**B1-d grants 授权 UI 与中继（2026-11-26）**：授权对话框/启用确认/最近操作 hook 面与 `grants.request`/`notifications.show` 中继。**B1-d settings.update（2026-11-26）**：按 userConfig 校验键与值类型后写 user 层。**B1-d 交互回写与插件项目（2026-11-26）**：pluginProjects（按 dataPath/workspace 找或建项目）+ sessionControls（回答审批/提问、切换权限模式，走界面同一套 V4 命令，stale 不发命令）+ 完全访问三态 + controlScope 范围检查 + createSession 插件项目默认。B1-d 面已收口（全部子项落地，不移植面已裁定） | apps/acode-cli/specs/extension-host-port.md |
 | B3 session-control | ✅ B3-a/b/c 已落地+测试：独立包 + CLI owner + Host 服务（发现/执行/观察/反 RPC）+ CLI App 工具族（appControlEnabled 门控）+ 桌面导航三层桥 | apps/acode-cli/specs/session-control-port.md |
-| B4 bots 群聊 | 🚧 B4-a 已落地+测试（2026-11-25 裁决以上游为准）：channel-mention 协议 + 群键/话题回复降级/队列卡片/管理员提醒/结果投递/提及解析；**B4-b 部分（2026-11-26）**：频道回复（可信目标解析/幂等指纹/名字解析复验）+ 群会话与话题输入 schema；**B4 话题链（2026-11-26）**：话题历史读取（边界/检查点/缺口/控制卡剔除）、话题历史附件（资源索引）、任务实时流扇出、话题续接协调、历史资源授权与下载；**B4 CLI 工具面（2026-11-26）**：`TopicResourcePort` + `ReadTopicResource`/`ReplyToChannel`（端口门注册、绑定实际执行输入、快照索引校验、落盘前字节/mime 复验）。**B4 群编排接线（2026-11-26）**：持久化补 group/projectId/hostId/additionalDirectories、群/话题/私聊键分离、群激活（群主/幂等/授权代际）、话题派生只继承配置快照、/enable /disable /history /leave 命令、群投递节流与降级；v4 intent wire 已带 botGroupSource（依赖环经 bot-group-source.ts 叶子模块拆解）| apps/acode-cli/specs/bots-group-topic-port.md |
-| B5 MCP Apps | 🚧 B5-a 已落：协议包 + desktop 内联常量收口。**B5-b 主体已落（2026-11-26）**：main 沙箱全链（registry/CSP/权限闸门/protocol/guest/session）、host 登记桥、renderer relay shell + guest preload、gen-ui 协议与服务；**B5-b 宿主桥（2026-11-26）**：preload `acodePluginSandbox` 命名空间（retained move、截图、释放、gesture、端口 transfer；可逆后台执行租约未移植，ACode 控制器只支持 browser-screenshot）与 `IPlatformService.pluginSandbox` 映射（旧 preload 缺席即整体 undefined）。**可逆后台执行租约（2026-11-26）**：`PluginSandboxExecutionActive` main 侧处理器 + preload 桥（复用 DesktopBrowserScreenshotActivityController，reason 拓宽为 plugin-execution）。**B5-b gen-ui UI 层（2026-11-26）**：plugin-ui 宿主原语（样式变量/hostContext/能力声明/页面 owner/会话动作）+ gen-ui 沙箱页面（page/retainedPage/theme/tweaks）+ useGenUi hook + gen-ui 服务装配（accessor 字段、node 注册、沙箱登记中继 main/host 双侧）+ 登记请求/回执 schema。ACode 差异：上游 ::gen-ui 正文引用投影不移植（ACode 走 ::visualize → artifactRow）。**⛔ 不移植（2026-11-26 裁定）**：gen-ui 运行时资产（visualize/vendor/calendar 约 916K 插件打包物）与上游 `GenUiCard`/`TweakPanel`/`GenUiMessageResponse`——ACode 的对话内卡片是 `v4/VisualizationArtifactRow.tsx`，上游卡片的 expand 放大面已按等价语义并入（同一片段只跑一份、sandbox 能力面不放宽）；copyImage/tweaks 无对应通道，理由见 `packages/ui/specs/gen-ui-visualize-card.md`「放大视图」节 | `apps/acode-cli/specs/mcp-apps-sandbox-port.md` |
+| B4 bots 群聊 | ✅ B4-a 已落地+测试（2026-11-25 裁决以上游为准）：channel-mention 协议 + 群键/话题回复降级/队列卡片/管理员提醒/结果投递/提及解析；**B4-b 部分（2026-11-26）**：频道回复（可信目标解析/幂等指纹/名字解析复验）+ 群会话与话题输入 schema；**B4 话题链（2026-11-26）**：话题历史读取（边界/检查点/缺口/控制卡剔除）、话题历史附件（资源索引）、任务实时流扇出、话题续接协调、历史资源授权与下载；**B4 CLI 工具面（2026-11-26）**：`TopicResourcePort` + `ReadTopicResource`/`ReplyToChannel`（端口门注册、绑定实际执行输入、快照索引校验、落盘前字节/mime 复验）。**B4 群编排接线（2026-11-26）**：持久化补 group/projectId/hostId/additionalDirectories、群/话题/私聊键分离、群激活（群主/幂等/授权代际）、话题派生只继承配置快照、/enable /disable /history /leave 命令、群投递节流与降级；v4 intent wire 已带 botGroupSource（依赖环经 bot-group-source.ts 叶子模块拆解）（全部子项落地）| apps/acode-cli/specs/bots-group-topic-port.md |
+| B5 MCP Apps | ✅ B5-a 已落：协议包 + desktop 内联常量收口。**B5-b 主体已落（2026-11-26）**：main 沙箱全链（registry/CSP/权限闸门/protocol/guest/session）、host 登记桥、renderer relay shell + guest preload、gen-ui 协议与服务；**B5-b 宿主桥（2026-11-26）**：preload `acodePluginSandbox` 命名空间（retained move、截图、释放、gesture、端口 transfer；可逆后台执行租约未移植，ACode 控制器只支持 browser-screenshot）与 `IPlatformService.pluginSandbox` 映射（旧 preload 缺席即整体 undefined）。**可逆后台执行租约（2026-11-26）**：`PluginSandboxExecutionActive` main 侧处理器 + preload 桥（复用 DesktopBrowserScreenshotActivityController，reason 拓宽为 plugin-execution）。**B5-b gen-ui UI 层（2026-11-26）**：plugin-ui 宿主原语（样式变量/hostContext/能力声明/页面 owner/会话动作）+ gen-ui 沙箱页面（page/retainedPage/theme/tweaks）+ useGenUi hook + gen-ui 服务装配（accessor 字段、node 注册、沙箱登记中继 main/host 双侧）+ 登记请求/回执 schema。ACode 差异：上游 ::gen-ui 正文引用投影不移植（ACode 走 ::visualize → artifactRow）。**⛔ 不移植（2026-11-26 裁定）**：gen-ui 运行时资产（visualize/vendor/calendar 约 916K 插件打包物）与上游 `GenUiCard`/`TweakPanel`/`GenUiMessageResponse`——ACode 的对话内卡片是 `v4/VisualizationArtifactRow.tsx`，上游卡片的 expand 放大面已按等价语义并入（同一片段只跑一份、sandbox 能力面不放宽）；copyImage/tweaks 无对应通道，理由见 `packages/ui/specs/gen-ui-visualize-card.md`「放大视图」节 | `apps/acode-cli/specs/mcp-apps-sandbox-port.md` |
 | B2 项目侧栏 | ✅ **B2-a 已落（2026-11-26，裁决「B2 项目侧栏 以上游为准」）**：项目层作为侧栏一等实体——基础层（项目顺序/归档分组/分组投影/时间线/视图偏好/树读取）+ 目录 owner（`ProjectDirectoryProvider` 三读面）+ `useProjectTree`（单飞刷新/请求序号/快照稳定化/活动合并/首发门禁/归档清理/Controller 目录与来源修订号）+ 侧栏偏好 + 项目行与任务行 + 项目编辑器与文件夹信任 + 侧栏「项目」分区接线；不移植 `useProjectUnreadSignals`/`useTaskGroups`/`useSourceServerDisplayNames`/`useProjectDisplayOrderSync`/composer 项目菜单（理由见 spec §7.1）。**B2-b**：已连接远端 tab 幂等投影为项目层 Host + 入口（`useRemoteProjectEntrySync`，会话事实仍由 tabStore 唯一持有）；**B2-c**：项目批量管理改为分区菜单打开的对话框（软删/恢复/清理数据）；**B2-d**：分组视图由既有 `WorkspaceGroupedTasksSection` 承担；**B2-e**：设置页项目页签因 `SettingsPage.tsx` 已到 god-component 行数上限，改为分区菜单入口，未新增设置分区。未移植：上游设备分区（远程设备卡/进度条/诊断）与 `ProjectManagement` 设置页版 | `apps/acode-cli/specs/project-sidebar-port.md` |
-| B2–B3 其余 | 🚧 **B2-c 已落（2026-11-26）**：会话 worktree 位置投影（`ACodeTaskMeta.worktreeRoot/cwd` + `useTaskWorktreePlacement`）与侧栏创建中行 `ManagedWorktreeCreatingRows`（按 workspacePath 过滤 Host 创建记录、点击切 workspace 并展示记录）。项目侧栏本体（B2）已由用户裁决「以上游为准」并落地（见上一行） | `apps/acode-cli/specs/managed-worktree-port.md` |
+| B2–B3 其余 | ✅ **B2-c 已落（2026-11-26）**：会话 worktree 位置投影（`ACodeTaskMeta.worktreeRoot/cwd` + `useTaskWorktreePlacement`）与侧栏创建中行 `ManagedWorktreeCreatingRows`（按 workspacePath 过滤 Host 创建记录、点击切 workspace 并展示记录）。项目侧栏本体（B2）已由用户裁决「以上游为准」并落地（见上一行） | `apps/acode-cli/specs/managed-worktree-port.md` |
 | D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |
 
 门禁（2026-11-26 复跑实测）：lint 0 errors / architecture new 0 / knip:gate 绿 /
@@ -138,3 +138,43 @@ ledger inputs 全绿（2904 项，新增 3 项输入哈希已按 CRLF→LF 归�
 第二批新增测试 30 例：`extensionSessionControls`（11）、`botGroupOrchestration`（11）、
 `genUiHostPrimitives`（9）、`plugin-sandbox-execution-lease`（4）、`plugin-sandbox-register-relay`（6）
 —— 注：后两项 10 例计入 desktop，故 desktop 由 518 增至 528。
+
+## 6. 上游独有 UI 模块逐项审计（2026-11-26 模块级扫描）
+
+对照方式：上游 `packages/ui/src` 顶层条目逐一比对（上游有、ACode 无同名者），再按依赖与消费面
+分类。只列 1–5 节未出现的模块；每项处置都附核证据（前置缺失 / ACode 等价面 / 红线）。
+
+| 上游模块 | 规模 | 用途 | ACode 现状与证据 | 处置 |
+|---|---|---|---|---|
+| `selection-comment/` | 11 文件 1.2k（`textAnchor.ts` 503） | 选区批注浮层、正文编号标记 | A3 已落 `comment` 字段与模型指引（`conversationSelection.ts`），`conversation-quote-context.md`:104 明确「批注 UI 另立项」；`v4/ConversationSelectionTooltip.tsx`（144 行）只有「加入当前任务 / 侧聊提问」两动作 | 已立项未落（A3 显式延后项，见 §7） |
+| `file-menu/` | 14 文件 917 | 文件系统关联应用列表 + 保存副本 | 关联应用族等价面已有：`lib/openWithEditors.ts`、`WorkspaceEditorButtonGroup`、`OpenSplitButton`、platform `ApplicationIcon`/`OpenInEditor*`。「保存副本」**已移植（2026-11-26）**：文件树行上下文菜单 `WorkspaceFileTreeSaveCopyItem`（读前读后 stat 核对、50 MiB 上限、远端经 Host 读字节），spec 见 `packages/ui/specs/workspace-file-save-copy.md`，6 例单测 | ✅ 等价 + 保存副本已落 |
+| `settings-search/` | 9 文件 652（含 `pinyin-pro` 依赖） | 设置项模糊搜索 + 行定位高亮 | 无设置搜索；`SettingsPage.tsx` 1347 行正处 god-component 棘轮上限，行定位需逐行挂稳定 id | ⛔ 结构阻塞（与 B2-e 同因），需先拆 SettingsPage |
+| `image-preview-editor/` | 11 文件 1.4k | 附件图片裁剪/标注后写回 composer | `ChatMediaAttachmentPreviewDialog.tsx` 只做只读预览，无 transform/标注/PNG 导出 | ⛔ 前置缺失（附件编辑管线） |
+| `voice-input/` | 11 文件 1.1k | composer 语音输入状态机与按钮 | 无语音识别平台端口（全仓 `speechRecognition` 零命中；只有展示组件 `ai-elements/speech-input.tsx`，无后端） | ⛔ 前置缺失（需先建语音平台端口） |
+| `preinstalled-tools/` | 6 文件 475 | 桌面帮助菜单的预装工具管理对话框 | 无 utilityProcess 预装工具快照端口（全仓 `preinstalled*` 零命中） | ⛔ 前置缺失 |
+| `workspace-config-catalog/` | 8 文件 244 | 配置目录目录表（项目 roots → 配置目标） | 依赖 `sourceSettingsServiceStore`（设备设置源），全仓 `sourceSettings` 零命中 | ⛔ 前置缺失（与 data-sync 同依赖） |
+| `data-sync/` | 22 文件 4.2k | 设置 → 数据与统计 → 跨设备同步 | 同上，依赖 source-settings attachment；ACode 无设备设置同步面 | ⛔ 前置缺失 |
+| `global-notice/` | 2 文件 245 | 全局通知槽位 | 唯一注册类型是 `highspeed-share` 推广卡（`HighspeedShareNoticeCard`），其余类型一律忽略 | ⛔ D2 红线（官方付费运营面） |
+| `TodoPanel` / `SidebarShortcutHint` | 2 文件 | 待办面板 / 快捷键提示 | 上游全仓 0 处挂载（只命中自身），死代码 | ⛔ 不搬（无消费面） |
+| `MessageChangeSummaryPanel` | 1 文件 | 变更摘要卡 | 上游只有 manual-review fixture 引用，产品未挂载 | ⛔ 不搬（无消费面） |
+| `TaskSearchDialog` | 1 文件 | 全局任务搜索对话框 | 上游无挂载点（只在 services 注释里被提到）；ACode 等价面 `ui/src/command-center/CommandCenterDialog.tsx` + task-index 查询 | 等价 |
+| `project-workflow/` | 8 文件 716 | 工作流 run 另存为可复用工作流 | ACode 等价面 `ui/src/settings/saved-workflows/*` + v4 `savedWorkflowStart` 协议 | 等价 |
+| `workspace-plugin-preview/` | 目录 | 工作区插件预览 | ACode 已有 `ui/src/WorkspacePluginPreview.tsx` | 等价 |
+| `data-sync` 之外的 `remote/`、`remote-connection-flow/` | 目录 | 远端项目连接流程 | 归 B2-b 处置（ACode 远端是「已连接 tab」，连接状态由既有 workspace 行承载） | 见 B2 spec §7.0 |
+| `web-remote-control/*`、`ConversationShare*`、`request-security*`、`rewards/`、`marketing-touch*`、`highspeed/` | 目录 | 官方账号/分享/推送/付费运营面 | — | ⛔ D 组 |
+
+结论：模块级扫描的后处置——「保存副本」已移植（§6 `file-menu` 行）；选区批注 UI 前置已具备、
+待立项（§7 第 1 项）；其余为前置缺失（语音/设备设置源/预装工具/附件编辑管线/设置页拆分）、
+已有等价面、上游死代码或 D 组红线。
+
+## 7. 净缺口立项建议（2026-11-26）
+
+1. **选区批注 UI**（`selection-comment`）：数据模型已落，缺浮层/编辑/正文标记；需要先定
+   正文标记的锚点方案（上游 `textAnchor.ts` 503 行）与 ACode 现有引用芯片的关系。
+2. **设置搜索**（`settings-search`）：前置是 `SettingsPage.tsx` 拆分（棘轮上限 1347）。
+3. **附件图片编辑**（`image-preview-editor`）：前置是 composer 附件入队管线上的编辑目标注册。
+4. **语音输入**（`voice-input`）：前置是语音识别平台端口（desktop main + Web）。
+
+第 1 项为纯 UI 增量、不触协议；2–4 需要先补前置。D 组与上游死代码不在此列。
+
+**已闭环**：文件「保存副本」（原 §7 第 2 项）已于 2026-11-26 落地，见 §6 `file-menu` 行。

@@ -262,6 +262,7 @@ export function WorkspaceFileTree({
       }),
       openFailed: intl.formatMessage({ id: "workspaceFileTree.openFailed" }),
       openWith: intl.formatMessage({ id: "workspaceFileTree.openWith" }),
+      saveCopy: intl.formatMessage({ id: "workspaceFileTree.saveCopy" }),
       reveal: fileManagerLabel,
     }),
     [fileManagerLabel, intl],

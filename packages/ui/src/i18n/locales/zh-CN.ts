@@ -1527,6 +1527,12 @@ const zhCN: Record<string, string> = {
   "workspaceFileTree.openInBrowser": "用内置浏览器打开",
   "workspaceFileTree.openFailed": "无法打开该条目",
   "workspaceFileTree.addToChat": "添加到聊天",
+  "workspaceFileTree.saveCopy": "保存副本…",
+  "workspaceFileTree.saveCopyDone": "已保存到 {path}",
+  "workspaceFileTree.saveCopyFailed": "保存副本失败",
+  "workspaceFileTree.saveCopyNotAFile": "只能保存文件",
+  "workspaceFileTree.saveCopyTooLarge": "文件超过 50 MiB，无法保存副本",
+  "workspaceFileTree.saveCopyChanged": "读取期间文件已被修改，请重试",
   "workspaceFileTree.gitStatus.ignored": "已忽略",
 
   // SSH 对话框

@@ -1108,5 +1108,25 @@
       "packages/ui/src/v4/windowControllerTaskListRegistry.ts",
       "packages/ui/src/WorkspaceSidebar.tsx"
     ]
+  },
+  {
+    "id": "ZCode file menu save copy",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). Upstream ui/src/file-menu/FileSaveAsMenuItem.tsx 的「读取原始字节另存副本」纪律（读前读后 stat 核对尺寸/修改时间、50 MiB 上限）移植到 ACode 文件树行上下文菜单；上游的应用列表/saveFile 端口族不搬（ACode 已有 open-with 族与 IPlatformService.saveFile）。测试由 vitest 改写成 node:test。Spec: packages/ui/specs/workspace-file-save-copy.md.",
+    "roots": [
+      "packages/ui/src/workspace-file-tree/saveFileCopy.ts",
+      "packages/ui/src/workspace-file-tree/WorkspaceFileTreeSaveCopyItem.tsx",
+      "packages/ui/test/workspaceFileSaveCopy.test.ts"
+    ],
+    "scope": "只覆盖「保存副本」的读取纪律与菜单项编排。同目录的 WorkspaceFileTreeRowContextMenu.tsx 是 ACode 原有菜单代码的拆分（400 行门禁），不归因上游。",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/workspace-file-tree/saveFileCopy.ts",
+      "packages/ui/src/workspace-file-tree/WorkspaceFileTreeSaveCopyItem.tsx"
+    ]
   }
 ]

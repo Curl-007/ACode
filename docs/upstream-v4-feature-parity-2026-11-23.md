@@ -139,6 +139,17 @@ ledger inputs 全绿（2904 项，新增 3 项输入哈希已按 CRLF→LF 归�
 `genUiHostPrimitives`（9）、`plugin-sandbox-execution-lease`（4）、`plugin-sandbox-register-relay`（6）
 —— 注：后两项 10 例计入 desktop，故 desktop 由 518 增至 528。
 
+**2026-11-26 第三批门禁（可视化卡片放大 / 保存副本 / 模块级审计）**：lint 0 errors（238
+warnings，未新增）/ architecture new 0 / knip:gate 绿 / typecheck 通过 / ledger inputs 全绿
+（2904 项；新增 `ZCode file menu save copy` 台账条目后 `copied-components.json` 的 inputs 哈希
+已按 CRLF→LF 归一重算，与 CI 口径一致）；全量 `pnpm test` exit 0，23 段汇总
+`pass 7866, fail 0`。单包：acode-cli 3326、services 771、core 638、shared 529、ui 1308、
+desktop 528、server 122、web 41。新增测试 8 例：`genUiVisualizeCard` +2（放大视图结构守护、
+`chat.visualize.*` 两语言键齐备）、`workspaceFileSaveCopy` 6（分块拼装/超限零读/缺 size 降级/
+尺寸与 mtime 变化/目录拒绝）。首轮全量曾在 `ambient-budget-scheduler` 场景7 以 `waitFor`
+10 秒超时失败一次；该文件单独重跑 32/32 通过，空载复跑全量 7866/0——判定为并发负载下的
+计时抖动，非代码回归（同一轮里并行跑了 knip 全仓扫描）。
+
 ## 6. 上游独有 UI 模块逐项审计（2026-11-26 模块级扫描）
 
 对照方式：上游 `packages/ui/src` 顶层条目逐一比对（上游有、ACode 无同名者），再按依赖与消费面

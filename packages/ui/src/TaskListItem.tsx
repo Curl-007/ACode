@@ -46,90 +46,9 @@ import { TaskTitleOverflowText } from "@/components/TaskTitleOverflowText.js";
 import { createTaskWorkbenchDragPreview } from "@/lib/taskWorkbenchDragPreview.js";
 import { TaskRowActionButton } from "@/workspace-grouped-tasks/task-row-action-button.js";
 import { TaskWorkflowRunLines } from "@/components/workflow-run-line/TaskWorkflowRunLines.js";
-
-type TaskListItemIntl = {
-  formatMessage: (desc: { id: string }, values?: Record<string, string>) => string;
-};
-
-interface TaskListItemProps {
-  workspacePath: string;
-  remoteSessionId?: string;
-  task: ACodeTaskMeta;
-  isPinned: boolean;
-  isActive: boolean;
-  isMobileActive?: boolean;
-  onSelectTask: (taskId: string) => void;
-  onArchiveTaskInline: (e: React.MouseEvent, taskId: string) => void;
-  onCancelArchiveConfirm: () => void;
-  isArchiveConfirming: boolean;
-  onTogglePinTask: (taskId: string, pinned: boolean) => void;
-  onStartRenameTask: (taskId: string, currentTitle: string) => void;
-  onArchiveTask: (taskId: string) => void;
-  onMarkTaskAsUnread: (taskId: string) => void;
-  onOpenTaskContextMenu?: (taskId: string) => void;
-  onOpenFileTree?: (task: ACodeTaskMeta) => void;
-  variant?: "default" | "timeline";
-  showPinAction?: boolean;
-  intl: TaskListItemIntl;
-  actionsDisabled?: boolean;
-  actionsDisabledReason?: string;
-}
-
-function areJsonFieldsEqual(left: unknown, right: unknown) {
-  return JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
-}
-
-function getTaskAutomationIdentity(task: ACodeTaskMeta): string | undefined {
-  return task.cronAutomationId ?? (task as ACodeTaskMeta & { automationId?: string }).automationId;
-}
-
-function areTaskListItemTaskFieldsEqual(left: ACodeTaskMeta, right: ACodeTaskMeta) {
-  if (left === right) {
-    return true;
-  }
-
-  return (
-    left.taskId === right.taskId &&
-    left.workspacePath === right.workspacePath &&
-    left.workspaceIdentity === right.workspaceIdentity &&
-    left.provider === right.provider &&
-    left.title === right.title &&
-    left.forkedFromTaskId === right.forkedFromTaskId &&
-    left.updatedAt === right.updatedAt &&
-    left.unreadAt === right.unreadAt &&
-    getTaskAutomationIdentity(left) === getTaskAutomationIdentity(right) &&
-    left.status === right.status &&
-    areJsonFieldsEqual(left.pendingInteraction, right.pendingInteraction) &&
-    areJsonFieldsEqual(getTaskListRowActivity(left), getTaskListRowActivity(right)) &&
-    areJsonFieldsEqual(left.changeSummary, right.changeSummary)
-  );
-}
-
-function areTaskListItemPropsEqual(left: TaskListItemProps, right: TaskListItemProps) {
-  return (
-    left.workspacePath === right.workspacePath &&
-    left.remoteSessionId === right.remoteSessionId &&
-    areTaskListItemTaskFieldsEqual(left.task, right.task) &&
-    left.isPinned === right.isPinned &&
-    left.isActive === right.isActive &&
-    left.isMobileActive === right.isMobileActive &&
-    left.isArchiveConfirming === right.isArchiveConfirming &&
-    left.variant === right.variant &&
-    left.showPinAction === right.showPinAction &&
-    left.intl === right.intl &&
-    left.actionsDisabled === right.actionsDisabled &&
-    left.actionsDisabledReason === right.actionsDisabledReason &&
-    left.onSelectTask === right.onSelectTask &&
-    left.onArchiveTaskInline === right.onArchiveTaskInline &&
-    left.onCancelArchiveConfirm === right.onCancelArchiveConfirm &&
-    left.onTogglePinTask === right.onTogglePinTask &&
-    left.onStartRenameTask === right.onStartRenameTask &&
-    left.onArchiveTask === right.onArchiveTask &&
-    left.onMarkTaskAsUnread === right.onMarkTaskAsUnread &&
-    left.onOpenTaskContextMenu === right.onOpenTaskContextMenu &&
-    left.onOpenFileTree === right.onOpenFileTree
-  );
-}
+import { TaskRowIdentityHoverCard } from "@/task-row-hover/index.js";
+import { areTaskListItemPropsEqual } from "@/TaskListItemMemo.js";
+import type { TaskListItemIntl, TaskListItemProps } from "@/TaskListItemProps.js";
 
 export const MemoTaskItem = memo(function TaskListItem({
   workspacePath,
@@ -493,7 +412,9 @@ export const MemoTaskItem = memo(function TaskListItem({
   // 触屏端的错误、未读和 loading 状态会被 Pin 永久替换。
   const shouldRenderPinAction =
     showPinAction && (showPinnedState || shouldSuppressWorkspaceTaskMetadata);
-  return (
+  // 悬停卡片只在桌面 hover 语义下挂载；触屏（hover: none）保持单击直接打开会话。
+  // spec: packages/ui/specs/task-row-hover-details.md
+  const taskRow = (
     <li
       ref={itemRef}
       data-testid={testId(TID_TASK_ITEM, task.taskId)}
@@ -762,6 +683,18 @@ export const MemoTaskItem = memo(function TaskListItem({
         </div>
       )}
     </li>
+  );
+  // 触屏没有 hover 语义：卡片不挂载，避免合成 pointerenter 把点击变成悬停。
+  return isHoverNone ? (
+    taskRow
+  ) : (
+    <TaskRowIdentityHoverCard
+      task={task}
+      workspaceLabel={workspaceLabel}
+      remoteSessionId={remoteSessionId}
+    >
+      {taskRow}
+    </TaskRowIdentityHoverCard>
   );
 }, areTaskListItemPropsEqual);
 

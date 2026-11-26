@@ -1265,5 +1265,27 @@
       "packages/ui/src/ToolCallBlocks/ToolCallProgressIndicator.tsx",
       "apps/acode-cli/packages/core/src/mcp/tool-progress.ts"
     ]
+  },
+  {
+    "id": "ZCode task row hover details card",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). Ports ui/src/task-row-hover/ (TaskRowIdentityHoverCard.tsx 360 lines + contract.ts + index.ts): the desktop hover card on sidebar task rows showing the task's real working directory, last activity, current branch and change totals, mounted from TaskListItem and from the grouped task row (replacing its single-line Tooltip). ACode deviations: useZCodeIntl -> useACodeIntl, ZCodeTaskMeta -> ACodeTaskMeta; RemoteTaskDeviceLabel is NOT ported because ACode has no source-server name registry (its four support files taskSourceAttribution.ts / RemoteProjectPresentationContext.ts / useSourceServerStatuses.ts / remoteConnectionPresentation.ts are all absent, per the §9.3 ruling and the B2 decision to exclude the remote-device section), so remote tasks keep only the Cloud icon plus the remote path; the disable condition uses matchMedia('(hover: none)') instead of upstream's isWebRemoteControl flag (ACode has no such flag; the mobile remote-control shell is isDesktop === false and matches hover:none); pure helpers were extracted into taskRowHoverView.ts so node:test can exercise them directly. Upstream has no unit tests for this face; the node:test suite is ACode-authored. Spec: packages/ui/specs/task-row-hover-details.md.",
+    "roots": [
+      "packages/ui/src/task-row-hover",
+      "packages/ui/test/taskRowHoverDetails.test.ts"
+    ],
+    "scope": "Listed roots. Mounting edits in TaskListItem.tsx and workspace-grouped-tasks/task-row.tsx are ACode integration seams (both files predate this port and are not attributed to any upstream component); the props and memo comparator were split out to TaskListItemProps.ts and TaskListItemMemo.ts to keep both legacy over-limit files shrinking under the max-file-lines ratchet. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/task-row-hover/TaskRowIdentityHoverCard.tsx",
+      "packages/ui/src/task-row-hover/contract.ts",
+      "packages/ui/src/task-row-hover/index.ts",
+      "packages/ui/src/task-row-hover/taskRowHoverView.ts",
+      "packages/ui/test/taskRowHoverDetails.test.ts"
+    ]
   }
 ]

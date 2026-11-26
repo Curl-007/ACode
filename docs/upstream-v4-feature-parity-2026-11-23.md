@@ -286,6 +286,7 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 | MCP 工具进度条（协议 + CLI + UI 五层） | `f44cc74f` | `apps/acode-cli/specs/mcp-tool-progress.md` / 12 例 |
 | 设置页「归档管理」分区 | `730d473a` | `packages/ui/specs/settings-archives.md` / `settingsArchives.test.ts` 8 例 |
 | Worktree 管理弹窗 | `c3421c2d` | `packages/ui/specs/managed-worktrees-dialog.md` / `managedWorktreesDialog.test.ts` 9 例 |
+| 任务行悬停详情卡 | 本批 | `packages/ui/specs/task-row-hover-details.md` / `taskRowHoverDetails.test.ts` 10 例 |
 
 ### 9.2 上游死代码（不补）
 
@@ -329,8 +330,8 @@ composer 用量状态栏（`v4/composer/usage-bar/` 16 文件）、对话状态�
   ~~归档管理页缺失~~、~~worktree 无用户可见的列表/清理~~、完成卡不能保存/重跑工作流、
   工作流洞与补全在时间线上看不见、side-pane 不能全屏、多语言只有两语。
 - 其余差异是上游死代码、D 组红线，或本仓产品模型（远端 tab 形态、无营销面、无遥测）决定的不补项。
-- **已完成（2026-11-26）**：9.1 前五项全部落地，见上方「已补」表。剩余按成本从低到高：
-  任务行悬停详情卡（前置齐备）→ 动态工作流模式图标（34 行）→ session fleet 工具卡 →
+- **已完成（2026-11-26）**：9.1 前五项全部落地，见上方「已补」表；第六项任务行悬停详情卡亦已落地。
+  剩余按成本从低到高：动态工作流模式图标（34 行）→ session fleet 工具卡 →
   完成卡保存/重跑（需新后端 `workflows/save`）→ 洞与补全可视化 → side-pane 全屏 →
   确认窗可调 run 设置（需 CLI `adjustable_settings`）→ MCP App 卡片 / 插件 UI 宿主面 →
   扩展日志面板等 → 多语言。

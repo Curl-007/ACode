@@ -1287,5 +1287,24 @@
       "packages/ui/src/task-row-hover/taskRowHoverView.ts",
       "packages/ui/test/taskRowHoverDetails.test.ts"
     ]
+  },
+  {
+    "id": "ZCode dynamic workflow mode icons",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). Ports ui/src/components/icons/dynamicWorkflowModeIcons.ts verbatim (three createLucideIcon definitions: two solid boxes = alwaysOn, dashed second box = onDemand, two boxes plus a slash = disabled). ACode deviation: upstream renders them as the icon of a SelectRichItem in a Select dropdown; ACode's settings section is a radiogroup list, so the icons are mounted before the mode label inside each option button and the selection indicator stays the existing CircleIcon. Spec: packages/ui/specs/dynamic-workflow-mode-icons.md.",
+    "roots": [
+      "packages/ui/src/components/icons/dynamicWorkflowModeIcons.ts",
+      "packages/ui/test/dynamicWorkflowModeIcons.test.ts"
+    ],
+    "scope": "Listed roots. The MODE_ICONS mapping and the icon element in settings/DynamicWorkflowSection.tsx are ACode integration seams; that file predates this port and is not attributed to any upstream component.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/components/icons/dynamicWorkflowModeIcons.ts",
+      "packages/ui/test/dynamicWorkflowModeIcons.test.ts"
+    ]
   }
 ]

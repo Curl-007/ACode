@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useState, type ComponentType, type SVGProps } from "react";
 import { CircleIcon } from "lucide-react";
 import type { DynamicWorkflowMode } from "@acode/shared";
+import {
+  DynamicWorkflowAlwaysOnIcon,
+  DynamicWorkflowOffIcon,
+  DynamicWorkflowOnCommandIcon,
+} from "@/components/icons/dynamicWorkflowModeIcons.js";
 import { cn } from "@/components/lib/utils.js";
 import { useDynamicWorkflowAvailability } from "@/hooks/useDynamicWorkflowAvailability.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
@@ -44,6 +49,14 @@ const DYNAMIC_WORKFLOW_OPTIONS: ReadonlyArray<{
   },
 ];
 
+// 三档各一个语义图标（spec: packages/ui/specs/dynamic-workflow-mode-icons.md）：
+// 始终开启两框实线、按需第二框虚线、关闭多一道斜线。选中语义仍由 CircleIcon 承担。
+const MODE_ICONS: Record<DynamicWorkflowMode, ComponentType<SVGProps<SVGSVGElement>>> = {
+  disabled: DynamicWorkflowOffIcon,
+  onDemand: DynamicWorkflowOnCommandIcon,
+  alwaysOn: DynamicWorkflowAlwaysOnIcon,
+};
+
 export function DynamicWorkflowSection({
   onSelect,
 }: {
@@ -73,6 +86,7 @@ export function DynamicWorkflowSection({
           {DYNAMIC_WORKFLOW_OPTIONS.map(({ descriptionId, labelId, mode }) => {
             const selected = currentMode === mode;
             const label = intl.formatMessage({ id: labelId });
+            const ModeIcon = MODE_ICONS[mode];
             const handleClick = () => {
               if (onSelect === undefined || selected) return;
               setSaveError(false);
@@ -118,7 +132,13 @@ export function DynamicWorkflowSection({
                   )}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                    {/* 模式图标纯装饰：形状区分三档，选中语义仍由左侧 CircleIcon 承担。 */}
+                    <ModeIcon
+                      aria-hidden
+                      data-mode-icon={mode}
+                      className="size-4 shrink-0 text-foreground-subtle"
+                    />
                     <span className="text-ui-base font-medium text-foreground">{label}</span>
                     {/* 预置文案把「默认」钉在 onDemand 档的描述里（en/zh 同），徽标跟它对齐。 */}
                     {mode === "onDemand" ? (

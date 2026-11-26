@@ -10,6 +10,10 @@ const readyMarkerNames = {
   // scheduler 已成为独立 tsup target，onSuccess 会调用同一 marker 脚本。
   // 旧白名单缺少该 target，导致 production build 在 bundle 成功后仍以 unknown target 失败。
   scheduler: ".scheduler-build-ready",
+  // v4 B1 扩展进程（spec: extension-host-port.md §1）同样以独立 tsup target 接入，
+  // onSuccess 会调用本脚本；dev.mjs 也等待 .extension-host-build-ready。
+  // 旧白名单缺该 target 时 production build 在 bundle 成功后仍以 unknown target 失败。
+  "extension-host": ".extension-host-build-ready",
 };
 
 if (!Object.hasOwn(readyMarkerNames, target)) {

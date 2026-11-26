@@ -118,10 +118,15 @@
 | D1–D7 | ⛔ 不移植（遥测/官方服务红线，no-telemetry 回归钉死） | 本表 D 组 |
 
 门禁（2026-11-26 复跑实测）：lint 0 errors / architecture new 0 / knip:gate 绿 /
-ledger inputs 全绿 / typecheck 通过；全量 `pnpm test` exit 0，22 个测试包全部 `fail 0`
+typecheck 通过；全量 `pnpm test` exit 0，22 个测试包全部 `fail 0`
 （23 段汇总，design-plugin 的 Playwright 审查用例单包约 8 分钟）。单包规模（2026-11-26）：
 shared 529、services 751、desktop 518、ui 1269、core 639、contracts（无 test 脚本）、
 acode-cli 1258。之前记录的 services gitPostureGatewayWiring 1 例在全量中已不再出现。
 本批另修复了分支内遗留的门禁红灯（knip 治理工件未登记、typecheck 清单断言落后、
 design 插件缺 tier 且描述漂移，见 5167b3c0），以及本批自查引入的 design 插件两份宿主
 清单不一致（见 2519b1d5）。
+
+**2026-11-26 第二批门禁**：lint 0 errors / architecture new 0 / knip:gate 绿 / typecheck 通过。
+ledger inputs 有 2 项漂移（`packages/ui/package.json` 与 `pnpm-lock.yaml`，因新增
+`@modelcontextprotocol/ext-apps`、`@modelcontextprotocol/client`、`@floating-ui/dom` 依赖），
+**按既定纪律不提交本机 Windows 重生成产物，由 CI Linux 重生成**。

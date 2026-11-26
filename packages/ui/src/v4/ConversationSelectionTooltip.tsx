@@ -62,6 +62,7 @@ export function ConversationSelectionTooltip({
   sourceSessionId,
   workspacePath,
   workspaceIdentity,
+  workspaceRemoteSessionId,
   sessionId,
   enabled,
   sideActionDisabled,
@@ -73,6 +74,7 @@ export function ConversationSelectionTooltip({
   sourceSessionId: string;
   workspacePath: string;
   workspaceIdentity?: string;
+  workspaceRemoteSessionId?: string;
   /** 真实会话 id；草稿为 null（批注作用域按 null 记草稿键）。 */
   sessionId: string | null;
   enabled: boolean;
@@ -153,7 +155,12 @@ export function ConversationSelectionTooltip({
     scopeKey: sourceSessionId,
   });
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
-  const commentSupported = useSelectionCommentSupport(workspacePath, workspaceIdentity, enabled);
+  const commentSupported = useSelectionCommentSupport(
+    workspacePath,
+    workspaceIdentity,
+    enabled,
+    workspaceRemoteSessionId,
+  );
   const [draft, setDraft] = useState<CommentDraft | null>(null);
   const [draftError, setDraftError] = useState<string | null>(null);
 

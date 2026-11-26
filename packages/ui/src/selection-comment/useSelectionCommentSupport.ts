@@ -15,8 +15,15 @@ export function useSelectionCommentSupport(
   workspacePath: string,
   workspaceIdentity: string | undefined,
   enabled: boolean,
+  workspaceRemoteSessionId?: string,
 ): boolean {
-  const services = useWorkspaceServices(workspacePath, null, workspaceIdentity);
+  // 远端 workspace 必须解析到该 Host 的连接握手；只给 identity 时可能退回本机 base 服务，
+  // 能力位就会按本机 CLI 报支持，而远端旧 Host 其实会剥掉 comment。
+  const services = useWorkspaceServices(
+    workspacePath,
+    workspaceRemoteSessionId ?? null,
+    workspaceIdentity,
+  );
   const agentService = services.acodeAgentService;
   const [supported, setSupported] = useState(false);
   useEffect(() => {

@@ -1624,6 +1624,7 @@ function ConversationTimelineImpl({
           sourceSessionId={sessionKey}
           workspacePath={rowContext.workspacePath}
           workspaceIdentity={rowContext.workspaceIdentity}
+          workspaceRemoteSessionId={rowContext.workspaceRemoteSessionId}
           sessionId={rowContext.sessionId ?? null}
           enabled={selectionActions.enabled}
           sideActionDisabled={selectionActions.sideActionDisabled}

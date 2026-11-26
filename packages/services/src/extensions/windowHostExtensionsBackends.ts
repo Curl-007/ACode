@@ -62,8 +62,9 @@ export interface ExtensionBackendsDeps {
   localSourceServerId(): string | undefined;
   /** 当前连接的扩展进程代际；没有连接时为 null。 */
   currentGen(): number | null;
-  /** B1-d 插件项目（§17.4）：createSession 不带 project 时放进这里；缺省时该能力 unavailable。 */
-  projects?: Pick<IProjectService, "readProjects" | "saveProject">;
+  /** B1-d 插件项目（§17.4）：createSession 不带 project 时放进这里；缺省时该能力 unavailable。
+   *  用 thunk 惰性取——项目服务在本服务之后装配，装配期直接读取会触发 const 的 TDZ。 */
+  projects?: () => Pick<IProjectService, "readProjects" | "saveProject">;
   logger: ServiceLogger;
 }
 
@@ -141,12 +142,13 @@ export function createExtensionBackends(
   });
   // 插件项目（§17.4）：项目库是唯一事实源，按目录找；没有项目服务时该能力 unavailable。
   const pluginProjects = createPluginProjects({
-    projects: deps.projects ?? {
-      readProjects: async () => [],
-      saveProject: async () => {
-        throw new Error("project storage is unavailable");
+    projects: () =>
+      deps.projects?.() ?? {
+        readProjects: async () => [],
+        saveProject: async () => {
+          throw new Error("project storage is unavailable");
+        },
       },
-    },
     plugin(pluginId) {
       const entry = statics.table().plugins.find((plugin) => plugin.pluginId === pluginId);
       if (!entry) return null;

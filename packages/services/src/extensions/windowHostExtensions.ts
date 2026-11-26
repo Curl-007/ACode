@@ -79,8 +79,9 @@ export interface WindowHostExtensionsDeps {
   taskRows?: import("#src/extensions/sessionListPump.js").ExtensionTaskRowsSource;
   /** 本机 source server id。 */
   localSourceServerId(): string | undefined;
-  /** B1-d 插件项目（§17.4）：createSession 不带 project 时放进这里。 */
-  projects?: Pick<IProjectService, "readProjects" | "saveProject">;
+  /** B1-d 插件项目（§17.4）：createSession 不带 project 时放进这里。
+   *  thunk 惰性取：项目服务在本服务之后装配，装配期读取对象会触发 const 的 TDZ。 */
+  projects?: () => Pick<IProjectService, "readProjects" | "saveProject">;
   postToMain(message: ExtensionWindowToMainMessage): void;
 }
 

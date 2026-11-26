@@ -27,7 +27,10 @@ export interface PluginProjectSource {
 }
 
 export interface PluginProjectsDeps {
-  projects: Pick<IProjectService, "readProjects" | "saveProject">;
+  // 项目服务在 windowHostExtensions 之后装配（node.ts 里 projectService 声明在后面）。
+  // 若这里持对象引用，装配期读取会触发 const 的 TDZ（"Cannot access before initialization"），
+  // 因此统一用 thunk 惰性取，只在真正读写项目库时求值。
+  projects: () => Pick<IProjectService, "readProjects" | "saveProject">;
   /** 插件当前的名字与数据目录（同一份静态表与扩展声明）；插件不在里面时返回 null。 */
   plugin(pluginId: string): PluginProjectSource | null;
   /** 本机 Host 的来源 id，写进项目引用（与 ListProjects 返回的引用一致）。 */
@@ -86,7 +89,7 @@ export function createPluginProjects(deps: PluginProjectsDeps): PluginProjects {
       projectId,
       ...(sourceServerId ? { sourceServerId } : {}),
     });
-    const existing = findPluginProject(await deps.projects.readProjects(), workspace);
+    const existing = findPluginProject(await deps.projects().readProjects(), workspace);
     if (existing) {
       deps.logger.debug(
         undefined,
@@ -94,7 +97,7 @@ export function createPluginProjects(deps: PluginProjectsDeps): PluginProjects {
       );
       return ref(existing.id);
     }
-    const created = await deps.projects.saveProject({
+    const created = await deps.projects().saveProject({
       name: plugin.name,
       roots: [workspace],
       primaryRoot: workspace,
@@ -110,7 +113,7 @@ export function createPluginProjects(deps: PluginProjectsDeps): PluginProjects {
       if (!workspace) return new Set();
       // 与 ensure 同一条规则（按目录，项目库是唯一事实源）；这里不建目录，也不新建项目。
       return new Set(
-        pluginProjectCandidates(await deps.projects.readProjects(), workspace).map(
+        pluginProjectCandidates(await deps.projects().readProjects(), workspace).map(
           (project) => project.id,
         ),
       );

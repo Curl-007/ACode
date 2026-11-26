@@ -31,7 +31,8 @@ function projectsDeps(options = {}) {
   const saved = [];
   let stored = options.stored ?? [];
   const deps = {
-    projects: {
+    // 与生产装配一致：项目服务用 thunk 惰性取（对象引用会在装配期触发 const TDZ）。
+    projects: () => ({
       readProjects: async () => stored,
       saveProject: async (input) => {
         saved.push(input);
@@ -39,7 +40,7 @@ function projectsDeps(options = {}) {
         stored = [...stored, created];
         return created;
       },
-    },
+    }),
     plugin: (pluginId) =>
       pluginId === "acme" ? { name: "Acme", dataPath } : null,
     sourceServerId: () => "local",

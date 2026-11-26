@@ -5136,6 +5136,8 @@ const enUS: Record<string, string> = {
   "chat.visualize.oversized":
     "This visualization exceeds the inline size limit and cannot be shown.",
   "chat.visualize.wide": "Wide view",
+  "chat.visualize.expand": "Expand",
+  "chat.visualize.collapse": "Collapse",
   "chat.toolCall.workflow.amend.writing": "Amending workflow",
   "chat.toolCall.workflow.amend.revising": "Revising amendment",
   "chat.toolCall.workflow.amend.draft": "Amendment draft",

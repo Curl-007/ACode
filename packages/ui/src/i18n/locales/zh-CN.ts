@@ -5788,6 +5788,8 @@ const zhCN: Record<string, string> = {
   "chat.visualize.retry": "重试",
   "chat.visualize.oversized": "该可视化超过内联尺寸上限，无法显示。",
   "chat.visualize.wide": "宽视图",
+  "chat.visualize.expand": "放大",
+  "chat.visualize.collapse": "收起",
   "chat.permission.workflow.hole.title": "填充这个工作流洞？",
   "chat.permission.workflow.holes.label": "待填充的洞",
   "chat.permission.workflow.holes.note":

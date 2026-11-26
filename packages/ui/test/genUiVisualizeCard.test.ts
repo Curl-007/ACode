@@ -20,6 +20,8 @@ import {
 } from "../src/lib/visualizationSandbox.js";
 import { VISUALIZATION_LIMITS } from "@acode/shared/acode-protocol-v4";
 import type { ConversationVisualizationReadChunk } from "../src/v4/conversationRowContext.js";
+import zhCN from "../src/i18n/locales/zh-CN.js";
+import enUS from "../src/i18n/locales/en-US.js";
 
 /**
  * 对话内可视化卡片（specs/gen-ui-visualize-card.md）的安全回归守护。
@@ -426,4 +428,44 @@ test("机制证明：identity 经 useMemo 稳定 → 收敛到 ready，只读一
   assert.equal(stable.rpcCalls, 1, "同一 row.ref 只读一次");
   assert.equal(stable.abortedCalls, 0, "收敛路径不 abort 任何在途读");
   assert.equal(stable.phase, "ready", "读到字节后到达 ready（iframe 得以渲染）");
+});
+
+test("放大视图（上游 GenUiCard expand 面）：同一片段只跑一份，sandbox 能力面不放宽", () => {
+  // 放大按钮只在 ready 出现：加载中/失败态没有可放大的内容。
+  assert.match(
+    VIZ_ROW_SOURCE,
+    /state\.phase === "ready" && srcDoc !== null \? \(\s*<Button/u,
+    "放大按钮必须以 ready 且 srcDoc 就绪为前提",
+  );
+  // 内联 iframe 由 expanded 门控：放大期间卸载，片段不在两处并行执行（定时器/动画不翻倍）。
+  assert.match(
+    VIZ_ROW_SOURCE,
+    /expanded \|\| srcDoc === null \? null :/u,
+    "内联 iframe 必须在 expanded 时卸载（同一片段只跑一份）",
+  );
+  // 放大 Dialog 存在且带稳定标记（e2e/结构守护的挂点）。
+  assert.match(VIZ_ROW_SOURCE, /data-v4-visualization-expanded="true"/u);
+  // 两处 iframe 都使用同一 sandbox 常量；组件内不出现 allow-same-origin 字面量。
+  const sandboxUses = VIZ_ROW_SOURCE.match(/sandbox=\{VISUALIZATION_IFRAME_SANDBOX\}/gu) ?? [];
+  assert.equal(sandboxUses.length, 2, "内联与放大两个 iframe 都必须使用 VISUALIZATION_IFRAME_SANDBOX");
+  // 只约束 sandbox 属性本身：顶部注释里出现「绝无 allow-same-origin」是设计说明，不在此列。
+  assert.ok(
+    !/sandbox=\{[^}]*allow-same-origin/u.test(VIZ_ROW_SOURCE),
+    "两处 iframe 的 sandbox 属性都不得出现 allow-same-origin",
+  );
+});
+
+test("卡片用到的 chat.visualize.* 文案两语言都存在", () => {
+  for (const key of [
+    "chat.visualize.card",
+    "chat.visualize.loadFailed",
+    "chat.visualize.retry",
+    "chat.visualize.oversized",
+    "chat.visualize.wide",
+    "chat.visualize.expand",
+    "chat.visualize.collapse",
+  ]) {
+    assert.equal(typeof zhCN[key], "string", `zh-CN 缺 ${key}`);
+    assert.equal(typeof enUS[key], "string", `en-US 缺 ${key}`);
+  }
 });

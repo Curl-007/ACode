@@ -144,6 +144,29 @@ CDN 引用不重写、仍按白名单放行（回退路径）；目录外文件�
 - 字节缓存：卡片组件内 useRef 缓存，不进全局 store（避免投影全量补拉的教训，
   见 renderer-memory-budget.md）。
 
+## 放大视图（2026-11-26，对齐上游 GenUiCard 的 expand 面）
+
+上游 `ui/src/gen-ui/components/GenUiCard.tsx` 的放大是「同一沙箱页在 Dialog 里重新 preview」；
+ACode 的卡片是 srcDoc iframe，按等价语义落地：
+
+- 卡片头在 `phase === "ready"` 时出现放大按钮（`chat.visualize.expand`），点击打开 Dialog：
+  `85vh × min(1100px, 94vw)`，关掉默认关闭按钮，右上角 `chat.visualize.collapse`；
+- **同一片段只跑一份**：放大期间内联 iframe 卸载，片段只在 Dialog 的 iframe 里执行（不并行
+  两套定时器/动画，也不重复发 `conversationVisualizationRead`——字节走组件 ref 缓存）；
+- 收起后内联 iframe 按缓存字节重建（片段内部状态不复位到上次滚动位置，这是与上游
+  「移动同一个 webview」的已知差异，代价换的是不复制 DOM 与不双跑脚本）；
+- Dialog iframe 与内联 iframe 使用同一个 `VISUALIZATION_IFRAME_SANDBOX` 常量，能力面不因
+  放大放宽；高度上报仍只认内联 iframe 的 `event.source`，Dialog 内的上报被丢弃；
+- Escape / 遮罩点击关闭由 Dialog 原语处理，关闭后焦点回到放大按钮（`onCloseAutoFocus`）。
+
+不移植的上游卡片面（记录理由，避免「仍未落」的误读）：
+
+| 上游 | ACode 处置 | 理由 |
+|---|---|---|
+| `GenUiCard` 的 copyImage | 不移植 | 复制图片走平台沙箱端口（main 侧 webview 截图）；ACode 卡片是纯 DOM iframe，无截图通道，且片段可交互，截一张静态图不是既有产品承诺。 |
+| `TweakPanel` / `setTweaks` 控件面板 | 不移植 | tweaks 是 gen-ui 沙箱页自声明的控件组契约；ACode 的 `::visualize` 片段是一次写入的 HTML，没有 tweak 声明通道，面板没有数据源。 |
+| `GenUiMessageResponse` + `domain/references.ts` | 不移植 | 那是「正文引用 → 卡片」的第二条渲染路径；ACode 的引用投影在 CLI 的 v4 投影层（artifactRow），renderer 只按 row 分发。两套并存会让同一指令渲染两张卡。 |
+
 ## 读取 effect 的收敛纪律（防无限重渲染 + RPC 洪泛）
 
 卡片挂载即发一次 `conversationVisualizationRead`（分块拼装）把字节读进缓存；该读取
@@ -179,7 +202,10 @@ effect 必须**收敛**——同一 `row.ref` 只读一次，读到 `ready` 后�
 6. 读取 effect 收敛（`test/genUiVisualizeCard.test.ts` 结构守护）：`identity` 经
    `useMemo` 稳定；读取 effect 依赖数组不含裸 `identity`。仓库无 DOM/组件渲染测试先例
    （无 jsdom / react-test-renderer），此不变量以源码结构断言钉住，防依赖漂移复发活锁。
-7. 真机 DOM 验收（`packages/desktop/scripts/e2e-visualization-card-render.mjs`，
+7. 放大视图：ready 态才出现放大按钮；放大期间内联 iframe 不在 DOM；Dialog iframe 的
+   `sandbox` 仍是 `allow-scripts`；Escape 关闭后焦点回放大按钮。
+   `test/genUiVisualizeCard.test.ts` 结构守护（源码断言）覆盖 1 与 3，未跑真机手测时如实标注。
+8. 真机 DOM 验收（`packages/desktop/scripts/e2e-visualization-card-render.mjs`，
    `pnpm --filter @acode/desktop e2e:genui-card`）：补场景 6 的缺口——场景 6 只能做源码
    正则守护与手写 commit-loop 仿真，从未在真实 React 调度器 + 真实 Chromium DOM 下跑过
    真实组件。该 harness 用仓库已有的真 Electron（`e2e-smoke.mjs` 同一手法：本仓 Electron

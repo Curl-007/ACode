@@ -9,11 +9,12 @@
 // 字节缓存只放组件 ref：artifactRow 是投影行，虚拟列表会复挂载；命中缓存不再
 // 发 RPC，也不进全局 store（投影全量补拉的教训见 renderer-memory-budget.md）。
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChartColumnIcon, RotateCcwIcon } from "lucide-react";
+import { ChartColumnIcon, Maximize2Icon, RotateCcwIcon, XIcon } from "lucide-react";
 import { TID_V4_ROW, testId } from "@acode/shared";
 import type { ArtifactRow } from "@acode/shared/acode-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
@@ -104,6 +105,8 @@ export const VisualizationArtifactRow = memo(function VisualizationArtifactRow({
   const loadFailedLabel = intl.formatMessage({ id: "chat.visualize.loadFailed" });
   const retryLabel = intl.formatMessage({ id: "chat.visualize.retry" });
   const oversizedLabel = intl.formatMessage({ id: "chat.visualize.oversized" });
+  const expandLabel = intl.formatMessage({ id: "chat.visualize.expand" });
+  const collapseLabel = intl.formatMessage({ id: "chat.visualize.collapse" });
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -112,6 +115,11 @@ export const VisualizationArtifactRow = memo(function VisualizationArtifactRow({
   const [retryCount, setRetryCount] = useState(0);
   const [height, setHeight] = useState(INITIAL_IFRAME_HEIGHT_PX);
   const [themeVariables, setThemeVariables] = useState("");
+  // 放大视图（上游 GenUiCard 的 expand 面）：同一片段在 Dialog 里以 85vh 重挂一次。
+  // 内联 iframe 在放大期间卸载（避免同一片段两套定时器/动画并行），收起后按缓存字节
+  // 直接重建，不再发 conversationVisualizationRead。
+  const [expanded, setExpanded] = useState(false);
+  const expandButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const cacheKey = identity ? `${identity.sessionId}/${identity.name}` : null;
   // 通道：宿主注入的 rowContext.readVisualization（SessionPane 已接线）；
@@ -248,30 +256,29 @@ export const VisualizationArtifactRow = memo(function VisualizationArtifactRow({
           {wide ? (
             <span className="shrink-0 text-ui-sm text-foreground-subtlest">{wideLabel}</span>
           ) : null}
+          {state.phase === "ready" && srcDoc !== null ? (
+            <Button
+              ref={expandButtonRef}
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0"
+              aria-label={expandLabel}
+              title={expandLabel}
+              data-testid={`v4-visualization-expand-${row.rowId}`}
+              onClick={() => setExpanded(true)}
+            >
+              <Maximize2Icon className="size-4" aria-hidden="true" />
+            </Button>
+          ) : null}
         </div>
-        {state.phase === "ready" && srcDoc !== null ? (
-          // 高度钳制在滚动容器上：iframe 自身按上报高度撑开，超出的部分卡片内滚动。
-          <div
-            className="max-h-[640px] overflow-y-auto overscroll-contain"
-            data-v4-visualization-scroll="true"
-          >
-            <iframe
-              ref={iframeRef}
-              title={title}
-              sandbox={VISUALIZATION_IFRAME_SANDBOX}
-              srcDoc={srcDoc}
-              style={{ height: `${height}px` }}
-              className="block w-full border-0 bg-card"
-              referrerPolicy="no-referrer"
-            />
-          </div>
-        ) : state.phase === "loading" ? (
+        {state.phase === "loading" ? (
           <div className="h-40 w-full animate-pulse bg-surface" aria-busy="true" />
         ) : state.phase === "oversized" ? (
           <div className="flex items-center gap-2 px-3 py-3 text-ui-sm text-foreground-subtle">
             {oversizedLabel}
           </div>
-        ) : (
+        ) : state.phase === "failed" ? (
           <div className="flex flex-wrap items-center gap-2 px-3 py-3">
             <span className="min-w-0 flex-1 text-ui-sm text-foreground-subtle">
               {loadFailedLabel}
@@ -287,8 +294,68 @@ export const VisualizationArtifactRow = memo(function VisualizationArtifactRow({
               {retryLabel}
             </Button>
           </div>
+        ) : expanded || srcDoc === null ? null : (
+          // 高度钳制在滚动容器上：iframe 自身按上报高度撑开，超出的部分卡片内滚动。
+          // 放大期间内联 iframe 卸载，片段只在 Dialog 里跑一份。
+          <div
+            className="max-h-[640px] overflow-y-auto overscroll-contain"
+            data-v4-visualization-scroll="true"
+          >
+            <iframe
+              ref={iframeRef}
+              title={title}
+              sandbox={VISUALIZATION_IFRAME_SANDBOX}
+              srcDoc={srcDoc}
+              style={{ height: `${height}px` }}
+              className="block w-full border-0 bg-card"
+              referrerPolicy="no-referrer"
+            />
+          </div>
         )}
       </div>
+      <Dialog open={expanded} onOpenChange={setExpanded}>
+        <DialogContent
+          showCloseButton={false}
+          aria-describedby={undefined}
+          data-v4-visualization-expanded="true"
+          className="z-40 flex h-[85vh] w-[min(1100px,94vw)] max-w-none flex-col gap-0 overflow-hidden p-0"
+          onCloseAutoFocus={(event) => {
+            // 收起后焦点回到放大按钮，不落回正文顶部。
+            event.preventDefault();
+            expandButtonRef.current?.focus();
+          }}
+        >
+          <div className="flex items-center gap-2 border-b border-card-border px-3 py-2">
+            <ChartColumnIcon
+              className="size-4 shrink-0 text-foreground-subtle"
+              aria-hidden="true"
+            />
+            <DialogTitle className="min-w-0 flex-1 truncate text-ui-base font-medium text-foreground">
+              {title}
+            </DialogTitle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={collapseLabel}
+              title={collapseLabel}
+              data-testid={`v4-visualization-collapse-${row.rowId}`}
+              onClick={() => setExpanded(false)}
+            >
+              <XIcon className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+          {srcDoc !== null ? (
+            <iframe
+              title={title}
+              sandbox={VISUALIZATION_IFRAME_SANDBOX}
+              srcDoc={srcDoc}
+              className="block min-h-0 w-full flex-1 border-0 bg-card"
+              referrerPolicy="no-referrer"
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </VisualizationRowShell>
   );
 });

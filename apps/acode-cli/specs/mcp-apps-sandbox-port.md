@@ -103,8 +103,8 @@ Shell 文档只加载打包资源，不联网：`default-src 'none'; script-src 
 | plugin-ui 宿主原语（样式变量/hostContext/能力/页面 owner） | ✅ 已落+测试（2026-11-26） | `packages/ui/src/plugin-ui/` |
 | gen-ui 沙箱页面（page/retainedPage/theme/tweaks） | ✅ 已落+测试（2026-11-26） | `packages/ui/src/gen-ui/`、`packages/ui/src/hooks/useGenUi.ts` |
 | gen-ui 服务装配（accessor + node 注册 + 沙箱登记中继） | ✅ 已落+测试（2026-11-26） | `services/node.ts`、`desktop/src/main/pluginSandbox/{hostRegisterRelay,windowRegisterRelay}.ts` |
-| gen-ui 运行时资源（visualize/vendor/calendar）与卡片 UI 面板 | ⛔ 未落 | 需要上游打包资产与面板路由 |
-| renderer 侧 `IPlatformService.pluginSandbox` 桥与 UI 卡片 | ⛔ 未落 | 需要 B1 视图面接入沙箱句柄 |
+| gen-ui 运行时资源（visualize/vendor/calendar）与卡片 UI 面板 | ⛔ 不移植 | 上游 `visualize-plugin` 自带 d3 / floating-ui / lucide 打包资产（约 916K），属插件资产而非核心；ACode 的对话内可视化走既有 `::visualize` → artifactRow 链路，已有自己的渲染栈。卡片面板同属该插件 UI，不重复建设。 |
+| renderer 侧 `IPlatformService.pluginSandbox` 桥 | ✅ 已落（2026-11-26） | `desktop/src/renderer/src/desktopPlatform.ts` 映射 preload 命名空间。卡片 UI 不复刻上游 `GenUiCard`：对话内可视化由 `ui/src/v4/VisualizationArtifactRow.tsx` 承担（2026-11-26 起含上游 expand 放大视图），依据见 `packages/ui/specs/gen-ui-visualize-card.md`「放大视图」节 |
 
 **可逆后台执行租约（2026-11-26 落地）**：复用 ACode 已有的
 `DesktopBrowserScreenshotActivityController`，把 `acquire` 的 `reason` 从字面量

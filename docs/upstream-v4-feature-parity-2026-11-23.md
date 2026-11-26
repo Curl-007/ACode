@@ -150,6 +150,14 @@ desktop 528、server 122、web 41。新增测试 8 例：`genUiVisualizeCard` +2
 10 秒超时失败一次；该文件单独重跑 32/32 通过，空载复跑全量 7866/0——判定为并发负载下的
 计时抖动，非代码回归（同一轮里并行跑了 knip 全仓扫描）。
 
+**2026-11-26 第四批门禁（选区批注 UI）**：lint 0 errors（238 warnings，未新增）/
+architecture new 0 / typecheck 通过 / knip:gate 绿 / ledger inputs 全绿（2904 项；新增
+`ZCode conversation selection comment UI` 台账条目后 `copied-components.json` 哈希已按
+CRLF→LF 归一重算）；全量 `pnpm test` exit 0，23 段汇总 `pass 7879, fail 0`。单包：ui 1321
+（+13）、acode-cli 3326、services 771、core 638、desktop 528、shared 529。新增测试 13 例：
+`conversationSelectionAnnotations`（8）、`selectionCommentAnchors`（5）。锚点的描述/还原依赖
+真实 DOM Range，仓库无 jsdom 先例，真机交互未在本批自动化（如实记录）。
+
 ## 6. 上游独有 UI 模块逐项审计（2026-11-26 模块级扫描）
 
 对照方式：上游 `packages/ui/src` 顶层条目逐一比对（上游有、ACode 无同名者），再按依赖与消费面

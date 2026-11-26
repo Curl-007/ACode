@@ -105,6 +105,7 @@ import { createACodeFileCitationRemarkPlugin } from "@/lib/acodeFileCitationRema
 import { windowsFileLinkEscapeRemarkPlugin } from "@/lib/windowsFileLinkEscapeRemarkPlugin.js";
 import { projectACodeFileCitations } from "@/lib/acodeFileCitation.js";
 import { projectAssistantVisualizeReferences } from "@/lib/assistantVisualizeReference.js";
+import { normalizeMarkdownCjkBareUrls } from "@/lib/markdownCjkBareUrl.js";
 import { rewriteMarkdownArtifactImageSources } from "@acode/shared";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
@@ -1011,7 +1012,11 @@ export const MessageResponse = memo(
       () =>
         rewriteMarkdownArtifactImageSources(
           normalizeMessageSingleDollarMath(
-            normalizeConsecutiveMarkdownImageBlocks(projectedCitationMarkdown),
+            // 中文紧贴裸 URL 的边界修正（spec: specs/markdown-cjk-bare-url.md）：
+            // GFM 只认 ASCII 空白为 URL 结束，`详见https://x/a中文` 会吞掉后续中文并让强调符失配。
+            normalizeMarkdownCjkBareUrls(
+              normalizeConsecutiveMarkdownImageBlocks(projectedCitationMarkdown),
+            ),
           ),
         ),
       [projectedCitationMarkdown],

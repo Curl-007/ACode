@@ -102,7 +102,10 @@ test("引用稳定性：内容不变返回 true，任何字段变化返回 false
 
 test("主目录状态变化：只报有前值的项目", () => {
   const project = { id: "p1", hostId: "local", primaryRootStatus: "ok" };
-  const previous = { tree: tree([], [{ ...project, primaryRootStatus: "missing" }]), errors: new Map() };
+  const previous = {
+    tree: tree([], [{ ...project, primaryRootStatus: "missing" }]),
+    errors: new Map(),
+  };
   const changes = collectPrimaryRootChanges(previous, tree([], [project]));
   assert.equal(changes.length, 1);
   assert.equal(changes[0]!.previous, "missing");
@@ -144,7 +147,10 @@ test("Controller 修订号：快照同时推进目录与来源，活动 delta �
   await Promise.resolve();
 
   const meta = (taskId: string) => ({ taskId, workspacePath: "/w" });
-  const row = (lastActivityAt: number, membership = { pinned: false, archived: false, active: true }) => ({
+  const row = (
+    lastActivityAt: number,
+    membership = { pinned: false, archived: false, active: true },
+  ) => ({
     address: { workspacePath: "/w", taskId: "t1" },
     meta: meta("t1"),
     membership,
@@ -195,7 +201,10 @@ test("Controller 修订号：快照同时推进目录与来源，活动 delta �
       deltas: [
         {
           op: "task.upserted",
-          task: { ...row(4, { pinned: true, archived: false, active: true }), sourceAvailability: "offline" },
+          task: {
+            ...row(4, { pinned: true, archived: false, active: true }),
+            sourceAvailability: "offline",
+          },
         },
       ],
     },

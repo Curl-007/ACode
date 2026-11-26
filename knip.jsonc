@@ -215,6 +215,9 @@
         // B5-b 沙箱页面与宿主原语：卡片 UI 与面板路由随后落，先登记为入口。
         "src/gen-ui/index.ts",
         "src/gen-ui/host.ts",
+        // B2 项目侧栏：分组展开投影随 B2-d 分组视图接线（spec
+        // apps/acode-cli/specs/project-sidebar-port.md §6），先登记为入口。
+        "src/project-sidebar/grouped-expansion.ts",
         "src/plugin-ui/hostPrimitives.ts",
         // Gen UI 卡片钩子：卡片 UI 组件随后落，先登记为入口。
         "src/hooks/useGenUi.ts",

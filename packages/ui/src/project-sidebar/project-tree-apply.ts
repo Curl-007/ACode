@@ -1,6 +1,10 @@
 // Ported from zai-org/ZCode v4.0.0 (Apache-2.0, Copyright 2026 Z.AI Co., Ltd).
 // Modified by ACode: 从 useProjectTree 拆出（400 行门禁），行为不变。
-import type { ProjectAvailability, ProjectTaskRef, ProjectTree } from "@/project-sidebar/contract.js";
+import type {
+  ProjectAvailability,
+  ProjectTaskRef,
+  ProjectTree,
+} from "@/project-sidebar/contract.js";
 import { areStabilizedValuesEquivalent } from "@/v4/taskListItemStabilization.js";
 
 /** 读取层发布的成功 host 集合与错误表按内容比较，内容不变就保留原引用。 */
@@ -8,13 +12,13 @@ export function sameReadErrors(
   left: ReadonlyMap<string, string>,
   right: ReadonlyMap<string, string>,
 ): boolean {
-  return left.size === right.size && [...left].every(([hostId, message]) => right.get(hostId) === message);
+  return (
+    left.size === right.size &&
+    [...left].every(([hostId, message]) => right.get(hostId) === message)
+  );
 }
 
-export function sameOnlineHostIds(
-  left: ReadonlySet<string>,
-  right: ReadonlySet<string>,
-): boolean {
+export function sameOnlineHostIds(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
   return left.size === right.size && [...right].every((hostId) => left.has(hostId));
 }
 
@@ -34,14 +38,11 @@ export interface AcceptedSnapshot {
 }
 
 const treeTaskKey = (task: ProjectTree["tasks"][number]) =>
-  JSON.stringify([
-    task.hostId,
-    task.workspaceIdentity?.trim() || task.workspacePath,
-    task.taskId,
-  ]);
+  JSON.stringify([task.hostId, task.workspaceIdentity?.trim() || task.workspacePath, task.taskId]);
 
-const navigationKey = (target: Pick<ProjectTaskRef, "workspacePath" | "workspaceIdentity" | "taskId">) =>
-  JSON.stringify([target.workspaceIdentity?.trim() || target.workspacePath, target.taskId]);
+const navigationKey = (
+  target: Pick<ProjectTaskRef, "workspacePath" | "workspaceIdentity" | "taskId">,
+) => JSON.stringify([target.workspaceIdentity?.trim() || target.workspacePath, target.taskId]);
 
 /**
  * 自动归档只改 Host `archived`，没有走手动归档的 UI 清理，会留下「列表消失、详情残留」。

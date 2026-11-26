@@ -1824,6 +1824,66 @@ const enUS: Record<string, string> = {
   "taskList.forkedUntitled": "New task",
   "taskList.noTasks": "No tasks yet",
   "taskList.noArchivedTasks": "No archived tasks",
+  "taskList.title": "Tasks",
+  "taskGroup.view": "Grouped",
+  "taskList.noUnreadTasks": "No unread tasks",
+  "project.projects": "Projects",
+  "project.tasks": "Tasks",
+  "project.new": "New project",
+  "project.createTask": "New task",
+  "project.addFolder": "Add folder",
+  "project.expandAll": "Expand all",
+  "project.collapseAll": "Collapse all",
+  "project.edit": "Edit project",
+  "project.delete": "Delete project",
+  "project.pin": "Pin project",
+  "project.unpin": "Unpin project",
+  "project.removeEntry": "Remove from this computer",
+  "project.connect": "Connect device",
+  "project.deviceSettings": "Device settings",
+  "project.hasUnread": "Has unread tasks",
+  "project.offline": "Offline",
+  "project.unresolved": "Needs confirmation",
+  "project.noFolders": "No folders",
+  "project.primaryRootMissing": "Primary folder is missing",
+  "project.primaryRootUnavailable": "Primary folder is unavailable",
+  "project.legacySingleRoot": "Single folder",
+  "project.legacyUpgradeRequired": "Upgrade to a project before editing",
+  "project.thisComputer": "This computer",
+  "project.deviceStatus.online": "Online",
+  "project.deviceStatus.connecting": "Connecting",
+  "project.deviceStatus.offline": "Offline",
+  "project.deviceStatus.pending": "Needs attention",
+  "project.deviceStatus.failed": "Connection failed",
+  "project.view": "Switch view",
+  "project.viewByProject": "By project",
+  "project.viewRecentlyUpdated": "Recently updated",
+  "project.viewUnread": "Unread only",
+  "project.worktrees": "Managed worktrees",
+  "project.trustFolderTitle": "Trust this folder?",
+  "project.trustFoldersTitle": "Trust these folders?",
+  "project.trustFoldersDescription":
+    "ACode will read and write files and run commands in these directories. Only grant this for folders you trust.",
+  "project.trustFoldersAndCreate": "Trust and create",
+  "project.trustFoldersAndRestore": "Trust and restore",
+  "project.actions": "Project actions",
+  "project.name": "Project name",
+  "project.folders": "Folders",
+  "project.add": "Add",
+  "project.removeFolder": "Remove folder",
+  "project.primary": "Primary folder",
+  "project.setPrimary": "Set as primary",
+  "project.primaryBadge": "Primary",
+  "project.browse": "Browse…",
+  "project.cancel": "Cancel",
+  "project.save": "Save",
+  "project.create": "Create",
+  "project.restore": "Restore",
+  "project.restoreDescription":
+    "The project and its task assignments are kept exactly as they were.",
+  "project.deleteConfirmTitle": "Delete this project?",
+  "project.deleteConfirmDescription":
+    "Tasks are kept; the project leaves the sidebar and can be restored later.",
   "taskList.loading": "Loading tasks...",
   "taskList.syncingRemoteWorkspaces": "Loading remote tasks...",
   "taskList.showMore": "Show more",
@@ -2866,9 +2926,9 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.import.preview.duplicateExisting": "Already exists",
   "settings.modelProvider.import.preview.duplicateCandidate": "Duplicate of another source",
   "settings.modelProvider.import.preview.duplicateExistingReason":
-    "Same as existing provider \"{name}\"; not selected by default",
+    'Same as existing provider "{name}"; not selected by default',
   "settings.modelProvider.import.preview.duplicateCandidateReason":
-    "Same as \"{name}\"; not selected by default",
+    'Same as "{name}"; not selected by default',
   "settings.modelProvider.import.preview.modelCount": "{count} models",
   "settings.modelProvider.import.preview.keyPresent": "Key {hint}",
   "settings.modelProvider.import.preview.keyMissing": "No key detected",
@@ -2877,21 +2937,26 @@ const enUS: Record<string, string> = {
   "settings.modelProvider.import.result.empty": "Nothing was imported in this run.",
   "settings.modelProvider.import.skipReason.model-exists": "Model already exists",
   "settings.modelProvider.import.warnings.title": "Scan warnings ({count})",
-  "settings.modelProvider.import.warning.source-read-failed": "Failed to read configuration: {file}",
+  "settings.modelProvider.import.warning.source-read-failed":
+    "Failed to read configuration: {file}",
   "settings.modelProvider.import.warning.invalid-json":
     "{source} configuration is not valid JSON; skipped",
   "settings.modelProvider.import.warning.invalid-toml":
     "{source} configuration is not valid TOML (line {line}); skipped",
-  "settings.modelProvider.import.warning.no-table": "{source} configuration has no model_providers table",
+  "settings.modelProvider.import.warning.no-table":
+    "{source} configuration has no model_providers table",
   "settings.modelProvider.import.warning.auth-ignored":
     "{source} auth.json could not be parsed; no key was read",
   "settings.modelProvider.import.warning.env-missing-key":
     "Environment variable {key} referenced by {source} is not set; the provider has no key",
-  "settings.modelProvider.import.warning.config-invalid-json": "This entry is not valid JSON; skipped",
+  "settings.modelProvider.import.warning.config-invalid-json":
+    "This entry is not valid JSON; skipped",
   "settings.modelProvider.import.warning.unsupported-api-format":
     "ACode does not support this API format; skipped {count} entries",
-  "settings.modelProvider.import.warning.unsupported-app-type": "Skipped {count} unsupported entries",
-  "settings.modelProvider.import.warning.file-too-large": "Configuration file too large; skipped: {file}",
+  "settings.modelProvider.import.warning.unsupported-app-type":
+    "Skipped {count} unsupported entries",
+  "settings.modelProvider.import.warning.file-too-large":
+    "Configuration file too large; skipped: {file}",
   "settings.modelProvider.import.warning.db-too-large": "Database copy too large; skipped: {file}",
   "settings.modelProvider.import.warning.candidate-invalid":
     "{source} contained an invalid candidate ({reason}); skipped",
@@ -2899,7 +2964,8 @@ const enUS: Record<string, string> = {
     "Too many candidates; {count} entries were truncated",
   "settings.modelProvider.import.error.invalid-args":
     "Invalid arguments; nothing was read or written.",
-  "settings.modelProvider.import.error.scan-stale": "The scan results have expired. Scan again to import.",
+  "settings.modelProvider.import.error.scan-stale":
+    "The scan results have expired. Scan again to import.",
   "settings.modelProvider.import.error.candidate-missing":
     "Some candidates are no longer valid and were removed from the selection; nothing was written.",
   "settings.modelProvider.import.error.candidateMissingNote":
@@ -4438,9 +4504,12 @@ const enUS: Record<string, string> = {
   "git.managedWorktree.creation.startingSession": "Starting task",
   "git.managedWorktree.dialog.archived": "Archived",
   "git.managedWorktree.dialog.confirm.directory": "The worktree directory will be deleted.",
-  "git.managedWorktree.dialog.confirm.discardChanges": "This worktree has uncommitted changes. They will be discarded.",
-  "git.managedWorktree.dialog.confirm.ignored": "Ignored files, such as dependencies and build output, are also deleted.",
-  "git.managedWorktree.dialog.confirm.tasks": "Tasks that use it are kept, but they become read-only.",
+  "git.managedWorktree.dialog.confirm.discardChanges":
+    "This worktree has uncommitted changes. They will be discarded.",
+  "git.managedWorktree.dialog.confirm.ignored":
+    "Ignored files, such as dependencies and build output, are also deleted.",
+  "git.managedWorktree.dialog.confirm.tasks":
+    "Tasks that use it are kept, but they become read-only.",
   "git.managedWorktree.dialog.confirm.title": "Delete worktree {name}?",
   "git.managedWorktree.dialog.delete": "Delete worktree",
   "git.managedWorktree.dialog.description": "Worktrees that ACode manages for {project}",
@@ -4452,9 +4521,11 @@ const enUS: Record<string, string> = {
   "git.managedWorktree.dialog.error.generic": "Couldn't delete the worktree",
   "git.managedWorktree.dialog.error.removing": "This worktree is being deleted",
   "git.managedWorktree.dialog.error.running": "A task is running",
-  "git.managedWorktree.dialog.error.sessionClose": "Couldn't unload the tasks using this worktree. The worktree was kept.",
+  "git.managedWorktree.dialog.error.sessionClose":
+    "Couldn't unload the tasks using this worktree. The worktree was kept.",
   "git.managedWorktree.dialog.error.tasks": "A task is using this worktree",
-  "git.managedWorktree.dialog.error.terminal": "Close the terminals running in this directory first",
+  "git.managedWorktree.dialog.error.terminal":
+    "Close the terminals running in this directory first",
   "git.managedWorktree.dialog.loadFailed": "Couldn't load worktrees",
   "git.managedWorktree.dialog.missing": "Directory missing",
   "git.managedWorktree.dialog.noTasks": "No tasks",
@@ -4465,8 +4536,10 @@ const enUS: Record<string, string> = {
   "git.managedWorktree.dialog.title": "Worktrees",
   "git.managedWorktree.dialog.untitledTask": "Untitled task",
   "git.managedWorktree.error.bucket-exhausted": "Couldn't allocate a worktree folder",
-  "git.managedWorktree.error.carry-failed": "Couldn't carry uncommitted changes into the new worktree",
-  "git.managedWorktree.error.command-unconfirmed": "Couldn't confirm whether the task started. Nothing was deleted. Try again later.",
+  "git.managedWorktree.error.carry-failed":
+    "Couldn't carry uncommitted changes into the new worktree",
+  "git.managedWorktree.error.command-unconfirmed":
+    "Couldn't confirm whether the task started. Nothing was deleted. Try again later.",
   "git.managedWorktree.error.copy-failed": "Couldn't copy files listed in .worktreeinclude",
   "git.managedWorktree.error.generic": "The worktree operation failed",
   "git.managedWorktree.error.git-failed": "The Git operation failed",
@@ -4475,10 +4548,14 @@ const enUS: Record<string, string> = {
   "git.managedWorktree.error.not-managed": "This folder isn't a worktree managed by ACode",
   "git.managedWorktree.error.not-repository": "The project folder isn't a Git repository",
   "git.managedWorktree.error.removing": "This worktree is being deleted. Try again later.",
-  "git.managedWorktree.error.session-close-failed": "Couldn't unload the tasks using this worktree. The worktree was kept.",
-  "git.managedWorktree.error.session-failed": "The worktree was created, but the task failed to start",
-  "git.managedWorktree.error.slash-unsupported": "The first message of a worktree task can't be a command",
-  "git.managedWorktree.error.start-ref-missing-subdir": "The selected starting point doesn't contain the project folder",
+  "git.managedWorktree.error.session-close-failed":
+    "Couldn't unload the tasks using this worktree. The worktree was kept.",
+  "git.managedWorktree.error.session-failed":
+    "The worktree was created, but the task failed to start",
+  "git.managedWorktree.error.slash-unsupported":
+    "The first message of a worktree task can't be a command",
+  "git.managedWorktree.error.start-ref-missing-subdir":
+    "The selected starting point doesn't contain the project folder",
   "git.managedWorktree.error.task-immovable": "Worktree tasks can't be moved to another project",
   "git.managedWorktree.error.unsupported-agent": "This Agent version doesn't support worktrees",
   "git.managedWorktree.error.worktree-dirty": "The worktree has uncommitted changes",
@@ -4487,11 +4564,13 @@ const enUS: Record<string, string> = {
   "git.managedWorktree.ref.currentHead": "Current HEAD ({ref})",
   "git.managedWorktree.ref.detached": "detached · {sha}",
   "git.managedWorktree.ref.localBranches": "Local branches",
-  "git.managedWorktree.ref.note": "The new worktree is created from the selected branch. Your local branch does not change. Uncommitted changes are not included.",
+  "git.managedWorktree.ref.note":
+    "The new worktree is created from the selected branch. Your local branch does not change. Uncommitted changes are not included.",
   "git.managedWorktree.ref.remoteBranches": "Remote branches",
   "git.managedWorktree.ref.title": "Create the new worktree from",
   "git.managedWorktree.toggle.label": "worktree",
-  "git.managedWorktree.toggle.tooltip": "Run in a new worktree: an isolated copy that works in parallel with your local checkout",
+  "git.managedWorktree.toggle.tooltip":
+    "Run in a new worktree: an isolated copy that works in parallel with your local checkout",
   "taskList.managedWorktreeLabel": "Worktree task",
   "chat.message.fork": "Fork",
   "chat.message.forking": "Forking...",
@@ -7215,7 +7294,8 @@ const enUS: Record<string, string> = {
   "teamPanel.review.diffUnavailable.refUnresolved":
     "The worktree was cleaned up and the commits are unreachable.",
   "teamPanel.review.diffUnavailable.not_a_repository": "This workspace is not a Git repository.",
-  "teamPanel.review.diffUnavailable.git_unavailable": "Git is unavailable or the read command failed.",
+  "teamPanel.review.diffUnavailable.git_unavailable":
+    "Git is unavailable or the read command failed.",
   "teamPanel.review.diffUnavailable.timeout": "The read timed out.",
   "teamPanel.review.diffUnavailable.tooLarge":
     "The content is too large and was omitted; ask the captain to narrow the range or use the review tool.",

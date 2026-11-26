@@ -93,27 +93,24 @@ export function useProjectTree() {
   const removeTaskState = useACodeSessionStore((state) => state.removeTaskState);
   const accepted = useRef<AcceptedSnapshot | null>(null);
 
-  const publish = useCallback(
-    (next: Awaited<ReturnType<typeof readProjectSidebarTree>>) => {
-      setTree((previous) => stabilizeProjectTree(previous, next.tree));
-      // 树已复用等价引用，但连接/入口每次 RPC 都是新对象，仍会广播整棵目录。
-      // 在接收边界比较完整内容；连接变化与入口移除仍发布，不在组件 memo 中忽略字段。
-      setAvailability((previous) =>
-        sameAvailability(previous, next.availability) ? previous : next.availability,
-      );
-      setDirectory((previous) =>
-        areStabilizedValuesEquivalent(previous, next.directory) ? previous : next.directory,
-      );
-      setOnlineHostIds((previous) =>
-        sameOnlineHostIds(previous, next.onlineHostIds) ? previous : next.onlineHostIds,
-      );
-      setHostReadErrors((previous) =>
-        sameReadErrors(previous, next.errors) ? previous : next.errors,
-      );
-      setError(null);
-    },
-    [],
-  );
+  const publish = useCallback((next: Awaited<ReturnType<typeof readProjectSidebarTree>>) => {
+    setTree((previous) => stabilizeProjectTree(previous, next.tree));
+    // 树已复用等价引用，但连接/入口每次 RPC 都是新对象，仍会广播整棵目录。
+    // 在接收边界比较完整内容；连接变化与入口移除仍发布，不在组件 memo 中忽略字段。
+    setAvailability((previous) =>
+      sameAvailability(previous, next.availability) ? previous : next.availability,
+    );
+    setDirectory((previous) =>
+      areStabilizedValuesEquivalent(previous, next.directory) ? previous : next.directory,
+    );
+    setOnlineHostIds((previous) =>
+      sameOnlineHostIds(previous, next.onlineHostIds) ? previous : next.onlineHostIds,
+    );
+    setHostReadErrors((previous) =>
+      sameReadErrors(previous, next.errors) ? previous : next.errors,
+    );
+    setError(null);
+  }, []);
 
   const readOnce = useCallback(async () => {
     const request = serial.current;

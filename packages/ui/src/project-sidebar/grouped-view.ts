@@ -9,7 +9,9 @@ import type {
 import type { ProjectTask } from "@/project-sidebar/contract.js";
 
 /** 组成员 join 键：服务端 workspaceKey 与客户端身份一致（identity ?? path）。 */
-export function taskGroupKey(task: Pick<ProjectTask, "workspacePath" | "workspaceIdentity" | "taskId">) {
+export function taskGroupKey(
+  task: Pick<ProjectTask, "workspacePath" | "workspaceIdentity" | "taskId">,
+) {
   return JSON.stringify([task.workspaceIdentity?.trim() || task.workspacePath, task.taskId]);
 }
 

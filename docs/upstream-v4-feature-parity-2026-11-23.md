@@ -127,6 +127,11 @@ acode-cli 1258。之前记录的 services gitPostureGatewayWiring 1 例在全量
 design 插件缺 tier 且描述漂移，见 5167b3c0），以及本批自查引入的 design 插件两份宿主
 清单不一致（见 2519b1d5）。
 
+**2026-11-26 B2 项目侧栏门禁**：lint 0 errors / architecture new 0 / knip:gate 绿 /
+typecheck 通过 / ledger inputs 全绿（2904 项）/ 全量 `pnpm test` exit 0，23 段汇总
+`pass 7856, fail 0`。B2 新增测试 20 例：`projectSidebarFoundation`（10）、
+`projectSidebarOwner`（7）、`projectSidebarLocaleKeys`（3）。
+
 **2026-11-26 第二批门禁**：lint 0 errors / architecture new 0 / knip:gate 绿 / typecheck 通过 /
 ledger inputs 全绿（2904 项，新增 3 项输入哈希已按 CRLF→LF 归一重算，与 CI 口径一致）；
 全量 `pnpm test` 全部 `fail 0`（acode-cli 3363、services 778、ui 1278、desktop 528、shared 529）。

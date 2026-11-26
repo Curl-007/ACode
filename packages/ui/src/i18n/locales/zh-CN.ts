@@ -1761,6 +1761,14 @@ const zhCN: Record<string, string> = {
   "project.viewByProject": "按项目",
   "project.viewRecentlyUpdated": "按最近更新",
   "project.viewUnread": "只看未读",
+  "project.manage": "管理项目",
+  "project.manageDescription": "批量管理本机项目：删除、恢复或清理已删项目的数据。",
+  "project.purgeData": "清理项目数据",
+  "project.purgeDataConfirmTitle": "清理这个项目的数据？",
+  "project.purgeDataConfirmDescription":
+    "会删除该项目的会话记录与检查点，无法恢复。项目需先删除；仍在运行或被引用的会话会被保留。",
+  "project.purgeDataPartial":
+    "已清理，保留 {running} 个运行中会话、{referenced} 个被引用会话，{failed} 项失败。",
   "project.worktrees": "受管 worktree",
   "project.trustFolderTitle": "信任此文件夹？",
   "project.trustFoldersTitle": "信任这些文件夹？",

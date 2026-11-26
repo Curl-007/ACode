@@ -1,6 +1,6 @@
 # Spec：项目侧栏 / 项目层（B2）移植实施
 
-> 状态：**实施中**（B2-a 基础层 + owner 层 + UI 层 + B2-b 入口登记已落地）。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
+> 状态：**实施中**（B2-a 基础层 + owner + UI、B2-b 入口登记、B2-c 项目批量管理、B2-d 分组视图已落地）。裁决：**「B2 项目侧栏 以上游为准」**（用户 2026-11-26）——引入「项目」
 > 作为侧栏一等实体，按上游信息架构实施。
 > 上游参照：`zai-org/ZCode` v4.0.0（`a4b44451`，Apache-2.0）
 > `packages/ui/src/project-sidebar/`（96 文件 16.6k 行）+ `project-workflow/` +
@@ -154,6 +154,17 @@ Host projectService.readTree  ──┐
 未移植：上游的设备分区（远程设备卡、连接进度条、诊断面板）——ACode 的远程连接状态由
 既有 `ReconnectingRemoteWorkspaceLogTooltip` 与侧栏 workspace 行承载；再建一套设备分区会
 形成第二份连接状态展示。
+
+### 7.0.1 B2-c 项目批量管理 / B2-d 分组视图（ACode 适配）
+
+- **B2-c**：上游是设置页「项目」分区（`ProjectManagement` + `ProjectManagementRow` +
+  `project-management-view` 约 900 行）。ACode 的 `SettingsPage.tsx` 已到 god-component
+  行数棘轮上限（1347），因此改为项目分区菜单打开的 `ProjectManagementDialog`，只保留三条
+  真实动作：软删、恢复、清理已删项目数据（`measureProjectData` / `deleteProjectData` 已是
+  B2 服务层能力）。不做上游的「设备全集批量移除」与「疑似未使用」推断。
+- **B2-d**：分组视图由 ACode 既有 `WorkspaceGroupedTasksSection` + `useGroupedTaskView`
+  承担，侧栏工具栏的视图切换（项目 / 分组 / 时间线 / 归档）即是入口；不再移植上游
+  `TaskGroupedView`（547 行），避免两套分组渲染与两套拖拽排序。
 
 ### 7.1 不移植的上游 hook 与理由（B2-a 实测）
 

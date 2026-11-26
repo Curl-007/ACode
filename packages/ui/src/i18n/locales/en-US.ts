@@ -1859,6 +1859,15 @@ const enUS: Record<string, string> = {
   "project.viewByProject": "By project",
   "project.viewRecentlyUpdated": "Recently updated",
   "project.viewUnread": "Unread only",
+  "project.manage": "Manage projects",
+  "project.manageDescription":
+    "Manage local projects in bulk: remove, restore, or purge deleted project data.",
+  "project.purgeData": "Purge project data",
+  "project.purgeDataConfirmTitle": "Purge this project's data?",
+  "project.purgeDataConfirmDescription":
+    "Deletes the project's sessions and checkpoints permanently. The project must be removed first; running or referenced sessions are kept.",
+  "project.purgeDataPartial":
+    "Purged. Kept {running} running and {referenced} referenced sessions; {failed} items failed.",
   "project.worktrees": "Managed worktrees",
   "project.trustFolderTitle": "Trust this folder?",
   "project.trustFoldersTitle": "Trust these folders?",

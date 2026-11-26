@@ -9,6 +9,8 @@ import { ProjectSidebarNode } from "@/project-sidebar/ProjectSidebarNode.js";
 import { ProjectTaskRows } from "@/project-sidebar/ProjectTaskRows.js";
 import { SortableProjects } from "@/project-sidebar/SortableProjects.js";
 import { ProjectEditor } from "@/project-sidebar/ProjectEditor.js";
+import { ProjectManagementDialog } from "@/project-sidebar/ProjectManagementDialog.js";
+import { FolderCog } from "lucide-react";
 import { useProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
 import { useProjectPinIntent } from "@/project-sidebar/useProjectPinIntent.js";
 import { ProjectTaskListContext } from "@/project-sidebar/ProjectTaskListContext.js";
@@ -70,6 +72,7 @@ export function ProjectSidebarProjectsBody({
   } = directory;
   const { tree, pin } = useProjectPinIntent(authoritativeTree);
   const [editor, setEditor] = useState<{ project: VirtualProject | null } | null>(null);
+  const [managing, setManaging] = useState(false);
   const msg = (id: string) => intl.formatMessage({ id: `project.${id}` });
   const preferences = directory.preferences;
   const projects = preferences.sort(authoritativeTree.projects.filter((p) => !p.deleted));
@@ -187,6 +190,18 @@ export function ProjectSidebarProjectsBody({
                 <Plus className="size-3.5" />
               </Button>
             </ControlHintTooltip>
+            <ControlHintTooltip title={msg("manage")}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-foreground-subtle hover:text-foreground"
+                data-testid="virtual-project-manage"
+                aria-label={msg("manage")}
+                onClick={() => setManaging(true)}
+              >
+                <FolderCog className="size-3.5" />
+              </Button>
+            </ControlHintTooltip>
             <ControlHintTooltip title={msg("createTask")}>
               <Button
                 variant="ghost"
@@ -229,6 +244,14 @@ export function ProjectSidebarProjectsBody({
           </div>
         </div>
       </WorkspacePurposeSection>
+      {managing && service ? (
+        <ProjectManagementDialog
+          service={service}
+          projects={tree.projects}
+          refresh={refresh}
+          onClose={() => setManaging(false)}
+        />
+      ) : null}
       {editor && service ? (
         <ProjectEditor
           key={editor.project?.id ?? "new"}

@@ -60,6 +60,7 @@ import { bindAppControlNavigationHost } from "./appControlNavigationWindow.js";
 import { buildHostE2ECoverageEnv } from "./e2eCoverage.js";
 import type { ExtensionHostSupervisor } from "./extensionHostSupervisor.js";
 import { extensionWindowToMainMessageSchema } from "@acode/shared/extension-host";
+import { bindPluginSandboxRegisterHost } from "./pluginSandbox/index.js";
 
 export interface WindowBootstrapOptions {
   restoreSession?: boolean;
@@ -339,10 +340,17 @@ export function spawnHostProcess(
   // 扩展 Window Host 登记（上游 v4 B1）：收到它的 window-ready 后才牵线。
   dependencies.extensionHostSupervisor?.trackWindowHost(child);
 
+  // 沙箱登记（B5-b）：host 请求建沙箱，句柄按 requestId 回给同一 Host。
+  const acceptSandboxRegister = bindPluginSandboxRegisterHost(child, (line) =>
+    dependencies.logger.warn(line),
+  );
+
   child.on("message", (message: unknown) => {
     // 扩展 L0（window-ready/reload/logs-request）：监管器在 trackWindowHost 里挂的监听接收；
     // 这里先判扩展消息直接放行（hostResponseMessageSchema 不含它们，避免 shared 反向依赖协议模块）。
     if (extensionWindowToMainMessageSchema.safeParse(message).success) return;
+    // 沙箱登记请求同样走独立 schema（不在 hostResponseMessageSchema 里）。
+    if (acceptSandboxRegister(message)) return;
     const result = hostResponseMessageSchema.safeParse(message);
     if (!result.success) {
       return;

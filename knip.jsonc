@@ -210,7 +210,15 @@
     },
     "packages/ui": {
       // extension-slots 模块清单供架构 context 消费。
-      "entry": ["src/extension-slots/module.ts"],
+      "entry": [
+        "src/extension-slots/module.ts",
+        // B5-b 沙箱页面与宿主原语：卡片 UI 与面板路由随后落，先登记为入口。
+        "src/gen-ui/index.ts",
+        "src/gen-ui/host.ts",
+        "src/plugin-ui/hostPrimitives.ts",
+        // Gen UI 卡片钩子：卡片 UI 组件随后落，先登记为入口。
+        "src/hooks/useGenUi.ts",
+      ],
       "ignoreDependencies": [
         // 以下 4 项由 packages/ui/src/components/**（ai-elements，被下方全局 ignore 排除在 knip 分析外）消费：persona.tsx、canvas/connection/controls/edge/node/panel/toolbar.tsx、terminal.tsx、conversation.tsx
         "@rive-app/react-webgl2",

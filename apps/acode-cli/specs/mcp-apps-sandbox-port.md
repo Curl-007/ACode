@@ -100,7 +100,10 @@ Shell 文档只加载打包资源，不联网：`default-src 'none'; script-src 
 | renderer relay shell + guest preload | ✅ 已落+测试 | `renderer/src/plugin-sandbox/`、`preload/pluginSandbox.ts` |
 | gen-ui 协议与服务 | ✅ 已落+测试 | `packages/shared/src/gen-ui`、`packages/services/src/gen-ui` |
 | 可逆后台执行租约（`PluginSandboxExecutionActive`） | ✅ 已落+测试（2026-11-26） | `main/pluginSandbox/host.ts`、`browserView/browserScreenshotActivityController.ts`（reason 拓宽）、`preload/pluginSandboxHostBridge.ts` |
-| gen-ui 运行时资源（visualize/vendor/calendar）与 UI 面板 | ⛔ 未落 | 需要上游打包资产与面板路由 |
+| plugin-ui 宿主原语（样式变量/hostContext/能力/页面 owner） | ✅ 已落+测试（2026-11-26） | `packages/ui/src/plugin-ui/` |
+| gen-ui 沙箱页面（page/retainedPage/theme/tweaks） | ✅ 已落+测试（2026-11-26） | `packages/ui/src/gen-ui/`、`packages/ui/src/hooks/useGenUi.ts` |
+| gen-ui 服务装配（accessor + node 注册 + 沙箱登记中继） | ✅ 已落+测试（2026-11-26） | `services/node.ts`、`desktop/src/main/pluginSandbox/{hostRegisterRelay,windowRegisterRelay}.ts` |
+| gen-ui 运行时资源（visualize/vendor/calendar）与卡片 UI 面板 | ⛔ 未落 | 需要上游打包资产与面板路由 |
 | renderer 侧 `IPlatformService.pluginSandbox` 桥与 UI 卡片 | ⛔ 未落 | 需要 B1 视图面接入沙箱句柄 |
 
 **可逆后台执行租约（2026-11-26 落地）**：复用 ACode 已有的

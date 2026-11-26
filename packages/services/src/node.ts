@@ -432,6 +432,7 @@ import { createAppControlService } from "./app-control/index.js";
 import { createAppControlDiscoveryDirectory } from "./app-control/discovery-directory.js";
 import type { AppControlServiceHandle, AppControlNavigationPort } from "./app-control/contract.js";
 import { createManagedWorktreeService } from "./managed-worktree-tasks/service.js";
+import { createGenUiService, IGenUiService } from "./gen-ui/index.js";
 import { createWorktreeRemovalGate } from "./managed-worktree-tasks/removal-gate.js";
 import {
   IExtensionGrantsService,
@@ -1377,6 +1378,10 @@ export function createLocalServices(options: {
     postToMain(message: ExtensionWindowToMainMessage): void;
     /** 会话列表泵的来源：desktop Host 注入控制器任务投影（本进程内，不进 RPC）。 */
     taskRows?: import("./extensions/sessionListPump.js").ExtensionTaskRowsSource;
+    /** 沙箱登记（B5-b）：Host 经 parentPort 请 Main 建沙箱并回句柄；缺省时 Gen UI 不可用。 */
+    registerSandbox?: (
+      input: import("@acode/shared/mcp-apps").PluginSandboxRegisterInput,
+    ) => Promise<import("@acode/shared/mcp-apps").PluginSandboxHandle>;
     /** createLocalServices 完成后调用：读静态表并请 Main 牵线。 */
     onReady(handle: WindowHostExtensions): void;
   };
@@ -2628,6 +2633,12 @@ export function createLocalServices(options: {
     settingService,
     isCwdBlocked: (cwd) => worktreeRemovalGate.isRemoving(cwd),
   });
+  // Gen UI 服务（上游 v4 B5-b）：沙箱登记只在 desktop local host 有桥；缺省时明确报不可用。
+  const genUiService = createGenUiService(
+    options?.extensionWindowBridge?.registerSandbox
+      ? { registerSandbox: options.extensionWindowBridge.registerSandbox }
+      : {},
+  );
   const managedWorktreeService = createManagedWorktreeService({
     isLocalHost: !options?.projectStorageHostId || options.projectStorageHostId === "local",
     repository: () => taskIndexRepo.getProjectRepository(),
@@ -2786,6 +2797,8 @@ export function createLocalServices(options: {
       windowHostExtensions?.grantsService ??
         (new Proxy({}, { get: () => () => { throw new Error("extension grants are only available on the desktop local host"); } }) as never),
     )
+    // Gen UI 服务（B5-b）：沙箱登记由 Host 注入；没有桥时 prepareSandbox 明确报不可用。
+    .register(IGenUiService, genUiService)
     .register(ISettingService, settingService)
     .register(IOnboardingRecordService, onboardingRecordService)
     .register(ICredentialService, credentialService)

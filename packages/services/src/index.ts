@@ -68,6 +68,11 @@ export type {
   ExtensionViewOpenAck,
   ExtensionViewNotification,
 } from "./extensions/views/contract.js";
+// Gen UI 服务（上游 v4 B5-b，spec: apps/acode-cli/specs/mcp-apps-sandbox-port.md）。
+// 只从 contract 转出：gen-ui/index.js 带 node:* 实现（文件系统与沙箱登记），
+// 进根 barrel 会让 renderer 值导入闭包命中 node: builtin（浏览器安全不变量）。
+export { IGenUiService } from "./gen-ui/contract.js";
+export type { GenUiPrepareParams } from "./gen-ui/contract.js";
 // 受管 worktree（上游 v4 A1，spec: apps/acode-cli/specs/managed-worktree-port.md）。
 export { IManagedWorktreeService } from "./managed-worktree-tasks/index.js";
 export type {

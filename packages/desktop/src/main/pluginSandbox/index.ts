@@ -66,3 +66,9 @@ export {
   installPluginSandboxHost,
   type PluginSandboxHost,
 } from "./host.js";
+export {
+  handlePluginSandboxRegisterRequest,
+  type PluginSandboxRegisterRequest,
+  type PluginSandboxRegisterResult,
+} from "./hostRegisterRelay.js";
+export { bindPluginSandboxRegisterHost } from "./windowRegisterRelay.js";

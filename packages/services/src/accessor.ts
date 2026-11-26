@@ -100,4 +100,6 @@ export interface IServiceAccessor {
   readonly extensionViewsService?: import("@acode/services").IExtensionViewsService;
   /** 扩展授权门面（上游 v4 B1-d 剩余批）；同上。 */
   readonly extensionGrantsService?: import("@acode/services").IExtensionGrantsService;
+  /** Gen UI 服务（上游 v4 B5-b）：文档读取、沙箱准备、widget 状态；仅本地桌面 Host。 */
+  readonly genUiService?: import("@acode/services").IGenUiService;
 }

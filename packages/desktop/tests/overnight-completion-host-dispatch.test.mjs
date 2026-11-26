@@ -112,6 +112,9 @@ const imports = {
   // App 会话控制导航桥（上游 v4 B3-c）：main 侧窗口 surface 接线由独立测试覆盖，
   // 这里只提供 no-op 绑定，避免把 Electron 窗口注册表拉进本测试。
   "./appControlNavigationWindow.js": { bindAppControlNavigationHost: () => () => {} },
+  // 沙箱登记中继（上游 v4 B5-b）：沙箱宿主由 plugin-sandbox 测试覆盖，
+  // 这里只提供返回 false 的 no-op 绑定（本测试的载荷都不匹配登记 schema）。
+  "./pluginSandbox/index.js": { bindPluginSandboxRegisterHost: () => () => false },
   "./e2eCoverage.js": { buildHostE2ECoverageEnv: () => ({}) },
 };
 

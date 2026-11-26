@@ -23,6 +23,8 @@ import {
 } from "@acode/rpc";
 import { createBrowserControlMainBridge } from "./browserControlMainBridge.js";
 import { createAppControlNavigationBridge } from "./appControlNavigationBridge.js";
+import { createPluginSandboxRegistrationBridge } from "./pluginSandbox/index.js";
+import type { PluginSandboxRegisterInput } from "@acode/shared/mcp-apps";
 import { appNavigationResultMessageSchema } from "@acode/shared/app-control/navigation";
 import { materializeBrowserRecordingArtifact } from "./browserRecordingArtifactMaterializer.js";
 import {
@@ -74,6 +76,7 @@ import {
   type ACodeTaskMode,
   type WindowHostAttachmentScope,
 } from "@acode/shared";
+import { hostPluginSandboxRegisterResultMessageSchema } from "@acode/shared";
 import {
   parseHostIncomingMessageEvent,
   rejectUnavailableAttachedServicePort,
@@ -1671,10 +1674,17 @@ process.on(
 // 扩展 Window Host（上游 v4 B1）：桥在 createLocalServices 注入；L0 消息在下方消息循环分派。
 // onReady 由装配完成后触发：读静态表并请 Main 牵线（首个 Window Host 就绪时 Main 拉起扩展进程）。
 let activeWindowHostExtensions: WindowHostExtensions | null = null;
+// 沙箱登记桥（B5-b）：Host 只持在途关联，沙箱事实在 Main；回执在消息循环里 accept。
+const pluginSandboxRegistration = createPluginSandboxRegistrationBridge({
+  send: (message) => parentPort?.postMessage(message),
+});
 const extensionWindowBridge = {
   postToMain(message: ExtensionWindowToMainMessage) {
     parentPort?.postMessage(message);
   },
+  // Gen UI 沙箱登记（B5-b）：没有 Main 回执时保持挂起，不伪造句柄。
+  registerSandbox: (input: PluginSandboxRegisterInput) =>
+    pluginSandboxRegistration.register(input),
   // 会话列表泵的来源（§17.5）：与侧栏、手机同一份控制器投影，只在本进程内交给扩展门面。
   taskRows: {
     read: () => windowHostControllerRuntime.readTaskRows(),
@@ -1692,6 +1702,12 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
   const navigationReply = appNavigationResultMessageSchema.safeParse(e.data);
   if (navigationReply.success) {
     appControlNavigation.receive(navigationReply.data);
+    return;
+  }
+  // 沙箱登记回执（B5-b）：同样走独立 schema，按 requestId 归位到在途请求。
+  const sandboxReply = hostPluginSandboxRegisterResultMessageSchema.safeParse(e.data);
+  if (sandboxReply.success) {
+    pluginSandboxRegistration.accept(sandboxReply.data);
     return;
   }
   const result = parseHostIncomingMessageEvent(e);

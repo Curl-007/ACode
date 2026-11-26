@@ -159,6 +159,17 @@ CRLF→LF 归一重算）；全量 `pnpm test` exit 0，23 段汇总 `pass 7879,
 `conversationSelectionAnnotations`（8）、`selectionCommentAnchors`（5）。锚点的描述/还原依赖
 真实 DOM Range，仓库无 jsdom 先例，真机交互未在本批自动化（如实记录）。
 
+**2026-11-26 第五批门禁（设置搜索）**：lint 0 errors / architecture new 0 / typecheck 通过 /
+knip:gate 绿 / ledger inputs 全绿（2904 项）；全量 `pnpm test` exit 0，23 段汇总
+`pass 7884, fail 0`（ui 1326、acode-cli 3326、services 771、core 638、desktop 528、shared 529）。
+新增测试 5 例：`settingsSearch`（索引完整性/拼音匹配/子序列/接线守护/文案）。
+
+**2026-11-26 第六批门禁（附件图片圈画）**：lint 0 errors（238 warnings，未新增）/
+architecture new 0 / typecheck 通过 / knip:gate 绿 / ledger inputs 全绿（2904 项）；全量
+`pnpm test` exit 0，23 段汇总 `pass 7889, fail 0`（ui 1331、acode-cli 3326、services 771、
+core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEditor`（几何/接线守护/文案）。
+位图导出（canvas + SVG 序列化）依赖真实浏览器，未做单测，手工验收未在本批执行（如实记录）。
+
 ## 6. 上游独有 UI 模块逐项审计（2026-11-26 模块级扫描）
 
 对照方式：上游 `packages/ui/src` 顶层条目逐一比对（上游有、ACode 无同名者），再按依赖与消费面

@@ -1,5 +1,5 @@
 /* oxlint-disable eslint(max-lines) */
-import { ArrowLeft, Rocket } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -16,12 +16,7 @@ import type {
   OfficialServiceKey,
 } from "@acode/shared";
 import { normalizeOfficialServiceSwitches } from "@acode/shared";
-import {
-  TID_SETTINGS_BACK_BUTTON,
-  TID_SETTINGS_PAGE,
-  TID_SETTINGS_SECTION_NAV,
-  testId,
-} from "@acode/shared";
+import { TID_SETTINGS_BACK_BUTTON, TID_SETTINGS_PAGE } from "@acode/shared";
 import { Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
 import { logger } from "@/logger.js";
@@ -94,7 +89,12 @@ import {
   resolveSettingsSectionForPlatform,
 } from "./settingsPageHelpers.js";
 import { AppearanceSectionContent } from "./settingsCodePreview.js";
-import { SettingsSidebarButton, SettingsUsageProviderTabs } from "./settingsPageChrome.js";
+import { SettingsUsageProviderTabs } from "./settingsPageChrome.js";
+import { SettingsSidebarNav } from "@/settings/SettingsSidebarNav.js";
+import { SettingsSearch } from "@/settings-search/SettingsSearch.js";
+import { SettingsSearchTargetContext } from "@/settings-search/SettingsSearchTarget.js";
+import type { SettingsSearchResult } from "@/settings-search/SettingsSearch.js";
+import type { SettingsSearchId } from "@/settings-search/settingsSearchIndex.js";
 import { useSettingsUsageCodingPlanSources } from "./useSettingsUsageCodingPlanSources.js";
 import type { SettingsSectionId } from "@/lib/settingsNavigation.js";
 import { requestPluginStoreOpen } from "@/lib/pluginStoreNavigation.js";
@@ -197,6 +197,10 @@ export function SettingsPage({
   >(() => initialModelProviderTarget);
   const setNewUserOnboardingOpen = useACodeStore((state) => state.setNewUserOnboardingOpen);
   const requestOnboardingDialog = () => setNewUserOnboardingOpen(true);
+  // 设置搜索的定位目标：分区里声明了 data-settings-search-id 的行消费它并自己滚动/高亮。
+  const [settingsSearchTarget, setSettingsSearchTarget] = useState<{
+    id: SettingsSearchId;
+  } | null>(null);
   const setActiveSettingsSection = useCallback(
     (section: SettingsSectionId, fallbackSection: SettingsSectionId = activeSection) => {
       const resolvedSection = resolveSettingsSection(section, fallbackSection);
@@ -212,6 +216,23 @@ export function SettingsPage({
       });
     },
     [openCodingPlanUpgrade],
+  );
+  const handleSettingsSearchSelect = useCallback(
+    (result: SettingsSearchResult) => {
+      setPluginNavigationOrigin(undefined);
+      setSettingsSectionNavigationVersion((version) => version + 1);
+      setActiveSettingsSection(result.section);
+      setSettingsSearchTarget(result.setting ? { id: result.setting } : null);
+    },
+    [setActiveSettingsSection],
+  );
+  const handleSidebarSelectSection = useCallback(
+    (section: SettingsSectionId) => {
+      setPluginNavigationOrigin(undefined);
+      setSettingsSectionNavigationVersion((version) => version + 1);
+      setActiveSettingsSection(section);
+    },
+    [setActiveSettingsSection],
   );
   const handleOpenModelProviderSettings = useCallback(() => {
     setActiveSettingsSection("modelProvider");
@@ -854,75 +875,22 @@ export function SettingsPage({
                   </div> */}
               </div>
 
-              <nav
-                aria-label={intl.formatMessage({ id: "settings.navLabel" })}
-                className="flex-1 overflow-y-auto px-2 pb-3"
-              >
-                <div className="space-y-4">
-                  {settingsSectionGroups.map((group, groupIndex) => {
-                    const groupLabel = intl.formatMessage({
-                      id: group.titleId,
-                    });
-                    const groupLabelId = `settings-sidebar-group-${group.id}`;
-
-                    return (
-                      <div
-                        key={group.id}
-                        role="group"
-                        aria-labelledby={groupLabelId}
-                        className={cn(
-                          "space-y-1",
-                          groupIndex > 0 && "max-lg:border-t max-lg:border-border max-lg:pt-3",
-                        )}
-                      >
-                        <div
-                          id={groupLabelId}
-                          className="px-2.5 pb-1 text-ui-sm font-medium text-foreground-subtlest max-lg:sr-only"
-                        >
-                          {groupLabel}
-                        </div>
-                        {group.sections.map(({ id, icon: Icon, titleId }) => {
-                          const isActive = activeSection === id;
-                          const label = intl.formatMessage({ id: titleId });
-
-                          return (
-                            <SettingsSidebarButton
-                              key={id}
-                              icon={Icon}
-                              label={label}
-                              active={isActive}
-                              aria-current={isActive ? "page" : undefined}
-                              data-testid={testId(TID_SETTINGS_SECTION_NAV, id)}
-                              onClick={() => {
-                                (() => {
-                                  setPluginNavigationOrigin(undefined);
-                                  setSettingsSectionNavigationVersion((version) => version + 1);
-                                  setActiveSettingsSection(id);
-                                })();
-                              }}
-                            >
-                              <span className="truncate text-ui-base text-foreground">{label}</span>
-                            </SettingsSidebarButton>
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <SettingsSidebarButton
-                  icon={Rocket}
-                  label={intl.formatMessage({ id: "settings.onboarding" })}
-                  className="mt-4 border border-dashed border-border hover:border-border-hover"
-                  onClick={() => {
-                    requestOnboardingDialog();
-                  }}
-                >
-                  <span className="text-ui-base text-foreground">
-                    {intl.formatMessage({ id: "settings.onboarding" })}
-                  </span>
-                </SettingsSidebarButton>
-              </nav>
+              <SettingsSearch
+                sections={settingsSections}
+                availability={{
+                  desktop: Boolean(isDesktop),
+                  windowsDesktop: Boolean(isWindowsDesktop),
+                  workflow: false,
+                  computerUse: Boolean(isDesktop || isMacDesktop || isWindowsDesktop),
+                }}
+                onSelect={handleSettingsSearchSelect}
+              />
+              <SettingsSidebarNav
+                settingsSectionGroups={settingsSectionGroups}
+                activeSection={activeSection}
+                onSelectSection={handleSidebarSelectSection}
+                onOpenOnboarding={() => requestOnboardingDialog()}
+              />
 
               <div className="max-lg:hidden">
                 <WorkspaceSidebarFooter
@@ -965,6 +933,7 @@ export function SettingsPage({
                 isWindowsDesktop ? "rounded-[5px]" : "rounded-xl",
               )}
             >
+            <SettingsSearchTargetContext.Provider value={settingsSearchTarget}>
               {!usesInlineWindowControls ? (
                 <div
                   className={cn(
@@ -1338,6 +1307,7 @@ export function SettingsPage({
                   </main>
                 </div>
               </SettingsBreadcrumbProvider>
+            </SettingsSearchTargetContext.Provider>
             </div>
           </section>
         </div>

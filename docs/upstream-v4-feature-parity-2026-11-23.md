@@ -58,6 +58,7 @@
 | D5  | Relay V2 配对 + 手机事件推送                                                          | `docs/web-remote-control/relay-v2-pairing.md`、mobile-event-push | 依赖仓外 Go server（zcode-server）与官方推送服务（agent-im/Nacos）；ACode 无此外部件。若未来自建 relay 可再评估 |
 | D6  | Android 客户端壳                                                                      | `packages/android`（9 个 Kotlin 文件 + gradle）                  | 壳工程依赖官方 App 登录/推送体系；ACode 手机走浏览器 replayable 已覆盖                                          |
 | D7  | telemetry CLI 包                                                                      | `apps/zcode-cli/packages/telemetry`                              | 同 D1，ACode 已整包删除                                                                                         |
+| D8  | 语音输入（composer 语音输入 + ASR）                                                   | `ui/src/voice-input`（11 文件 1.1k）+ zcode-server ASR 接口       | 识别由 zcode-server 的 ASR 完成且只对已登录用户开放（`docs/chat/composer-voice-input.md`）：官方服务与账号面红线；ACode 无该后端，UI 模块无独立消费价值 |
 
 ### E 组：ACode 已领先或等价，无需动作
 
@@ -167,7 +168,7 @@ CRLF→LF 归一重算）；全量 `pnpm test` exit 0，23 段汇总 `pass 7879,
 |---|---|---|---|---|
 | `selection-comment/` | 11 文件 1.2k（`textAnchor.ts` 503） | 选区批注浮层、正文编号标记 | **✅ 已移植（2026-11-26）**：`ui/src/selection-comment/`（锚点/编号/编辑器/标记/动作，KaTeX 分支不搬）+ `lib/conversationSelectionAnnotations.ts`（作用域写操作）+ `v4/selectionAnchoredPosition.ts`（共用定位）+ 能力位 `conversationQuoteComment`（v4 hello）+ tooltip 第三动作 + 发送载荷带 comment + 已发送标记；13 例新测试；spec `conversation-selection-comment.md` | ✅ 已落 |
 | `file-menu/` | 14 文件 917 | 文件系统关联应用列表 + 保存副本 | 关联应用族等价面已有：`lib/openWithEditors.ts`、`WorkspaceEditorButtonGroup`、`OpenSplitButton`、platform `ApplicationIcon`/`OpenInEditor*`。「保存副本」**已移植（2026-11-26）**：文件树行上下文菜单 `WorkspaceFileTreeSaveCopyItem`（读前读后 stat 核对、50 MiB 上限、远端经 Host 读字节），spec 见 `packages/ui/specs/workspace-file-save-copy.md`，6 例单测 | ✅ 等价 + 保存副本已落 |
-| `settings-search/` | 9 文件 652（含 `pinyin-pro` 依赖） | 设置项模糊搜索 + 行定位高亮 | 无设置搜索；`SettingsPage.tsx` 1347 行正处 god-component 棘轮上限，行定位需逐行挂稳定 id | ⛔ 结构阻塞（与 B2-e 同因），需先拆 SettingsPage |
+| `settings-search/` | 9 文件 652（含 `pinyin-pro` 依赖） | 设置项模糊搜索 + 行定位高亮 | **✅ 已移植（2026-11-26）**：`ui/src/settings-search/`（索引/匹配/对话框/定位目标）+ `settings/SettingsSidebarNav.tsx`（原左侧导航整体拆出，SettingsPage 1347→1322，棘轮上限内接入）+ `SettingsRow.searchId` 行级定位（首批 25 行：general 16 / appearance 4 / browser 1）；`pinyin-pro` 已是既有依赖；5 例新测试；spec `settings-search-port.md` | ✅ 已落（行级覆盖可继续扩） |
 | `image-preview-editor/` | 11 文件 1.4k | 附件图片裁剪/标注后写回 composer | `ChatMediaAttachmentPreviewDialog.tsx` 只做只读预览，无 transform/标注/PNG 导出 | ⛔ 前置缺失（附件编辑管线） |
 | `voice-input/` | 11 文件 1.1k | composer 语音输入状态机与按钮 | 无语音识别平台端口（全仓 `speechRecognition` 零命中；只有展示组件 `ai-elements/speech-input.tsx`，无后端） | ⛔ 前置缺失（需先建语音平台端口） |
 | `preinstalled-tools/` | 6 文件 475 | 桌面帮助菜单的预装工具管理对话框 | 无 utilityProcess 预装工具快照端口（全仓 `preinstalled*` 零命中） | ⛔ 前置缺失 |
@@ -182,17 +183,17 @@ CRLF→LF 归一重算）；全量 `pnpm test` exit 0，23 段汇总 `pass 7879,
 | `data-sync` 之外的 `remote/`、`remote-connection-flow/` | 目录 | 远端项目连接流程 | 归 B2-b 处置（ACode 远端是「已连接 tab」，连接状态由既有 workspace 行承载） | 见 B2 spec §7.0 |
 | `web-remote-control/*`、`ConversationShare*`、`request-security*`、`rewards/`、`marketing-touch*`、`highspeed/` | 目录 | 官方账号/分享/推送/付费运营面 | — | ⛔ D 组 |
 
-结论：模块级扫描的后处置——「保存副本」与选区批注 UI 均已移植（§6 `file-menu` /
-`selection-comment` 行）；其余为前置缺失（语音/设备设置源/预装工具/附件编辑管线/设置页拆分）、
-已有等价面、上游死代码或 D 组红线。
+结论：模块级扫描的后处置——「保存副本」、选区批注 UI、设置搜索均已移植（§6 `file-menu` /
+`selection-comment` / `settings-search` 行）；语音输入归 D 组（官方 ASR + 登录）；其余为
+前置缺失（设备设置源/预装工具/附件编辑管线）、已有等价面、上游死代码或 D 组红线。
 
 ## 7. 净缺口立项建议（2026-11-26）
 
-1. **设置搜索**（`settings-search`）：前置是 `SettingsPage.tsx` 拆分（棘轮上限 1347）。
-2. **附件图片编辑**（`image-preview-editor`）：前置是 composer 附件入队管线上的编辑目标注册。
-3. **语音输入**（`voice-input`）：前置是语音识别平台端口（desktop main + Web）。
+1. **附件图片编辑**（`image-preview-editor`）：上游 11 文件 1.4k；ACode 有附件入队
+   （`addAttachmentFiles`）与预览对话框，缺编辑目标注册、标注层与 PNG 导出。
+2. **语音输入**（`voice-input`）：**归 D 组**——上游识别由 zcode-server 的 ASR 接口完成且只对
+   已登录用户开放（`docs/chat/composer-voice-input.md`），属官方服务与账号面红线；ACode
+   无该后端。UI 模块（1.1k）没有独立消费价值。
 
-三项都需要先补前置。D 组与上游死代码不在此列。
-
-**已闭环**：文件「保存副本」（原 §7 第 2 项）与选区批注 UI（原 §7 第 1 项）均已于
-2026-11-26 落地，见 §6 `file-menu` 与 `selection-comment` 行。
+**已闭环**：文件「保存副本」、选区批注 UI、设置搜索均已于 2026-11-26 落地，
+见 §6 的 `file-menu` / `selection-comment` / `settings-search` 行。

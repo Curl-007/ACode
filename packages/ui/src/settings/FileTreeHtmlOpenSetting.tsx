@@ -38,6 +38,7 @@ export function FileTreeHtmlOpenSetting() {
       </div>
       <SettingsGroupCard>
         <SettingsRow
+      searchId="settings.browser.htmlClickOpensBrowser"
       label={label}
       description={intl.formatMessage({
         id: "settings.browser.htmlClickOpensBrowserDescription",

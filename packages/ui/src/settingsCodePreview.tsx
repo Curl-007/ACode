@@ -122,7 +122,7 @@ export function AppearanceSectionContent({
         </div>
         <Card className="border border-border bg-card py-0 shadow-none">
           <CardContent className="space-y-0 px-0">
-            <SettingsRow
+            <SettingsRow searchId="settings.themeMode"
               label={intl.formatMessage({ id: "settings.themeMode" })}
               description={intl.formatMessage({
                 id: "settings.themeModeDescription",
@@ -147,7 +147,7 @@ export function AppearanceSectionContent({
                 </Select>
               }
             />
-            <SettingsRow
+            <SettingsRow searchId="settings.uiFontSize"
               label={intl.formatMessage({ id: "settings.uiFontSize" })}
               description={intl.formatMessage({
                 id: "settings.uiFontSizeDescription",
@@ -163,7 +163,7 @@ export function AppearanceSectionContent({
                 />
               }
             />
-            <SettingsRow
+            <SettingsRow searchId="settings.density"
               label={intl.formatMessage({ id: "settings.density" })}
               description={intl.formatMessage({
                 id: "settings.densityDescription",
@@ -222,7 +222,7 @@ export function AppearanceSectionContent({
                 </Select>
               }
             />
-            <SettingsRow
+            <SettingsRow searchId="settings.reduceMotion"
               label={intl.formatMessage({ id: "settings.reduceMotion" })}
               description={intl.formatMessage({
                 id: "settings.reduceMotionDescription",

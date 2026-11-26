@@ -290,7 +290,7 @@ export function GeneralSectionContent({
   return (
     <div className="space-y-4">
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.locale"
           label={intl.formatMessage({ id: "settings.locale" })}
           description={intl.formatMessage({ id: "settings.localeDescription" })}
           control={
@@ -331,7 +331,7 @@ export function GeneralSectionContent({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.interfaceMode"
           controlLayout="wide"
           label={intl.formatMessage({ id: "settings.interfaceMode" })}
           description={intl.formatMessage({ id: "settings.interfaceMode.description" })}
@@ -362,7 +362,7 @@ export function GeneralSectionContent({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.terminalProfile"
           label={intl.formatMessage({ id: "settings.terminalProfile" })}
           description={intl.formatMessage({ id: "settings.terminalProfileDescription" })}
           control={
@@ -374,7 +374,7 @@ export function GeneralSectionContent({
             />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.terminalFontFamily"
           label={intl.formatMessage({ id: "settings.terminalFontFamily" })}
           description={intl.formatMessage({ id: "settings.terminalFontFamilyDescription" })}
           control={
@@ -407,7 +407,7 @@ export function GeneralSectionContent({
           }
         />
         {showIntegratedTerminalShell ? (
-          <SettingsRow
+          <SettingsRow searchId="settings.integratedTerminalShell"
             label={intl.formatMessage({ id: "settings.integratedTerminalShell" })}
             description={intl.formatMessage({
               id: "settings.integratedTerminalShellDescription",
@@ -436,7 +436,7 @@ export function GeneralSectionContent({
             }
           />
         ) : null}
-        <SettingsRow
+        <SettingsRow searchId="settings.nativeSearchEnhancements"
           label={intl.formatMessage({
             id: "settings.nativeSearchEnhancements",
           })}
@@ -459,7 +459,7 @@ export function GeneralSectionContent({
       </SettingsGroupCard>
 
       <SettingsGroupCard>
-        <SettingsRow
+        <SettingsRow searchId="settings.httpProxy"
           label={intl.formatMessage({ id: "settings.httpProxy" })}
           description={intl.formatMessage({ id: "settings.httpProxyDescription" })}
           control={
@@ -492,7 +492,7 @@ export function GeneralSectionContent({
           }
         />
         {/* No Proxy 与 HTTP 代理共同决定同一出口策略，必须贴在代理地址下面。*/}
-        <SettingsRow
+        <SettingsRow searchId="settings.httpProxyNoProxy"
           label={intl.formatMessage({ id: "settings.httpProxyNoProxy" })}
           description={intl.formatMessage({
             id: "settings.httpProxyNoProxyDescription",
@@ -527,7 +527,7 @@ export function GeneralSectionContent({
           }
         />
         {/* 自定义 CA 属于 HTTP 代理的同一网络出口策略，必须跟代理输入放在同一卡片里。*/}
-        <SettingsRow
+        <SettingsRow searchId="settings.httpProxyCaCertPath"
           label={intl.formatMessage({ id: "settings.httpProxyCaCertPath" })}
           description={intl.formatMessage({
             id: "settings.httpProxyCaCertPathDescription",
@@ -566,7 +566,7 @@ export function GeneralSectionContent({
       <SettingsGroupCard>
         {isDesktop ? (
           <>
-            <SettingsRow
+            <SettingsRow searchId="settings.desktopChromiumHardwareAcceleration"
               label={intl.formatMessage({
                 id: "settings.desktopChromiumHardwareAcceleration",
               })}
@@ -585,7 +585,7 @@ export function GeneralSectionContent({
                 />
               }
             />
-            <SettingsRow
+            <SettingsRow searchId="settings.receivePreviewUpdates"
               label={intl.formatMessage({ id: "settings.receivePreviewUpdates" })}
               description={intl.formatMessage({
                 id: "settings.receivePreviewUpdatesDescription",
@@ -600,7 +600,7 @@ export function GeneralSectionContent({
                 />
               }
             />
-            <SettingsRow
+            <SettingsRow searchId="settings.autoDownloadAndInstallUpdates"
               label={intl.formatMessage({
                 id: "settings.autoDownloadAndInstallUpdates",
               })}
@@ -621,7 +621,7 @@ export function GeneralSectionContent({
             />
           </>
         ) : null}
-        <SettingsRow
+        <SettingsRow searchId="settings.notification"
           label={intl.formatMessage({ id: "settings.notification" })}
           description={intl.formatMessage({
             id: "settings.notificationDescription",
@@ -630,7 +630,7 @@ export function GeneralSectionContent({
             <Switch checked={notificationEnabled} onCheckedChange={setNotificationEnabled} />
           }
         />
-        <SettingsRow
+        <SettingsRow searchId="settings.notificationSound"
           label={intl.formatMessage({ id: "settings.notificationSound" })}
           description={intl.formatMessage({
             id: "settings.notificationSoundDescription",
@@ -644,7 +644,7 @@ export function GeneralSectionContent({
           }
         />
         {isWindowsDesktop ? (
-          <SettingsRow
+          <SettingsRow searchId="settings.closeToTrayOnWindows"
             label={intl.formatMessage({ id: "settings.closeToTrayOnWindows" })}
             description={intl.formatMessage({
               id: "settings.closeToTrayOnWindowsDescription",
@@ -660,7 +660,7 @@ export function GeneralSectionContent({
           />
         ) : null}
         {isDesktop ? (
-          <SettingsRow
+          <SettingsRow searchId="settings.keepAwakeWhileRunning"
             label={intl.formatMessage({ id: "settings.keepAwakeWhileRunning" })}
             description={intl.formatMessage({
               id: "settings.keepAwakeWhileRunningDescription",

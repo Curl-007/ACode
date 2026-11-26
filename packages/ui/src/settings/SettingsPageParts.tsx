@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select.js";
 import { cn } from "@/components/lib/utils.js";
+import { useSettingsSearchTarget } from "@/settings-search/SettingsSearchTarget.js";
+import type { SettingsSearchId } from "@/settings-search/settingsSearchIndex.js";
 
 /**
  * Settings 与同级管理页在窗口框架内共享同一内容列。
@@ -112,15 +114,28 @@ export function SettingsRow({
   control,
   detail,
   controlLayout = "default",
+  searchId,
 }: {
   label: ReactNode;
   description?: ReactNode;
   control: ReactNode;
   detail?: ReactNode;
   controlLayout?: "default" | "wide" | "model";
+  /** 设置搜索的定位 id（同时是 i18n 键）；提供后该行可被设置搜索滚动定位并短暂高亮。 */
+  searchId?: SettingsSearchId;
 }) {
+  // 行自己消费定位目标：分区异步挂载时由真实行滚动，不能靠定时器抢在控件出现之前。
+  const { ref, highlighted } = useSettingsSearchTarget(searchId);
   return (
-    <div className="border-t border-border px-4 py-3 first:border-t-0">
+    <div
+      ref={ref}
+      data-settings-search-id={searchId}
+      tabIndex={searchId ? -1 : undefined}
+      className={cn(
+        "border-t border-border px-4 py-3 first:border-t-0 outline-none transition-colors",
+        highlighted && "bg-surface-hover",
+      )}
+    >
       <div
         className={cn(
           "grid items-center gap-4",

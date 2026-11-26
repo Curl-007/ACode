@@ -1163,5 +1163,27 @@
       "packages/ui/src/lib/conversationSelectionAnnotations.ts",
       "packages/ui/src/v4/selectionAnchoredPosition.ts"
     ]
+  },
+  {
+    "id": "ZCode settings search",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-26 from zai-org/ZCode v4.0.0 (main a4b44451). ui/src/settings-search 的索引模型、pinyin 匹配（settingsNavigationSearch）、搜索对话框与行定位 hook 移植；索引表按 ACode 键表重写（上游 40+ 条对应上游设置项）。SettingsPage 左侧导航整体拆到 settings/SettingsSidebarNav.tsx 以在 god-component 行数棘轮内接入搜索入口。测试由 vitest 改写成 node:test。Spec: apps/acode-cli/specs/settings-search-port.md.",
+    "roots": [
+      "packages/ui/src/settings-search/settingsNavigationSearch.ts",
+      "packages/ui/src/settings-search/settingsSearchIndex.ts",
+      "packages/ui/src/settings-search/SettingsSearch.tsx",
+      "packages/ui/src/settings-search/SettingsSearchTarget.tsx",
+      "packages/ui/test/settingsSearch.test.ts"
+    ],
+    "scope": "设置搜索入口、匹配算法、索引表与行定位 hook。settings/SettingsSidebarNav.tsx 是 ACode 原有导航代码的拆分（行为逐字一致），不归因上游；SettingsRow.searchId 是 ACode 行组件的增量。",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/settings-search/settingsSearchIndex.ts",
+      "packages/ui/src/settings-search/SettingsSearch.tsx"
+    ]
   }
 ]

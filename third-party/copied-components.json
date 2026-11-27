@@ -1306,5 +1306,27 @@
       "packages/ui/src/components/icons/dynamicWorkflowModeIcons.ts",
       "packages/ui/test/dynamicWorkflowModeIcons.test.ts"
     ]
+  },
+  {
+    "id": "ZCode session tool cards",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-27 from zai-org/ZCode v4.0.0 (main a4b44451). Ports ui/src/ToolCallBlocks/session/ (session.tsx 292 lines + ToolDetailSection.tsx 63 lines + contract.ts): structured summary and expandable detail for ListSessions / ReadSession / SendToSession / WaitSessions, which previously fell through to the raw-JSON fallback card. ACode deviations: useZCodeIntl -> useACodeIntl; the pure helpers moved to sessionView.ts and were extended with dual-shape readers because ACode's CLI registers TWO families under the same ListSessions / SendToSession names (fleet handlers use session_id/outcome/message, session-control uses session.sessionId/admission/prompt; ReadSession and WaitSessions exist only in session-control), so a card that read one shape would render empty under the other; i18n keys drop ICU plural syntax because ACode's formatMessage only does {key} substitution; the renderer is claimed by exact tool name in resolveRenderer before the tool-identity family switch, since the four names are not in the known-tool table and would otherwise hit the raw-JSON fallback. Upstream has no unit tests for this face; the node:test suite is ACode-authored. Spec: packages/ui/specs/session-tool-cards.md.",
+    "roots": [
+      "packages/ui/src/ToolCallBlocks/session",
+      "packages/ui/test/sessionToolCards.test.ts"
+    ],
+    "scope": "Listed roots. The resolveRenderer.ts branch and the chat.toolCall.session.* / chat.toolCall.fallback.copyFailed i18n keys are ACode integration seams; resolveRenderer.ts and both locale files predate this port and are not attributed to any upstream component. The other fleet tools (StartSession / HandOffToSession / SetSessionPermissionMode / ArchiveSession / DeleteSessions) deliberately keep the fallback card: upstream has no card for them and this batch does not invent one.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/ToolCallBlocks/session/session.tsx",
+      "packages/ui/src/ToolCallBlocks/session/sessionView.ts",
+      "packages/ui/src/ToolCallBlocks/session/ToolDetailSection.tsx",
+      "packages/ui/src/ToolCallBlocks/session/contract.ts",
+      "packages/ui/test/sessionToolCards.test.ts"
+    ]
   }
 ]

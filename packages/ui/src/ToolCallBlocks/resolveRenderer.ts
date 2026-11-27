@@ -53,6 +53,7 @@ import { TaskOutputToolCallBlock } from "@/ToolCallBlocks/renderers/task-output.
 import { TaskStopToolCallBlock } from "@/ToolCallBlocks/renderers/task-stop.js";
 import { TodoToolCallBlock } from "@/ToolCallBlocks/renderers/todo.js";
 import { AskQuestionToolCallBlock } from "@/ToolCallBlocks/renderers/ask-question.js";
+import { isSessionToolName, SessionToolCallBlock } from "@/ToolCallBlocks/session/contract.js";
 import { resolveToolCallIdentity } from "@/lib/toolIdentity.js";
 import type { ToolCallBlockRenderContext } from "@/ToolCallBlocks/shared.js";
 
@@ -133,6 +134,15 @@ export function resolveToolCallRenderer(context: ToolCallBlockRenderContext) {
   }
   if (readMcpToolPresentation(context)) {
     return McpToolCallBlock;
+  }
+
+  // 会话四工具按名先分流：它们不在 tool-identity 已知表里（identity 回 unknown → 裸 JSON 兜底卡），
+  // 而 family 兜底也认不出它们。精确 4 个名字，fleet 族其余工具仍走兜底卡。
+  // spec: packages/ui/specs/session-tool-cards.md
+  if (
+    isSessionToolName(context.toolCallNode.toolCall.toolName ?? context.toolCallNode.toolCall.kind)
+  ) {
+    return SessionToolCallBlock;
   }
 
   // 当前工具名已经是固定集合。继续用正则扫 kind/title 的话，

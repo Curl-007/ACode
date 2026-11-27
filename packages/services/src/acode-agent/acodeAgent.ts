@@ -8,8 +8,111 @@ import type { Event, IDisposable } from "@acode/rpc";
 import { ServiceChannels } from "@acode/shared";
 import type { AppUsageRange, AppUsageSnapshot, ACodeTaskTokenUsageResult } from "@acode/shared";
 import type { ACodeAutomation, ACodeAutomationRun } from "@acode/shared";
-import type { ACodeStorageStartupState, ACodeDeliveryKind, ACodeAgentMcpServer, ACodeBackgroundTurnAttribution, TraceId, ACodeSessionCompactResult, ACodeSessionGoalAction, ACodeSessionGoalResult, ACodeMessageWithParts, ModelSelection, ACodeSessionImportHistory, AgentLaneResourceSample, ACodeMcpTelemetryEvent, ACodeMcpResourceSample, ACodeToolExecResource, ACodePluginsCancelOperationResult, ACodePluginOperationProgressNotification, ACodeSessionEvent, ACodeSessionInfo, ACodeSessionMode, ACodeSessionSendResult, ACodeSessionRequestRuntimePreferencesParams, ACodeSessionRuntimePreferencesResult, ACodeSessionStateSnapshot, ACodeSessionSubagentsResult, ACodeStateUpdatedNotification, ACodeTaskClientMode, ACodeBrowserAmbientContext, ACodeAutomationBotDeliveryTarget } from "@acode/shared";
-import { type V4InteractionRequestPermissionParams, type V4ProcessChildProcess, type V4McpListResult, type V4PluginsListResult, type V4PluginsOverviewResult, type V4PluginsMarketplaceMutationResult, type V4PluginsInstallResult, type V4PluginsReferenceCatalogResult, type V4SkillsReferenceCatalogResult, type V4WorkflowsDeleteResult, type V4WorkflowsGetResult, type V4WorkflowsListResult, type V4WorkflowsMoveResult, type V4WorkflowsRunsResult, type V4WorkflowsUpdateMetaResult, type V4PluginsUninstallResult, type V4PluginsRestoreBuiltinResult, type V4PluginsConfigureResult, type V4PluginsDescribeResult, type V4PluginsValidateResult, type V4PluginsSetEnabledResult, type V4ProviderTestModelConnectivityParams, type V4ProviderTestModelConnectivityResult, type V4InteractionRequestUserInputParams, type V4UserInputResponse, type V4SessionPersistence, type V4WorkspacePresentation, type V4WorkspaceGenerateTextResult, type V4WorkspaceGenerateTextParams, type V4WorkspaceHookTrustGrantResult, type ClientHello, type CommandAck, type CommandEnvelope, type CommandKey, type CommandsQueryResult, type ConversationTopicWireCandidate, type ConversationTelemetryFact, type CuaPermissionObservation, type ConversationRowTarget, type HelloMessage, type SessionsIndexTopicWireCandidate, type V4AttachmentBeginResult, type V4AttachmentChunkResult, type V4AttachmentCommitResult, type V4AttachmentPreviewSourceResult, type V4AttachmentReadResult, type V4ConversationAttachmentReadResult, type V4ConversationAttachmentStatResult, type V4ConnectionFlowState, type V4ConversationFileChangesResult, type V4ConversationFileRewindPreviewResult, type V4ConversationPlansResult, type V4ConversationInputPredictionResult, type V4ConversationWorkflowRunEventsResult, type V4ConversationWorkflowRunArtifactDataResult, type V4ConversationWorkflowRunArtifactReadResult, type V4ConversationVisualizationReadResult, type V4ConversationWorkflowRunArtifactsResult, type V4ConversationWorkflowRunNodeResultResult, type V4ConversationWorkflowRunWorkspaceResult, type V4ConversationWorkflowRunsResult, type V4ConversationRowsRangeResult, type V4ConversationResyncResult, type V4ConversationSubscribeResult, type V4NetworkCaptureRecordsNotification, type V4OvernightCompletionNotification, type V4SessionsIndexSubscribeResult, type V4SessionHeaderMetaResult, type V4WorkspaceConfigSubscribeResult, type WorkspaceConfigTopicWireCandidate } from "@acode/shared/acode-protocol-v4";
+import type {
+  ACodeStorageStartupState,
+  ACodeDeliveryKind,
+  ACodeAgentMcpServer,
+  ACodeBackgroundTurnAttribution,
+  TraceId,
+  ACodeSessionCompactResult,
+  ACodeSessionGoalAction,
+  ACodeSessionGoalResult,
+  ACodeMessageWithParts,
+  ModelSelection,
+  ACodeSessionImportHistory,
+  AgentLaneResourceSample,
+  ACodeMcpTelemetryEvent,
+  ACodeMcpResourceSample,
+  ACodeToolExecResource,
+  ACodePluginsCancelOperationResult,
+  ACodePluginOperationProgressNotification,
+  ACodeSessionEvent,
+  ACodeSessionInfo,
+  ACodeSessionMode,
+  ACodeSessionSendResult,
+  ACodeSessionRequestRuntimePreferencesParams,
+  ACodeSessionRuntimePreferencesResult,
+  ACodeSessionStateSnapshot,
+  ACodeSessionSubagentsResult,
+  ACodeStateUpdatedNotification,
+  ACodeTaskClientMode,
+  ACodeBrowserAmbientContext,
+  ACodeAutomationBotDeliveryTarget,
+} from "@acode/shared";
+import {
+  type V4InteractionRequestPermissionParams,
+  type V4ProcessChildProcess,
+  type V4McpListResult,
+  type V4PluginsListResult,
+  type V4PluginsOverviewResult,
+  type V4PluginsMarketplaceMutationResult,
+  type V4PluginsInstallResult,
+  type V4PluginsReferenceCatalogResult,
+  type V4SkillsReferenceCatalogResult,
+  type V4WorkflowsDeleteResult,
+  type V4WorkflowsForRunResult,
+  type V4WorkflowsGetResult,
+  type V4WorkflowsListResult,
+  type V4WorkflowsMoveResult,
+  type V4WorkflowsRunsResult,
+  type V4WorkflowsSaveResult,
+  type V4WorkflowsUpdateMetaResult,
+  type V4PluginsUninstallResult,
+  type V4PluginsRestoreBuiltinResult,
+  type V4PluginsConfigureResult,
+  type V4PluginsDescribeResult,
+  type V4PluginsValidateResult,
+  type V4PluginsSetEnabledResult,
+  type V4ProviderTestModelConnectivityParams,
+  type V4ProviderTestModelConnectivityResult,
+  type V4InteractionRequestUserInputParams,
+  type V4UserInputResponse,
+  type V4SessionPersistence,
+  type V4WorkspacePresentation,
+  type V4WorkspaceGenerateTextResult,
+  type V4WorkspaceGenerateTextParams,
+  type V4WorkspaceHookTrustGrantResult,
+  type ClientHello,
+  type CommandAck,
+  type CommandEnvelope,
+  type CommandKey,
+  type CommandsQueryResult,
+  type ConversationTopicWireCandidate,
+  type ConversationTelemetryFact,
+  type CuaPermissionObservation,
+  type ConversationRowTarget,
+  type HelloMessage,
+  type SessionsIndexTopicWireCandidate,
+  type V4AttachmentBeginResult,
+  type V4AttachmentChunkResult,
+  type V4AttachmentCommitResult,
+  type V4AttachmentPreviewSourceResult,
+  type V4AttachmentReadResult,
+  type V4ConversationAttachmentReadResult,
+  type V4ConversationAttachmentStatResult,
+  type V4ConnectionFlowState,
+  type V4ConversationFileChangesResult,
+  type V4ConversationFileRewindPreviewResult,
+  type V4ConversationPlansResult,
+  type V4ConversationInputPredictionResult,
+  type V4ConversationWorkflowRunEventsResult,
+  type V4ConversationWorkflowRunArtifactDataResult,
+  type V4ConversationWorkflowRunArtifactReadResult,
+  type V4ConversationVisualizationReadResult,
+  type V4ConversationWorkflowRunArtifactsResult,
+  type V4ConversationWorkflowRunNodeResultResult,
+  type V4ConversationWorkflowRunWorkspaceResult,
+  type V4ConversationWorkflowRunsResult,
+  type V4ConversationRowsRangeResult,
+  type V4ConversationResyncResult,
+  type V4ConversationSubscribeResult,
+  type V4NetworkCaptureRecordsNotification,
+  type V4OvernightCompletionNotification,
+  type V4SessionsIndexSubscribeResult,
+  type V4SessionHeaderMetaResult,
+  type V4WorkspaceConfigSubscribeResult,
+  type WorkspaceConfigTopicWireCandidate,
+} from "@acode/shared/acode-protocol-v4";
 
 import { createServiceDescriptor } from "../descriptors.js";
 
@@ -44,10 +147,12 @@ import type {
 } from "./acodeAgentPluginParams.js";
 import type {
   ACodeAgentDeleteSavedWorkflowParams,
+  ACodeAgentFindSavedWorkflowForRunParams,
   ACodeAgentGetSavedWorkflowParams,
   ACodeAgentListSavedWorkflowRunsParams,
   ACodeAgentListSavedWorkflowsParams,
   ACodeAgentMoveSavedWorkflowParams,
+  ACodeAgentSaveSavedWorkflowFromRunParams,
   ACodeAgentUpdateSavedWorkflowMetaParams,
 } from "./acodeAgentWorkflowParams.js";
 
@@ -634,6 +739,15 @@ export interface IACodeAgentService {
   // 在项目档 / 全局档之间移动同名文件：
   // `workspace` 是载体（移到项目传目标项目、移到全局传源项目），`to` 是落点档；不覆盖已存在的目标。
   moveSavedWorkflow(params: ACodeAgentMoveSavedWorkflowParams): Promise<V4WorkflowsMoveResult>;
+  // 从一次 run 出发（完成卡的「保存 / 再次运行」）：
+  // forRun 回答「这次 run 对应哪个已保存工作流」并带回它跑过的实参；
+  // save 按 runId 从 dwf journal 取脚本原文落盘，不收调用方传来的脚本。
+  findSavedWorkflowForRun(
+    params: ACodeAgentFindSavedWorkflowForRunParams,
+  ): Promise<V4WorkflowsForRunResult>;
+  saveSavedWorkflowFromRun(
+    params: ACodeAgentSaveSavedWorkflowFromRunParams,
+  ): Promise<V4WorkflowsSaveResult>;
   resolveSuggestedPluginReference(
     params: ACodeAgentResolveSuggestedPluginReferenceParams,
   ): Promise<import("@acode/shared/acode-protocol-v4").V4PluginsResolveSuggestedReferenceResult>;
@@ -668,9 +782,7 @@ export interface IACodeAgentService {
     params: ACodeAgentRestoreBuiltinPluginParams,
   ): Promise<V4PluginsRestoreBuiltinResult>;
   configurePlugin(params: ACodeAgentConfigurePluginParams): Promise<V4PluginsConfigureResult>;
-  resetPluginConfig(
-    params: ACodeAgentResetPluginConfigParams,
-  ): Promise<V4PluginsConfigureResult>;
+  resetPluginConfig(params: ACodeAgentResetPluginConfigParams): Promise<V4PluginsConfigureResult>;
   validatePlugin(params: ACodeAgentValidatePluginParams): Promise<V4PluginsValidateResult>;
   describePlugin(params: ACodeAgentDescribePluginParams): Promise<V4PluginsDescribeResult>;
   setPluginEnabled(params: ACodeAgentSetPluginEnabledParams): Promise<V4PluginsSetEnabledResult>;

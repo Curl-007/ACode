@@ -18,7 +18,52 @@ import type {
 } from "@acode/provider";
 import { completeNewModelSelection } from "@acode/provider";
 import type { OffPeakClientConfig } from "#src/coding-plan-subscription/codingPlanSubscription.js";
-import { ACODE_SESSION_RUNTIME_PREFERENCES_REQUEST_TIMEOUT_MS, resolveWorkspaceKey, type TraceId, ACODE_AGENT_PROVIDER, ACODE_AGENT_PROVIDER_NOT_READY_CODE, ACODE_AGENT_PROVIDER_NOT_READY_REASON, ACODE_MODEL_REASONING_SEPARATOR, isRemoteWorkspaceIdentity, ACODE_PROTOCOL_NAME, ACODE_PROTOCOL_VERSION, acodePluginOperationProgressNotificationSchema, acodePluginsCancelOperationResultSchema, OFF_PEAK_PROVIDER_IDS, summarizeOfficialMcpIdentityHeaders, acodeProtocolEmptyResultSchema, LEGACY_SURVIVOR_METHODS, LEGACY_NOTIFICATIONS, acodeMcpTelemetryEventSchema, acodeMcpResourceSamplesSchema, acodeToolExecResourceSchema, acodeProcessResourceSampleSchema, acodeSessionEventsResultSchema, acodeSessionSubagentsResultSchema, acodeSessionEventSchema, acodeSessionSendResultSchema, acodeSessionRuntimePreferencesResultSchema, acodeSessionStateSnapshotSchema, acodeSessionSubscribeResultSchema, acodeStateUpdatedNotificationSchema, type ACodeSessionStateSnapshot, type ACodeSessionGoal, type ACodeAutomation, type ACodeAutomationRun, type DynamicWorkflowClientConfig, type ScriptWorkflowMode, isScriptWorkflowModeEnabled, type ToolSearchAppMode, type AgentLaneResourceSample, type ProcessResourceCliLane, type ACodeMcpTelemetryEvent, type ACodeMcpResourceSample, type ACodeToolExecResource, type ACodePluginOperationProgressNotification, type ACodeTaskMode } from "@acode/shared";
+import {
+  ACODE_SESSION_RUNTIME_PREFERENCES_REQUEST_TIMEOUT_MS,
+  resolveWorkspaceKey,
+  type TraceId,
+  ACODE_AGENT_PROVIDER,
+  ACODE_AGENT_PROVIDER_NOT_READY_CODE,
+  ACODE_AGENT_PROVIDER_NOT_READY_REASON,
+  ACODE_MODEL_REASONING_SEPARATOR,
+  isRemoteWorkspaceIdentity,
+  ACODE_PROTOCOL_NAME,
+  ACODE_PROTOCOL_VERSION,
+  acodePluginOperationProgressNotificationSchema,
+  acodePluginsCancelOperationResultSchema,
+  OFF_PEAK_PROVIDER_IDS,
+  summarizeOfficialMcpIdentityHeaders,
+  acodeProtocolEmptyResultSchema,
+  LEGACY_SURVIVOR_METHODS,
+  LEGACY_NOTIFICATIONS,
+  acodeMcpTelemetryEventSchema,
+  acodeMcpResourceSamplesSchema,
+  acodeToolExecResourceSchema,
+  acodeProcessResourceSampleSchema,
+  acodeSessionEventsResultSchema,
+  acodeSessionSubagentsResultSchema,
+  acodeSessionEventSchema,
+  acodeSessionSendResultSchema,
+  acodeSessionRuntimePreferencesResultSchema,
+  acodeSessionStateSnapshotSchema,
+  acodeSessionSubscribeResultSchema,
+  acodeStateUpdatedNotificationSchema,
+  type ACodeSessionStateSnapshot,
+  type ACodeSessionGoal,
+  type ACodeAutomation,
+  type ACodeAutomationRun,
+  type DynamicWorkflowClientConfig,
+  type ScriptWorkflowMode,
+  isScriptWorkflowModeEnabled,
+  type ToolSearchAppMode,
+  type AgentLaneResourceSample,
+  type ProcessResourceCliLane,
+  type ACodeMcpTelemetryEvent,
+  type ACodeMcpResourceSample,
+  type ACodeToolExecResource,
+  type ACodePluginOperationProgressNotification,
+  type ACodeTaskMode,
+} from "@acode/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { createOfficialMcpIssuanceAudit } from "#src/official-mcp/officialMcpIssuanceAudit.js";
 import type {
@@ -30,7 +75,16 @@ import {
   mergeOffPeakMutationToolDenylist,
 } from "#src/acode-agent/automationToolPolicy.js";
 import { ACODE_AGENT_RUNTIME_UNAVAILABLE_CODE, HOST_WORKTREE_COMMAND } from "./acodeAgent.js";
-import type { ACodeProtocolRequestId, ModelSelection, ACodeMessageWithParts, ACodeSessionEvent, ACodeSessionRuntimePreferencesScope, ACodeStateUpdatedNotification, ACodeWorkspaceRef, ACodeSessionRuntimePreferencesResult } from "@acode/shared";
+import type {
+  ACodeProtocolRequestId,
+  ModelSelection,
+  ACodeMessageWithParts,
+  ACodeSessionEvent,
+  ACodeSessionRuntimePreferencesScope,
+  ACodeStateUpdatedNotification,
+  ACodeWorkspaceRef,
+  ACodeSessionRuntimePreferencesResult,
+} from "@acode/shared";
 import type {
   IACodeAgentService,
   ACodeAgentBackgroundBashOutputParams,
@@ -74,9 +128,11 @@ import type {
   ACodeAgentDeleteSavedWorkflowParams,
   ACodeAgentGetSavedWorkflowParams,
   ACodeAgentListSavedWorkflowRunsParams,
+  ACodeAgentFindSavedWorkflowForRunParams,
   ACodeAgentListSavedWorkflowsParams,
   ACodeAgentMoveSavedWorkflowParams,
   ACodeAgentSavedWorkflowTarget,
+  ACodeAgentSaveSavedWorkflowFromRunParams,
   ACodeAgentUpdateSavedWorkflowMetaParams,
   ACodeAgentResolveSuggestedPluginReferenceParams,
   ACodeAgentPluginViewParams,
@@ -126,9 +182,149 @@ import type {
   ACodeAgentSessionsIndexSubscribeParams,
   ACodeAgentWorkspaceConfigSubscribeParams,
 } from "./acodeAgent.js";
-import { backgroundBashOutputResultSchema, v4BackgroundBashOutputParamsSchema, V4_WIRE_PROTOCOL_VERSION, PROTOCOL_V4_LIMITS, clientHelloSchema, commandAckSchema, commandPayloadSchemas, commandsQueryParamsSchema, commandsQueryResultSchema, conversationTopic, conversationTopicWireCandidateSchema, conversationTelemetryFactSchema, cuaPermissionObservationSchema, v4NetworkCaptureRecordsNotificationSchema, v4NetworkCaptureSetEnabledParamsSchema, v4NetworkCaptureSetEnabledResultSchema, V4_OVERNIGHT_COMPLETION_METHOD, v4OvernightCompletionNotificationSchema, sessionsIndexTopic, sessionsIndexTopicWireCandidateSchema, MAX_LEGACY_TASK_IDS_PER_SUBSCRIBE, V4_METHODS, V4_NOTIFICATIONS, v4AttachmentAbortResultSchema, v4AttachmentBeginResultSchema, v4AttachmentChunkResultSchema, v4AttachmentCommitResultSchema, v4AttachmentPreviewSourceParamsSchema, v4AttachmentPreviewSourceResultSchema, v4AttachmentReadParamsSchema, v4AttachmentReadResultSchema, v4ConversationAttachmentReadParamsSchema, v4ConversationAttachmentReadResultSchema, v4ConversationAttachmentStatParamsSchema, v4ConversationAttachmentStatResultSchema, v4ConnectionFlowResultSchema, v4ConversationFileChangesResultSchema, v4ConversationFileRewindPreviewResultSchema, v4ConversationRowsRangeResultSchema, v4ConversationPlansResultSchema, v4ConversationInputPredictionResultSchema, emptyInputPredictionResult, v4ConversationWorkflowRunEventsResultSchema, v4ConversationWorkflowRunArtifactDataResultSchema, v4ConversationWorkflowRunArtifactReadResultSchema, v4ConversationVisualizationReadResultSchema, v4ConversationWorkflowRunArtifactsResultSchema, v4ConversationWorkflowRunNodeResultResultSchema, v4ConversationWorkflowRunWorkspaceResultSchema, v4ConversationWorkflowRunsResultSchema, v4ConversationResyncResultSchema, v4ConversationSubscribeResultSchema, v4ConversationUsageResultSchema,
+import {
+  backgroundBashOutputResultSchema,
+  v4BackgroundBashOutputParamsSchema,
+  V4_WIRE_PROTOCOL_VERSION,
+  PROTOCOL_V4_LIMITS,
+  clientHelloSchema,
+  commandAckSchema,
+  commandPayloadSchemas,
+  commandsQueryParamsSchema,
+  commandsQueryResultSchema,
+  conversationTopic,
+  conversationTopicWireCandidateSchema,
+  conversationTelemetryFactSchema,
+  cuaPermissionObservationSchema,
+  v4NetworkCaptureRecordsNotificationSchema,
+  v4NetworkCaptureSetEnabledParamsSchema,
+  v4NetworkCaptureSetEnabledResultSchema,
+  V4_OVERNIGHT_COMPLETION_METHOD,
+  v4OvernightCompletionNotificationSchema,
+  sessionsIndexTopic,
+  sessionsIndexTopicWireCandidateSchema,
+  MAX_LEGACY_TASK_IDS_PER_SUBSCRIBE,
+  V4_METHODS,
+  V4_NOTIFICATIONS,
+  v4AttachmentAbortResultSchema,
+  v4AttachmentBeginResultSchema,
+  v4AttachmentChunkResultSchema,
+  v4AttachmentCommitResultSchema,
+  v4AttachmentPreviewSourceParamsSchema,
+  v4AttachmentPreviewSourceResultSchema,
+  v4AttachmentReadParamsSchema,
+  v4AttachmentReadResultSchema,
+  v4ConversationAttachmentReadParamsSchema,
+  v4ConversationAttachmentReadResultSchema,
+  v4ConversationAttachmentStatParamsSchema,
+  v4ConversationAttachmentStatResultSchema,
+  v4ConnectionFlowResultSchema,
+  v4ConversationFileChangesResultSchema,
+  v4ConversationFileRewindPreviewResultSchema,
+  v4ConversationRowsRangeResultSchema,
+  v4ConversationPlansResultSchema,
+  v4ConversationInputPredictionResultSchema,
+  emptyInputPredictionResult,
+  v4ConversationWorkflowRunEventsResultSchema,
+  v4ConversationWorkflowRunArtifactDataResultSchema,
+  v4ConversationWorkflowRunArtifactReadResultSchema,
+  v4ConversationVisualizationReadResultSchema,
+  v4ConversationWorkflowRunArtifactsResultSchema,
+  v4ConversationWorkflowRunNodeResultResultSchema,
+  v4ConversationWorkflowRunWorkspaceResultSchema,
+  v4ConversationWorkflowRunsResultSchema,
+  v4ConversationResyncResultSchema,
+  v4ConversationSubscribeResultSchema,
+  v4ConversationUsageResultSchema,
   v4SessionDataMeasureResultSchema,
-  v4SessionDataPurgeResultSchema, v4SessionReleaseUnderDirectoryResultSchema, v4McpListResultSchema, v4ProcessChildProcessesResultSchema, v4ProviderTestModelConnectivityResultSchema, v4ProviderUpdateAccountConfigResultSchema, v4WorkspaceCancelGenerateTextResultSchema, v4WorkspaceGenerateTextResultSchema, v4WorkspaceHookTrustGrantResultSchema, v4WorkspacePresentationSchema, v4WorkspaceUpdateDynamicWorkflowPolicyResultSchema, v4WorkspaceUpdateInteractionPreferencesResultSchema, v4WorkspaceUpdateModelIoPreferencesResultSchema, v4WorkspaceUpdateOffPeakToolPolicyResultSchema, type V4ProcessChildProcess, type V4WorkspacePresentation, v4PluginsConfigureResultSchema, v4PluginsDescribeResultSchema, v4PluginsInstallResultSchema, v4PluginsListResultSchema, v4PluginsMarketplaceMutationResultSchema, v4PluginsOverviewResultSchema, v4PluginsResolveSuggestedReferenceResultSchema, v4PluginsRestoreBuiltinResultSchema, v4PluginsSetEnabledResultSchema, v4PluginsUninstallResultSchema, v4PluginsValidateResultSchema, v4SessionsIndexSubscribeResultSchema, v4SessionHeaderMetaResultSchema, v4SkillsReferenceCatalogResultSchema, v4UsageStatsResultSchema, v4WorkflowsDeleteResultSchema, v4WorkflowsGetResultSchema, v4WorkflowsListResultSchema, v4WorkflowsMoveResultSchema, v4WorkflowsRunsResultSchema, v4WorkflowsUpdateMetaResultSchema, v4WorkspaceConfigSubscribeResultSchema, workspaceConfigTopic, workspaceConfigTopicWireCandidateSchema, utf8JsonByteLength, ACODE_ATTACHMENT_FAULT_CODES, ACodeAttachmentFaultError, readPendingInteractionHints, type CommandAck, type CommandPayloadMap, type ConversationTopicWireCandidate, type ConversationTelemetryFact, type SessionsIndexTopicWireCandidate, type WorkspaceConfigTopicWireCandidate, type CommandEnvelope, type V4NetworkCaptureRecordsNotification, type V4OvernightCompletionNotification, v4SessionGoalQueryResultSchema, v4SessionDebugResultSchema, v4SessionsListResultSchema, v4SessionRuntimePreferencesResultSchema, v4InteractionRequestPermissionParamsSchema, v4InteractionRequestUserInputParamsSchema, v4InteractionRequestProviderRuntimeHeadersParamsSchema, v4InteractionRequestOfficialMcpAuthHeadersParamsSchema, v4InteractionBrowserListParamsSchema, v4InteractionBrowserExecuteParamsSchema, v4CuaOperationEventSchema, v4ProviderRuntimeHeadersCancelledSchema, v4AutomationCreateParamsSchema, v4AutomationUpdateParamsSchema, v4AutomationListParamsSchema, v4AutomationCheckTaskBindingParamsSchema, v4AutomationDeleteParamsSchema, v4OffPeakCreateParamsSchema, v4OffPeakListParamsSchema, type V4AutomationCheckTaskBindingParams, type V4AutomationCreateParams, type V4AutomationDeleteParams, type V4AutomationUpdateParams, type V4OffPeakCreateParams, type V4InteractionBrowserExecuteParams, type V4InteractionBrowserListParams, type V4CuaOperationEvent, type V4InteractionRequestOfficialMcpAuthHeadersParams, type V4InteractionRequestPermissionParams, type V4InteractionRequestProviderRuntimeHeadersParams, type V4InteractionRequestUserInputParams, type V4SavedWorkflowScope } from "@acode/shared/acode-protocol-v4";
+  v4SessionDataPurgeResultSchema,
+  v4SessionReleaseUnderDirectoryResultSchema,
+  v4McpListResultSchema,
+  v4ProcessChildProcessesResultSchema,
+  v4ProviderTestModelConnectivityResultSchema,
+  v4ProviderUpdateAccountConfigResultSchema,
+  v4WorkspaceCancelGenerateTextResultSchema,
+  v4WorkspaceGenerateTextResultSchema,
+  v4WorkspaceHookTrustGrantResultSchema,
+  v4WorkspacePresentationSchema,
+  v4WorkspaceUpdateDynamicWorkflowPolicyResultSchema,
+  v4WorkspaceUpdateInteractionPreferencesResultSchema,
+  v4WorkspaceUpdateModelIoPreferencesResultSchema,
+  v4WorkspaceUpdateOffPeakToolPolicyResultSchema,
+  type V4ProcessChildProcess,
+  type V4WorkspacePresentation,
+  v4PluginsConfigureResultSchema,
+  v4PluginsDescribeResultSchema,
+  v4PluginsInstallResultSchema,
+  v4PluginsListResultSchema,
+  v4PluginsMarketplaceMutationResultSchema,
+  v4PluginsOverviewResultSchema,
+  v4PluginsResolveSuggestedReferenceResultSchema,
+  v4PluginsRestoreBuiltinResultSchema,
+  v4PluginsSetEnabledResultSchema,
+  v4PluginsUninstallResultSchema,
+  v4PluginsValidateResultSchema,
+  v4SessionsIndexSubscribeResultSchema,
+  v4SessionHeaderMetaResultSchema,
+  v4SkillsReferenceCatalogResultSchema,
+  v4UsageStatsResultSchema,
+  v4WorkflowsDeleteResultSchema,
+  v4WorkflowsForRunResultSchema,
+  v4WorkflowsGetResultSchema,
+  v4WorkflowsListResultSchema,
+  v4WorkflowsMoveResultSchema,
+  v4WorkflowsRunsResultSchema,
+  v4WorkflowsSaveResultSchema,
+  v4WorkflowsUpdateMetaResultSchema,
+  v4WorkspaceConfigSubscribeResultSchema,
+  workspaceConfigTopic,
+  workspaceConfigTopicWireCandidateSchema,
+  utf8JsonByteLength,
+  ACODE_ATTACHMENT_FAULT_CODES,
+  ACodeAttachmentFaultError,
+  readPendingInteractionHints,
+  type CommandAck,
+  type CommandPayloadMap,
+  type ConversationTopicWireCandidate,
+  type ConversationTelemetryFact,
+  type SessionsIndexTopicWireCandidate,
+  type WorkspaceConfigTopicWireCandidate,
+  type CommandEnvelope,
+  type V4NetworkCaptureRecordsNotification,
+  type V4OvernightCompletionNotification,
+  v4SessionGoalQueryResultSchema,
+  v4SessionDebugResultSchema,
+  v4SessionsListResultSchema,
+  v4SessionRuntimePreferencesResultSchema,
+  v4InteractionRequestPermissionParamsSchema,
+  v4InteractionRequestUserInputParamsSchema,
+  v4InteractionRequestProviderRuntimeHeadersParamsSchema,
+  v4InteractionRequestOfficialMcpAuthHeadersParamsSchema,
+  v4InteractionBrowserListParamsSchema,
+  v4InteractionBrowserExecuteParamsSchema,
+  v4CuaOperationEventSchema,
+  v4ProviderRuntimeHeadersCancelledSchema,
+  v4AutomationCreateParamsSchema,
+  v4AutomationUpdateParamsSchema,
+  v4AutomationListParamsSchema,
+  v4AutomationCheckTaskBindingParamsSchema,
+  v4AutomationDeleteParamsSchema,
+  v4OffPeakCreateParamsSchema,
+  v4OffPeakListParamsSchema,
+  type V4AutomationCheckTaskBindingParams,
+  type V4AutomationCreateParams,
+  type V4AutomationDeleteParams,
+  type V4AutomationUpdateParams,
+  type V4OffPeakCreateParams,
+  type V4InteractionBrowserExecuteParams,
+  type V4InteractionBrowserListParams,
+  type V4CuaOperationEvent,
+  type V4InteractionRequestOfficialMcpAuthHeadersParams,
+  type V4InteractionRequestPermissionParams,
+  type V4InteractionRequestProviderRuntimeHeadersParams,
+  type V4InteractionRequestUserInputParams,
+  type V4SavedWorkflowScope,
+} from "@acode/shared/acode-protocol-v4";
 import {
   readTrustedACodeAgentV4Connection,
   readTrustedACodeAgentV4UnsubscribeRoute,
@@ -1820,11 +2016,16 @@ export function createACodeAgentService(
           session.sessionKind === "nested_workflow_child" ||
           session.sessionKind === "selection_side_chat"
         )
-          throw new SessionControlError("forbidden", "App caller is not a bound product root session");
+          throw new SessionControlError(
+            "forbidden",
+            "App caller is not a bound product root session",
+          );
         assertCurrent();
         return {
           workspacePath: workspace.workspacePath,
-          ...(workspace.workspaceIdentity ? { workspaceIdentity: workspace.workspaceIdentity } : {}),
+          ...(workspace.workspaceIdentity
+            ? { workspaceIdentity: workspace.workspaceIdentity }
+            : {}),
           callerSessionId,
           callId,
           ...(turnId ? { turnId } : {}),
@@ -2274,9 +2475,7 @@ export function createACodeAgentService(
             });
             return;
           }
-          const grayConfig = await options
-            ?.resolveOffPeakClientConfig?.()
-            .catch(() => undefined);
+          const grayConfig = await options?.resolveOffPeakClientConfig?.().catch(() => undefined);
           // 工具注册后灰度被关闭/配置解析失败时，不能继续走"白名单为空"的推导
           // （显式 model 会误报 model_not_allowed，省略 model 会以空模型落库）；直接返回稳定分类。
           // 模型视图可同时包含两个域；必须用已有支持快照确认归属，不能从首个 Provider 猜。
@@ -2739,8 +2938,9 @@ export function createACodeAgentService(
 
         // M2-4：真 RPC（无 announce/ack 语义）；v4 优先，-32601 回落走下方字面量分支。
         if (request.method === V4_METHODS.interactionRequestProviderRuntimeHeaders) {
-          const parsed =
-            v4InteractionRequestProviderRuntimeHeadersParamsSchema.safeParse(request.params);
+          const parsed = v4InteractionRequestProviderRuntimeHeadersParamsSchema.safeParse(
+            request.params,
+          );
           if (!parsed.success) {
             void client.respondError(request.id, {
               code: -32602,
@@ -2754,7 +2954,9 @@ export function createACodeAgentService(
         }
         // 偏斜期 legacy 分支：字面量匹配（legacy 常量消费归零），M3 删除。
         if (request.method === "interaction/requestProviderRuntimeHeaders") {
-          const parsed = v4InteractionRequestProviderRuntimeHeadersParamsSchema.safeParse(request.params);
+          const parsed = v4InteractionRequestProviderRuntimeHeadersParamsSchema.safeParse(
+            request.params,
+          );
           if (!parsed.success) {
             void client.respondError(request.id, {
               code: -32602,
@@ -2771,8 +2973,9 @@ export function createACodeAgentService(
         // 不 emitSessionEvent、不进 pending map——该请求没有 UI 语义，renderer 不参与。
         // M2-4：信任校验与凭据读取顺序约束全部收进 handleOfficialMcpAuthHeadersRequest。
         if (request.method === V4_METHODS.interactionRequestOfficialMcpAuthHeaders) {
-          const parsed =
-            v4InteractionRequestOfficialMcpAuthHeadersParamsSchema.safeParse(request.params);
+          const parsed = v4InteractionRequestOfficialMcpAuthHeadersParamsSchema.safeParse(
+            request.params,
+          );
           if (!parsed.success) {
             void client.respondError(request.id, {
               code: -32602,
@@ -2786,7 +2989,9 @@ export function createACodeAgentService(
         }
         // 偏斜期 legacy 分支：字面量匹配（legacy 常量消费归零），M3 删除。
         if (request.method === "interaction/requestOfficialMcpAuthHeaders") {
-          const parsed = v4InteractionRequestOfficialMcpAuthHeadersParamsSchema.safeParse(request.params);
+          const parsed = v4InteractionRequestOfficialMcpAuthHeadersParamsSchema.safeParse(
+            request.params,
+          );
           if (!parsed.success) {
             void client.respondError(request.id, {
               code: -32602,
@@ -3980,9 +4185,7 @@ export function createACodeAgentService(
                   : {}),
                 ...(params.mode !== undefined ? { mode: params.mode } : {}),
                 ...(params.model !== undefined ? { model: params.model } : {}),
-                ...(params.thoughtLevel !== undefined
-                  ? { thoughtLevel: params.thoughtLevel }
-                  : {}),
+                ...(params.thoughtLevel !== undefined ? { thoughtLevel: params.thoughtLevel } : {}),
                 // desktop-continuous 首发/恢复走 session service，不经过 legacy task adapter。
                 // MCP 是 runtime 启动期配置，必须在 create 请求边界显式传递，后续 sendPrompt 无法补上。
                 ...(params.mcpServers !== undefined ? { mcpServers: params.mcpServers } : {}),
@@ -4505,6 +4708,44 @@ export function createACodeAgentService(
         V4_METHODS.workflowsDelete,
         { workspace, name: params.name, ...savedWorkflowScopeParam(params) },
         v4WorkflowsDeleteResultSchema,
+      );
+    },
+
+    // 从一次 run 出发（完成卡的「保存 / 再次运行」）：run 活在项目 cwd 的 dwf journal 里，
+    // 因此固定走 workspace 直通 client（与 move 同款），不经全局载体选择。
+    async findSavedWorkflowForRun(params: ACodeAgentFindSavedWorkflowForRunParams) {
+      const client = await getReadOnlyClient(params);
+      return client.request(
+        V4_METHODS.workflowsForRun,
+        {
+          workspace: buildWorkspaceRef(params),
+          runId: params.runId,
+          ...(params.candidates === undefined || params.candidates.length === 0
+            ? {}
+            : {
+                candidates: params.candidates.map((candidate) => ({
+                  name: candidate.name,
+                  ...(candidate.scope === undefined ? {} : { scope: candidate.scope }),
+                })),
+              }),
+        },
+        v4WorkflowsForRunResultSchema,
+      );
+    },
+
+    async saveSavedWorkflowFromRun(params: ACodeAgentSaveSavedWorkflowFromRunParams) {
+      const client = await getReadOnlyClient(params);
+      return client.request(
+        V4_METHODS.workflowsSave,
+        {
+          workspace: buildWorkspaceRef(params),
+          runId: params.runId,
+          name: params.name,
+          meta: params.meta,
+          ...(params.scope === undefined ? {} : { scope: params.scope }),
+          ...(params.overwrite === undefined ? {} : { overwrite: params.overwrite }),
+        },
+        v4WorkflowsSaveResultSchema,
       );
     },
 
@@ -5100,12 +5341,16 @@ export function createACodeAgentService(
       const startedAt = Date.now();
       const client = await getClient(params);
       const sessionTraceId = getSessionTraceId(params);
-      logger.info(sessionTraceId ?? params.inputId, "ACode Protocol v4 compact 开始（M2-2，legacy 已迁）", {
-        inputId: params.inputId,
-        sessionId: params.sessionId,
-        workspaceKey: resolveWorkspaceKey(params),
-        workspacePath: params.workspacePath,
-      });
+      logger.info(
+        sessionTraceId ?? params.inputId,
+        "ACode Protocol v4 compact 开始（M2-2，legacy 已迁）",
+        {
+          inputId: params.inputId,
+          sessionId: params.sessionId,
+          workspaceKey: resolveWorkspaceKey(params),
+          workspacePath: params.workspacePath,
+        },
+      );
       try {
         const ack = await client.request(
           V4_METHODS.command,
@@ -5127,8 +5372,7 @@ export function createACodeAgentService(
         // already_running 等价物：legacy 在 compact 运行中 graceful 返回
         // {compact.state:"already_running"}；v4 同情形是 failed ACK + compactOperationLock。
         // 只把这一个 reasonCode 映回 graceful，其余失败一律抛（spec §4）。
-        const alreadyRunning =
-          ack.status === "failed" && ack.reasonCode === "compactOperationLock";
+        const alreadyRunning = ack.status === "failed" && ack.reasonCode === "compactOperationLock";
         if (!alreadyRunning) {
           assertV4CommandAckOk("compact", ack, `session=${params.sessionId}`);
         }
@@ -5254,14 +5498,18 @@ export function createACodeAgentService(
     async setModel(params: ACodeAgentSetModelParams) {
       const startedAt = Date.now();
       const client = await getClient(params);
-      logger.info(undefined, "开始请求 v4 switchModelConfig（M2-1，legacy session/setModel 已迁）", {
-        expectedRevision: params.expectedRevision ?? null,
-        persistAsWorkspaceLastUsed: params.persistAsWorkspaceLastUsed ?? null,
-        requestedModel: formatModelSelectionForLog(params.model),
-        sessionId: params.sessionId,
-        workspaceKey: resolveWorkspaceKey(params),
-        workspacePath: params.workspacePath,
-      });
+      logger.info(
+        undefined,
+        "开始请求 v4 switchModelConfig（M2-1，legacy session/setModel 已迁）",
+        {
+          expectedRevision: params.expectedRevision ?? null,
+          persistAsWorkspaceLastUsed: params.persistAsWorkspaceLastUsed ?? null,
+          requestedModel: formatModelSelectionForLog(params.model),
+          sessionId: params.sessionId,
+          workspaceKey: resolveWorkspaceKey(params),
+          workspacePath: params.workspacePath,
+        },
+      );
       try {
         // M2-1：legacy session/setModel → v4 switchModelConfig。一条命令承载
         // provider/model/thought 三件套；thought 缺省 = 目标模型默认档（与 legacy

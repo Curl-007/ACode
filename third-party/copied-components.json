@@ -1328,5 +1328,24 @@
       "packages/ui/src/ToolCallBlocks/session/contract.ts",
       "packages/ui/test/sessionToolCards.test.ts"
     ]
+  },
+  {
+    "id": "ZCode saved workflows from run",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-28 from zai-org/ZCode v4.0.0 (main a4b44451). Ports apps/zcode-cli/packages/bootstrap/src/zcode-protocol/saved-workflows-run.ts (201 lines) as apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/saved-workflows-run.ts: two methods that start from a run — v4/workflows/forRun (which saved workflow corresponds to this run, plus the args it ran with) and v4/workflows/save (write this run's script as a definition, taking only runId because the authoritative body is RunRecord.scriptText in the dwf journal). ACode deviations: @zcode/core + @zcode/contracts -> @acode/core + @acode/contracts, analyzeScript -> analyzeWorkflowScript; two failure reasons are ACode-only (run_not_found / script_missing) because RunRecord.scriptText is only persisted from workflow-live-run onward, whereas upstream run records always carry a script. The protocol schemas live in packages/shared/src/acode-protocol-v4/workflows-run-save.ts (ACode-authored, shaped after upstream's shared schemas) and the transport method names were added to transport.ts. Upstream has a protocol test (saved-workflows-run-protocol.test.ts); the ACode suite is written independently against a fake journal port. Spec: apps/acode-cli/specs/saved-workflows-run-surface.md.",
+    "roots": [
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/saved-workflows-run.ts",
+      "apps/acode-cli/tests/saved-workflows-run.test.mjs"
+    ],
+    "scope": "Listed roots. Wiring edits (server.ts dispatch, transport.ts method names, services acodeAgent/acodeAgentService/acodeAgentWorkflowParams, and the ACode-authored schema file workflows-run-save.ts) are ACode integration seams and are not attributed to upstream. UI (completion-card save popover and re-launch) is not part of this entry; it lands separately.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/saved-workflows-run.ts",
+      "apps/acode-cli/tests/saved-workflows-run.test.mjs"
+    ]
   }
 ]

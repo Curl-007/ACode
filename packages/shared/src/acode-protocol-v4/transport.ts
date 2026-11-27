@@ -476,6 +476,10 @@ export const V4_METHODS = {
   workflowsDelete: "v4/workflows/delete",
   workflowsRuns: "v4/workflows/runs",
   workflowsMove: "v4/workflows/move",
+  // 从一次 run 出发的两法（schema 在 workflows-run-save.ts）：forRun 只读，
+  // save 是文件写命令（把 run 的 scriptText 存成定义）。
+  workflowsForRun: "v4/workflows/forRun",
+  workflowsSave: "v4/workflows/save",
   // Skill 只读引用 catalog（schema 在 skills.ts；session/workspace 双 authority）。
   skillsReferenceCatalog: "v4/skills/referenceCatalog",
   // MCP server 状态列表（schema 在 mcp.ts；mode=status 只读，connect 收敛连接集）。

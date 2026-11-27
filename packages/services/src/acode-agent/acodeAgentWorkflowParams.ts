@@ -1,5 +1,7 @@
-
-import { type V4SavedWorkflowMeta, type V4SavedWorkflowScope } from "@acode/shared/acode-protocol-v4";
+import {
+  type V4SavedWorkflowMeta,
+  type V4SavedWorkflowScope,
+} from "@acode/shared/acode-protocol-v4";
 import type { ACodeAgentWorkspaceTarget } from "./acodeAgentPluginParams.js";
 
 // 已保存工作流的 GUI 中枢：五个 workspace 级、无会话的方法。
@@ -42,4 +44,21 @@ export type ACodeAgentListSavedWorkflowRunsParams = ACodeAgentSavedWorkflowTarge
 // 必填，既是载体也是「移到项目…」选中的目标项目；同机同用户，不覆盖已存在的目标。
 export type ACodeAgentMoveSavedWorkflowParams = ACodeAgentWorkspaceTarget & {
   name: string;
+};
+
+// 从一次 run 出发的两法：run 活在某个项目的 dwf journal 里，因此 workspace 必填
+// （不接受全局档的「只给 scope」形态——agent 不知道该去哪个项目的 journal 找 run）。
+export type ACodeAgentFindSavedWorkflowForRunParams = ACodeAgentWorkspaceTarget & {
+  runId: string;
+  /** 对话里 SaveWorkflow 认领过这次 run 的候选；名字仍由 agent 重新解析后才算数。 */
+  candidates?: readonly { name: string; scope?: V4SavedWorkflowScope }[];
+};
+
+export type ACodeAgentSaveSavedWorkflowFromRunParams = ACodeAgentWorkspaceTarget & {
+  runId: string;
+  name: string;
+  meta: V4SavedWorkflowMeta;
+  scope?: V4SavedWorkflowScope;
+  /** 缺省 false：同名即拒绝，覆盖必须由用户显式决定。 */
+  overwrite?: boolean;
 };

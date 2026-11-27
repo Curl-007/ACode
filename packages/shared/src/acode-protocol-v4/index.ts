@@ -60,6 +60,7 @@ export * from "./plugins-commands.js";
 // M2-6：已保存工作流 GUI 中枢（与 workflow-runs* 会话内执行面不同域）/ Skill 引用 catalog /
 // MCP server 列表的 v4 query/command 面（specs/m2-6-workflows-skills-mcp.md）。
 export * from "./workflows.js";
+export * from "./workflows-run-save.js";
 export * from "./skills.js";
 // M2-3 session 读写面：read/resume/list/messages/events/subscribe 六 query params +
 // runtimePreferences 推送载荷 + createSession 命令 parity 字段形状

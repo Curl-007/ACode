@@ -72,6 +72,7 @@ import {
   moveSavedWorkflowOp,
   updateSavedWorkflowMetaOp,
 } from "./saved-workflows-hub.js";
+import { findSavedWorkflowForRunOp, saveSavedWorkflowFromRunOp } from "./saved-workflows-run.js";
 import { getSkillReferenceCatalog } from "./skills-reference-catalog-query.js";
 import { listMcpServers } from "./mcp-list-query.js";
 // M2-8：workspace/provider/process 域 11 法实体在 v4 目录（workspace-runtime /
@@ -660,6 +661,11 @@ export class ACodeProtocolAgentServer {
         return await listSavedWorkflowRunsOp(this.context, request.params);
       case V4_METHODS.workflowsMove:
         return await moveSavedWorkflowOp(this.context, request.params);
+      // 从一次 run 出发的两法（schema 在 workflows-run-save.ts）。
+      case V4_METHODS.workflowsForRun:
+        return await findSavedWorkflowForRunOp(this.context, request.params);
+      case V4_METHODS.workflowsSave:
+        return await saveSavedWorkflowFromRunOp(this.context, request.params);
       case V4_METHODS.skillsReferenceCatalog:
         return await getSkillReferenceCatalog(this.context, request.params);
       case V4_METHODS.mcpList:

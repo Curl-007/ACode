@@ -42,8 +42,13 @@ import {
   isWorkflowRunCancellable,
   isWorkflowRunResumable,
   workflowRunResultView,
-  type WorkflowActorInstance,
 } from "@/app-shell/workflowRunPanel.js";
+import { useWorkflowRunOpenHandlers } from "@/app-shell/useWorkflowRunOpenHandlers.js";
+import { WorkflowRunSaveBar } from "@/project-workflow/WorkflowRunSaveBar.js";
+import {
+  canSaveWorkflowRun,
+  shouldMountWorkflowRunSaveBar,
+} from "@/project-workflow/workflowRunSaveView.js";
 import { useDynamicWorkflowAvailability } from "@/hooks/useDynamicWorkflowAvailability.js";
 import { useWorkflowRunArtifacts } from "@/hooks/useWorkflowRunArtifacts.js";
 import { createCommandEnvelope } from "@/v4/commandFactory.js";
@@ -233,7 +238,6 @@ const WorkflowRunContent = memo(function WorkflowRunContent({
   // 重新推导：`resumeWorkflowRun` 与 `amendWorkflowRunSettings` 都是 **dwf 专属**命令，打到脚本
   // 工作流的 run 上必然失败（两套各有自己的存储、端口与 run 语义）。两套 run 现在共用这一个投影
   // 与这一个侧栏，所以门必须在谓词那一个所有者上——这里曾自己叠过一道，而会话里的轮尾摘要卡
-  // 漏叠了，于是同一条 run 在两处给出不同的按钮。
   // 漏叠了，于是同一条 run 在两处给出不同的按钮。方言徽标也不在这里：状态头自己按 run.dialect 判。
   // Cancel 不受方言影响：它走 cancelBackgroundWork（workId ≡ runId），对两套都成立。
   const resumable = isWorkflowRunResumable(run) && dynamicWorkflowEnabled;
@@ -266,43 +270,6 @@ const WorkflowRunContent = memo(function WorkflowRunContent({
     });
   }, [recordAck, sendCommand, tab.parentSessionId, tab.runId, tab.workflowName]);
 
-  const handleOpenActor = useCallback(
-    (instance: WorkflowActorInstance) => {
-      onOpenWorkflowActorSession?.({
-        ...tabScope,
-        parentSessionId: tab.parentSessionId,
-        runId: tab.runId,
-        ...(instance.sessionId ? { actorSessionId: instance.sessionId } : {}),
-        siteId: instance.siteId,
-        ordinal: instance.ordinal,
-        ...(instance.name ? { actorName: instance.name } : {}),
-      });
-    },
-    [onOpenWorkflowActorSession, tab.parentSessionId, tab.runId, tabScope],
-  );
-
-  // 脚本 transcript：与 actor 同构，行只交出阶段 id，scope 与 run 身份在这里补。
-  const handleOpenWorkspace = useCallback(
-    (phaseId: string) => {
-      onOpenWorkflowWorkspace?.({
-        ...tabScope,
-        parentSessionId: tab.parentSessionId,
-        toolCallId: tab.toolCallId,
-        runId: tab.runId,
-        ...(tab.workflowName ? { workflowName: tab.workflowName } : {}),
-        phaseId,
-      });
-    },
-    [
-      onOpenWorkflowWorkspace,
-      tab.parentSessionId,
-      tab.runId,
-      tab.toolCallId,
-      tab.workflowName,
-      tabScope,
-    ],
-  );
-
   // 落点：每次打开都重落——`openedAt` 随打开刷新，所以同一站再点一次
   // 键也变、清单再落一次。
   const landing = useMemo(
@@ -321,26 +288,14 @@ const WorkflowRunContent = memo(function WorkflowRunContent({
     runId: tab.runId,
     ...(run === undefined ? {} : { live: run.artifacts ?? EMPTY_ARTIFACTS }),
   });
-  const handleOpenArtifact = useCallback(
-    (artifactId: string) => {
-      // 卡片只发意图（哪个产物），会话与 workspace 身份由这里补齐——与 actor transcript
-      // 同一条论证：卡片不感知 scope。**不带版本号**：打开即最新版。
-      //
-      // 这份清单是活投影 + journal 的合并视图，所以 `contentType` 与 `sourcePath` 两个键都在：
-      // 前者让宿主把 html 产物直接开成浏览器 tab，后者省掉宿主再查一次 journal
-      const artifact = artifacts.find((candidate) => candidate.id === artifactId);
-      onOpenWorkflowArtifact?.({
-        ...tabScope,
-        parentSessionId: tab.parentSessionId,
-        runId: tab.runId,
-        artifactId,
-        ...(artifact?.title === undefined ? {} : { title: artifact.title }),
-        ...(artifact?.contentType === undefined ? {} : { contentType: artifact.contentType }),
-        ...(artifact?.sourcePath === undefined ? {} : { sourcePath: artifact.sourcePath }),
-      });
-    },
-    [artifacts, onOpenWorkflowArtifact, tab.parentSessionId, tab.runId, tabScope],
-  );
+  const { handleOpenActor, handleOpenArtifact, handleOpenWorkspace } = useWorkflowRunOpenHandlers({
+    artifacts,
+    tab,
+    tabScope,
+    ...(onOpenWorkflowActorSession === undefined ? {} : { onOpenWorkflowActorSession }),
+    ...(onOpenWorkflowArtifact === undefined ? {} : { onOpenWorkflowArtifact }),
+    ...(onOpenWorkflowWorkspace === undefined ? {} : { onOpenWorkflowWorkspace }),
+  });
 
   const result = workflowRunResultView(run);
   const pendingQuestions = run?.pendingQuestions ?? EMPTY_QUESTIONS;
@@ -369,6 +324,20 @@ const WorkflowRunContent = memo(function WorkflowRunContent({
         title={runTitle}
         usage={run?.usage}
       />
+
+      {/* 完成卡能力落到详情页：终态的 run 才能把这次跑过的脚本存成定义 / 再跑一遍。 */}
+      {shouldMountWorkflowRunSaveBar(run) ? (
+        <div className="px-3 pb-2">
+          <WorkflowRunSaveBar
+            canSave={canSaveWorkflowRun(run)}
+            parentSessionId={tab.parentSessionId}
+            runId={tab.runId}
+            workspacePath={tab.workspacePath}
+            {...(tab.workspaceIdentity ? { workspaceIdentity: tab.workspaceIdentity } : {})}
+            {...(tab.remoteSessionId ? { remoteSessionId: tab.remoteSessionId } : {})}
+          />
+        </div>
+      ) : null}
 
       {run === undefined || !settings.configurable ? null : (
         <WorkflowRunSettingsPopover

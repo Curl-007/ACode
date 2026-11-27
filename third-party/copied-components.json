@@ -1347,5 +1347,26 @@
       "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/saved-workflows-run.ts",
       "apps/acode-cli/tests/saved-workflows-run.test.mjs"
     ]
+  },
+  {
+    "id": "ZCode saved workflows from run (UI)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-28 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the UI half of ui/src/project-workflow/WorkflowRunSaveControls.tsx, WorkflowRunPaneSaveSlots.tsx, useWorkflowRunSave.ts and store/workflowRunSavedStore.ts into packages/ui/src/project-workflow: the run detail side pane can save the script this run executed as a definition (manual name/description/scope popover with an overwrite confirmation) and re-launch it with the run's args. ACode deviations (spec packages/ui/specs/workflow-run-save.md §4): no workflowRunSavedStore (single mount point), no 'hand it to the model to distill' branch, no SavedWorkflowLaunchDialog (re-launch sends startSavedWorkflow into the parent session), no checkNameTaken preflight, and the chat completion card is not wired because ToolCallBlockRenderContext carries no remote identity.",
+    "roots": [
+      "packages/ui/src/project-workflow",
+      "packages/ui/test/workflowRunSave.test.ts"
+    ],
+    "scope": "Listed roots. Mounting edits in app-shell/WorkflowRunSidePane.tsx and app-shell/useWorkflowRunOpenHandlers.ts (pure extraction to keep the 505-line ratchet file shrinking), the mapSavedWorkflowLaunchError export in settings/saved-workflows/useSavedWorkflowLauncher.ts, and the workflow.runSave.* i18n keys are ACode integration seams; all three predate this port and are not attributed to any upstream component. The protocol surface (v4/workflows/forRun + save) is a separate ledger entry. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/project-workflow/WorkflowRunSaveBar.tsx",
+      "packages/ui/src/project-workflow/useWorkflowRunSave.ts",
+      "packages/ui/src/project-workflow/workflowRunSaveView.ts",
+      "packages/ui/test/workflowRunSave.test.ts"
+    ]
   }
 ]

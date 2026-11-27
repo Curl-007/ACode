@@ -288,7 +288,8 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 | Worktree 管理弹窗 | `c3421c2d` | `packages/ui/specs/managed-worktrees-dialog.md` / `managedWorktreesDialog.test.ts` 9 例 |
 | 任务行悬停详情卡 | `82ebdaa6` | `packages/ui/specs/task-row-hover-details.md` / `taskRowHoverDetails.test.ts` 10 例 |
 | 动态工作流模式图标 | `36f290dd` | `packages/ui/specs/dynamic-workflow-mode-icons.md` / `dynamicWorkflowModeIcons.test.ts` 6 例 |
-| session fleet 工具卡 | 本批 | `packages/ui/specs/session-tool-cards.md` / `sessionToolCards.test.ts` 12 例 |
+| session fleet 工具卡 | `57636701` | `packages/ui/specs/session-tool-cards.md` / `sessionToolCards.test.ts` 12 例 |
+| 完成卡「保存 / 再次运行」（后端 `workflows/forRun` + `workflows/save`，UI 在 run 详情侧板） | `b2a20c0a`（后端）+ 本批（UI） | `apps/acode-cli/specs/saved-workflows-run-surface.md` / `saved-workflows-run.test.mjs` 10 例；`packages/ui/specs/workflow-run-save.md` / `workflowRunSave.test.ts` 7 例。聊天区完成卡未接（工具卡上下文不带远端身份），见 UI spec §4.5 |
 
 ### 9.2 上游死代码（不补）
 
@@ -329,11 +330,13 @@ composer 用量状态栏（`v4/composer/usage-bar/` 16 文件）、对话状态�
 
 - **真正会让用户「觉得跟上游差很多」的**（原文清单，已完成项划掉）：
   ~~欢迎页无可见窗控按钮~~、~~桌面端原生媒体控件不跟随应用主题~~、~~中文紧贴 URL 不可点~~、
-  ~~归档管理页缺失~~、~~worktree 无用户可见的列表/清理~~、完成卡不能保存/重跑工作流、
+  ~~归档管理页缺失~~、~~worktree 无用户可见的列表/清理~~、~~完成卡不能保存/重跑工作流~~、
   工作流洞与补全在时间线上看不见、side-pane 不能全屏、多语言只有两语。
 - 其余差异是上游死代码、D 组红线，或本仓产品模型（远端 tab 形态、无营销面、无遥测）决定的不补项。
-- **已完成（2026-11-26/27）**：9.1 前八项全部落地，见上方「已补」表（窗控/媒体、CJK URL、
-  MCP 进度、归档管理、worktree 弹窗、悬停详情卡、模式图标、session fleet 工具卡）。
-  剩余按成本从低到高：完成卡保存/重跑（需新后端 `workflows/save`）→ 洞与补全可视化 →
-  side-pane 全屏 → 确认窗可调 run 设置（需 CLI `adjustable_settings`）→
-  MCP App 卡片 / 插件 UI 宿主面 → 扩展日志面板等 → 多语言。
+- **已完成（2026-11-26/28）**：9.1 前九项全部落地，见上方「已补」表（窗控/媒体、CJK URL、
+  MCP 进度、归档管理、worktree 弹窗、悬停详情卡、模式图标、session fleet 工具卡、
+  完成卡保存/重跑）。
+  剩余按成本从低到高：洞与补全可视化 → side-pane 全屏 →
+  确认窗可调 run 设置（需 CLI `adjustable_settings`）→ MCP App 卡片 / 插件 UI 宿主面 →
+  扩展日志面板等 → 多语言。聊天区完成卡接「保存 / 再次运行」需要先把远端身份穿进
+  `ToolCallBlockRenderContext`（见 UI spec §4.5）。

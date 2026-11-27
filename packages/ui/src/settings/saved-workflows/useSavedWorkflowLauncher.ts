@@ -87,8 +87,11 @@ export function acquireLaunchLease(
   );
 }
 
-/** 把被拒 ACK 映射成结构化错误：能力缺席 → unsupported；拒绝词表 → 对应 reason；其余 → generic。 */
-function mapLaunchError(ack: CommandAck): SavedWorkflowLaunchError {
+/**
+ * 把被拒 ACK 映射成结构化错误：能力缺席 → unsupported；拒绝词表 → 对应 reason；其余 → generic。
+ * 导出给「再次运行」（run 详情侧板）：同一条命令、同一套拒绝词表，错误文案不该有两份。
+ */
+export function mapSavedWorkflowLaunchError(ack: CommandAck): SavedWorkflowLaunchError {
   const code = ack.reasonCode ?? ack.status;
   const message = ack.message;
   if (ack.reasonCode === CAPABILITY_UNSUPPORTED_FAULT) {
@@ -203,7 +206,7 @@ export function useSavedWorkflowLauncher(params: {
         }
         // 启动被拒 / 失败：收回刚建的空会话（不变式 2），把原因回给实参窗 / toast。
         deleteCreatedSession(createdSessionId);
-        const err = mapLaunchError(startAck);
+        const err = mapSavedWorkflowLaunchError(startAck);
         setError(err);
         return { ok: false, error: err };
       } catch (thrown) {

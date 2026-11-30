@@ -144,19 +144,30 @@ body {
  *  部分浏览器 / Electron 运行环境会在 focus-visible 时叠加系统级高亮边框，
  * 表现为和产品主题无关的黄色描边，看起来像“随机冒出来的无障碍样式”。
  * 这里在全局层同时清掉 outline 和 focus ring 对应的 box-shadow，避免系统高亮和组件局部 ring 混用。
+ *
+ * 两条约束缺一不可：
+ *  1. 必须放在 @layer base。Tailwind v4 中**未分层**规则优先于所有分层规则，早先写在分层之外，
+ *     utilities 层的 `focus-visible:ring-*` 就永远被压住。
+ *  2. 不能用 !important。cascade layer 里 !important 的层序是反的（base 反而胜过 utilities），
+ *     带 !important 同样会压掉组件自己的 ring。去掉后 base 层的低优先级正合适：
+ *     没声明 ring 的元素照样清掉系统黄边，声明了的按 utilities 层生效。
  */
-*:focus,
-*:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-  -webkit-box-shadow: none !important;
+@layer base {
+  *:focus,
+  *:focus-visible {
+    outline: none;
+    box-shadow: none;
+    -webkit-box-shadow: none;
+  }
 }
 
 @media (forced-colors: active) {
-  *:focus,
-  *:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
+  @layer base {
+    *:focus,
+    *:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
   }
 }
 
@@ -224,6 +235,7 @@ body {
   --color-input-border: var(--color-border);
   --color-input-border-hover: var(--color-border-hover);
   --color-input-border-focused: var(--color-brand);
+  --color-ring: var(--color-brand);
   --color-terminal-bg: var(--color-neutral-50);
   --color-terminal-fg: var(--color-neutral-950);
   --color-terminal-cursor: var(--color-neutral-950);
@@ -290,9 +302,13 @@ body {
   --color-idle-task-surface: var(--color-violet-50);
   --color-destructive: var(--color-red-600);
   --color-destructive-foreground: var(--color-foreground-inverse);
+  --color-destructive-surface: var(--color-red-50);
+  --color-destructive-surface-foreground: var(--color-red-800);
   --color-warning: var(--color-yellow-600);
   --color-feedback-privacy-hint: var(--color-yellow-600);
   --color-warning-foreground: var(--color-foreground-inverse);
+  --color-warning-surface: var(--color-yellow-50);
+  --color-warning-surface-foreground: var(--color-yellow-800);
   --color-diff-added: var(--color-green-600);
   --color-diff-added-foreground: var(--color-foreground-inverse);
   --color-diff-removed: var(--color-red-600);
@@ -372,6 +388,7 @@ body {
   --color-input-border: var(--color-border);
   --color-input-border-hover: var(--color-border-hover);
   --color-input-border-focused: var(--color-brand);
+  --color-ring: var(--color-brand);
   --color-terminal-bg: var(--color-neutral-950);
   --color-terminal-fg: var(--color-neutral-50);
   --color-terminal-cursor: var(--color-neutral-50);
@@ -443,9 +460,13 @@ body {
   --color-idle-task-surface: color-mix(in oklab, var(--color-violet-950) 50%, transparent);
   --color-destructive: var(--color-red-500);
   --color-destructive-foreground: var(--color-foreground-inverse);
+  --color-destructive-surface: color-mix(in oklab, var(--color-red-950) 45%, transparent);
+  --color-destructive-surface-foreground: var(--color-red-300);
   --color-warning: var(--color-yellow-500);
   --color-feedback-privacy-hint: var(--color-yellow-300);
   --color-warning-foreground: var(--color-foreground-inverse);
+  --color-warning-surface: color-mix(in oklab, var(--color-yellow-950) 45%, transparent);
+  --color-warning-surface-foreground: var(--color-yellow-300);
   --color-diff-added: var(--color-green-500);
   --color-diff-added-foreground: var(--color-foreground-inverse);
   --color-diff-removed: var(--color-red-500);
@@ -525,6 +546,7 @@ body {
   --color-input-border: var(--color-border);
   --color-input-border-hover: var(--color-border-hover);
   --color-input-border-focused: var(--color-border-hover);
+  --color-ring: var(--color-foreground);
   --color-terminal-bg: var(--color-background);
   --color-terminal-fg: var(--color-foreground);
   --color-terminal-cursor: #0d0d0d;
@@ -588,9 +610,13 @@ body {
   --color-idle-task-surface: #f5f3ff;
   --color-destructive: #e03131;
   --color-destructive-foreground: #ffffff;
+  --color-destructive-surface: #fdecec;
+  --color-destructive-surface-foreground: #a82020;
   --color-warning: #e07b00;
   --color-feedback-privacy-hint: var(--color-yellow-600);
   --color-warning-foreground: #ffffff;
+  --color-warning-surface: #fdf3e6;
+  --color-warning-surface-foreground: #8a4d00;
   --color-diff-added: #1e8a3e;
   --color-diff-added-foreground: #ffffff;
   --color-diff-removed: #e03131;
@@ -670,6 +696,7 @@ body {
   --color-input-border: var(--color-border);
   --color-input-border-hover: var(--color-border-hover);
   --color-input-border-focused: var(--color-border-hover);
+  --color-ring: var(--color-foreground);
   --color-terminal-bg: var(--color-background);
   --color-terminal-fg: var(--color-foreground);
   --color-terminal-cursor: #f8f8f8;
@@ -734,9 +761,13 @@ body {
   --color-destructive: #ff5c5c;
   /* Zai Dark 曾把 destructive 前景设为黑色，与红色危险按钮的固定白字设计冲突。 */
   --color-destructive-foreground: #ffffff;
+  --color-destructive-surface: rgba(255, 92, 92, 0.16);
+  --color-destructive-surface-foreground: #ff9a9a;
   --color-warning: #ff8a30;
   --color-feedback-privacy-hint: var(--color-yellow-300);
   --color-warning-foreground: #000000;
+  --color-warning-surface: rgba(255, 138, 48, 0.16);
+  --color-warning-surface-foreground: #ffb266;
   --color-diff-added: #46bf72;
   --color-diff-added-foreground: #000000;
   --color-diff-removed: #ff5c5c;

@@ -73,6 +73,9 @@ Electron Main
 - `composer.status`：ConversationComposer 内、V4ComposerModelControls 之前；只在设置 text 时显示；点击执行扩展命令；工具栏收起档位加在 "0" 之前。
 - `sidePane.launcher`：启动页「扩展」分区，复用 SidePaneLauncherRow；含问题行（invalid/incompatible/failed/不可用条目）与「扩展已停止+重新加载」行。
 - Renderer 合成：静态表 ⊕ 运行状态 ⊕ 动态值 → 插槽；只合入不维护第二份状态。
+- `extension-logs`：开发者工具面板内的扩展日志分区（`ExtensionLogsSection`，固定高度）；来源/级别过滤、自动滚动、复制、清空视图。
+- `file.viewer`：文件打开前的路由（`useFileViewerRouter`）；view target 打开扩展视图标签并带 file input，surface target 随 B5。
+- 插件详情页「权限」分区（`ExtensionPermissionsSection`）：档位状态、授权/撤销、系统通知开关、最近操作。
 - Web/手机远控不显示插槽。
 
 ## 8. ACode 适配差异（Modified by ACode）
@@ -115,6 +118,22 @@ Electron Main
   适配差异：扩展视图用 sandbox iframe + postMessage 桥（B5 换 Main 登记沙箱 <webview>）；
   启动页行复用 ACode 侧栏按钮样式；workbench 报告单窗格；god-component ratchet 未上调。
   测试：ui/test/extensionSlots.test.ts（5 例）全过，ui 全量 1258 过。
+- B1-b 剩余批（2026-11-30 落地）：扩展日志面板、扩展权限节、文件查看器路由。
+  - 日志面板：`extension-slots/domain/logSelectors.ts`（合入/过滤/格式化纯函数）、`app/extensionLogsStore.ts`
+    （先订阅再取快照、seq 断档补齐、清空记 seq、引用计数退订）、`adapters/useExtensionLogs.ts`、
+    `components/ExtensionLogsPane.tsx` 与 `components/ExtensionLogsSection.tsx`。数据 owner 仍是 Main 监管器的缓冲，
+    Renderer 只持最近投影。ACode 差异：上游是独立侧栏标签，这里挂开发者工具面板的固定高度分区（不新增标签类型）；
+    没有扩展门面（Web、手机远控）时不渲染。
+  - 权限节：`components/ExtensionPermissionsSection.tsx`，挂插件商店详情页（`PluginStoreDetailView`，pluginId 为商店条目 id）。
+    未声明扩展档位、也没有授权记录的插件返回 null；授权/撤销/系统通知开关/最近操作复用既有 `useExtensionGrants` 门面。
+  - 文件查看器：`adapters/useFileViewerRouter.ts` + `domain/slotSelectors.ts` 的 `selectFileViewer`/`buildFileViewerTab`，
+    接在 `useAppPanels.handleOpenCodeViewer` 之前：只接本机当前工作区的 file source；view target 打开
+    `extension-view:<viewId>:file:<relPath>` 标签，input `{kind:"file",path,workspace}` 经 `ExtensionViewPane.prepareView`
+    交给视图实例；surface target 随 B5 插件 UI 宿主。越界、跨工作区、远程文件一律回落原 code-viewer。
+  - 仍未移植：`useComposerMentionGroups`（@ 提及）。前置缺失：`IExtensionsService` 没有候选项查询方法
+    （`executeCommand` 返回 void），协议面 `shared/src/extension-host/mention.ts` 已存在，需要 P2c 服务与命令返回值。
+  - 验收：ui/test/extensionLogs.test.ts 6 例（追加上限/来源过滤/级别阈值/插件列表/时间与复制格式）；
+    ui/test/extensionSlots.test.ts 新增 1 例（file.viewer 扩展名匹配与标签 input）。
 - B1-c（本批，已实施，随 A2b）：contextPump + generationPump + models 能力 + A2b 查询/预演/修订号整链。
   产品规则：context 组成的唯一 owner 是 CLI（最近请求分解 + 修订号 tracker）；草稿返回预演
   （不落库、不写历史、不消费一次性提醒、不跑 hooks）；查询 existing-only（会话不在内存回 null）。

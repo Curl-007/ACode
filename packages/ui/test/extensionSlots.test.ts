@@ -12,6 +12,8 @@ import {
   sortNavPrimaryItems,
   resolveLocalizedText,
   composerCommandScope,
+  selectFileViewer,
+  buildFileViewerTab,
 } from "../src/extension-slots/domain/slotSelectors.js";
 import type { ExtensionSlotsSources } from "../src/extension-slots/contract.js";
 
@@ -48,6 +50,14 @@ const table = {
           slot: "nav.primary" as const,
           order: 0,
           title: "Acme Nav",
+          target: { kind: "view" as const, id: "acme.tools/panel" },
+        },
+        {
+          id: "acme.tools/fv1",
+          pluginId: "acme.tools",
+          slot: "file.viewer" as const,
+          order: 0,
+          fileExtensions: [".md", ".markdown"],
           target: { kind: "view" as const, id: "acme.tools/panel" },
         },
       ],
@@ -128,4 +138,27 @@ test("selectors：LocalizedText 解析顺序（精确语言→主语言→en-US�
   });
   assert.deepEqual(composerCommandScope(workspace, null), { kind: "workspace", workspace });
   assert.deepEqual(composerCommandScope(null, null), { kind: "app" });
+});
+
+test("file.viewer：扩展名匹配返回查看器，标签带文件名标题与 file input", () => {
+  const route = selectFileViewer(sources(), "notes.md", { workspacePath: "/repo" });
+  assert.equal(route?.route.pluginId, "acme.tools");
+  assert.equal(route?.route.target.id, "acme.tools/panel");
+  assert.equal(route?.route.view?.id, "acme.tools/panel");
+  assert.deepEqual(route?.others, []);
+  // 不匹配的扩展名、只等于扩展名的文件名都不算匹配。
+  assert.equal(selectFileViewer(sources(), "notes.txt", null), null);
+  assert.equal(selectFileViewer(sources(), ".md", null), null);
+
+  const tab = buildFileViewerTab(route!.route.view!, {
+    path: "docs/notes.md",
+    workspace: { workspacePath: "/repo" },
+  });
+  assert.equal(tab.id, "extension-view:acme.tools/panel:file:docs/notes.md");
+  assert.equal(tab.title, "notes.md");
+  assert.deepEqual(tab.input, {
+    kind: "file",
+    path: "docs/notes.md",
+    workspace: { workspacePath: "/repo" },
+  });
 });

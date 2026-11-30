@@ -1,5 +1,6 @@
 /* eslint-disable max-lines -- Side pane tab 状态集中维护 Browser/Git/CodeViewer/Treemapping/Whiteboard 的打开、复用、关闭和排序规则；拆分需要同步迁移现有内存恢复逻辑。 */
 import { createUuid, type BrowserTabResidencyState } from "@acode/shared";
+import type { ExtensionViewInput } from "@acode/shared/extension-host";
 import { inferMediaPreview, isPptxPreviewPath, type CodeViewerSource } from "@/lib/codeViewer.js";
 import { normalizeCodeViewerSource } from "@/lib/codeViewerSource.js";
 
@@ -85,6 +86,8 @@ export interface ExtensionViewSidePaneTab {
   /** 打开时从静态表冻结的标题（LocalizedText 序列化为已解析字符串）。 */
   title: string;
   icon?: string;
+  /** 打开对象：file.viewer 打开文件时带，交给视图实例的 view.input。 */
+  input?: ExtensionViewInput;
   /** 视图声明了 scope: "app"：切工作区不重建实例。 */
   appScoped?: true;
   ownerTaskId?: string | null;

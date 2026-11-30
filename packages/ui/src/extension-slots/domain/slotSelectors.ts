@@ -5,6 +5,7 @@ import type {
   ExtensionProblem,
   ExtensionSlotEntry,
   ExtensionSlotsSources,
+  ExtensionViewSidePaneTab,
   FileViewerRoute,
   NavPrimaryItem,
 } from "@/extension-slots/contract.js";
@@ -250,6 +251,24 @@ export function selectFileViewer(
   const [winner, ...others] = [...byPlugin.keys()].sort(compareIds);
   if (!winner) return null;
   return { route: byPlugin.get(winner)!, others };
+}
+
+/**
+ * file.viewer 的 view 查看器标签（§16.5）：每个文件一个，id 带工作区相对路径，同一文件再次打开时聚焦它；
+ * 标题是文件名；input 交给视图实例的 view.input。path 是工作区相对的 posix 路径。
+ */
+export function buildFileViewerTab(
+  view: StaticView,
+  file: { path: string; workspace: WorkspaceRef },
+): ExtensionViewSidePaneTab {
+  return {
+    id: `extension-view:${view.id}:file:${file.path}`,
+    type: "extension-view",
+    viewId: view.id,
+    title: file.path.split("/").pop() || file.path,
+    ...(view.icon ? { icon: view.icon } : {}),
+    input: { kind: "file", path: file.path, workspace: file.workspace },
+  };
 }
 
 /** 标题是字符串或按语言的映射：精确语言 → 同主语言 → en-US → 第一项。 */

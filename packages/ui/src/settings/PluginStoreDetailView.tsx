@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button.js";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { PluginStoreAvatar } from "@/settings/PluginStoreAvatar.js";
+import { ExtensionPermissionsSection } from "@/extension-slots/index.js";
 import { ThemeHeroVisual } from "@/openWorkspacePageThemeHero.js";
 import documentsIconUrl from "@/assets/document-skill-icons/documents@2x.png";
 import pdfIconUrl from "@/assets/document-skill-icons/pdf@2x.png";
@@ -236,6 +237,9 @@ export function PluginStoreDetailView({
 
       {/* 信息区：listing 优先，manifest（运行时/describe）回退；无值整行省略。 */}
       <InfoSection item={item} describeMetadata={describeMetadata} />
+
+      {/* 扩展权限（docs/plugins/extension-host.md §17.7）：插件未声明扩展档位时内部返回 null。 */}
+      <ExtensionPermissionsSection pluginId={item.id} />
 
       {advanced}
     </div>

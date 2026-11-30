@@ -2,7 +2,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createUuid } from "@acode/shared";
 import type { EmbeddedBrowserOpenUrlRequest, IPlatformService } from "@acode/shared";
+import type { ExtensionViewInput } from "@acode/shared/extension-host";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
+import { isAbsoluteFilePath } from "@/lib/path.js";
+import { toWorkspaceRelativePath } from "@/lib/taskChangeSummary.js";
+import {
+  areWorkspaceFilePathsEqual,
+  isWorkspaceFilePathInside,
+} from "@/workspace-file-tree/model.js";
+import {
+  buildFileViewerTab,
+  useFileViewerRouter,
+  type ExtensionViewSidePaneTab,
+} from "@/extension-slots/index.js";
 // 保活：side pane terminal 跨 workspace 会话上移到模块级 registry。
 // 关闭 terminal tab 时必须显式 release，杀掉 PTY，避免常驻 registry 造成孤儿进程。
 import { sidePaneTerminalSessionRegistry } from "@/terminal/sidePaneTerminalSessionRegistry.js";
@@ -178,6 +190,11 @@ export function useAppPanels(options: {
   } = options;
   const supportsEmbeddedBrowser = explicitSupportsEmbeddedBrowser ?? Boolean(isDesktop);
   const activeWorkspaceKey = workspaceIdentity?.trim() || workspaceAbsPath;
+  // 插件声明的文件查看器（file.viewer，§16.5）：只在调用时读静态表，不随贡献表增量重渲染。
+  const routeFileViewer = useFileViewerRouter({
+    workspacePath: workspaceAbsPath,
+    ...(workspaceIdentity ? { workspaceIdentity } : {}),
+  });
   const { acodeAgentService, acodeSessionService } = useServices();
   const isOfficeMode = useIsOfficeMode();
   const sidePaneMemoryKey = useMemo(
@@ -351,9 +368,56 @@ export function useAppPanels(options: {
     });
   }, [activeTaskId, activeWorkspaceKey, commitSidePaneState, sidePaneOwnerId]);
 
+  /**
+   * 插件查看器接管（file.viewer，§16.5）：只接本机当前工作区的普通文件打开；
+   * surface 形态依赖插件 UI 宿主（B5），这里只接 view；不匹配时返回 null，走原来的 code-viewer。
+   */
+  const pluginViewerTabFor = useCallback(
+    (source: CodeViewerSource): ExtensionViewSidePaneTab | null => {
+      if (source.type !== "file") return null;
+      if (source.workspaceRemoteSessionId || workspaceRemoteSessionId) return null;
+      const sourceWorkspacePath = source.workspacePath ?? workspaceAbsPath;
+      const sourceIdentity = source.workspaceIdentity ?? workspaceIdentity;
+      const sourceKey = sourceIdentity?.trim() || sourceWorkspacePath;
+      const shellKey = workspaceIdentity?.trim() || workspaceAbsPath;
+      if (sourceKey !== shellKey || areWorkspaceFilePathsEqual(workspaceAbsPath, source.path)) {
+        return null;
+      }
+      if (!isWorkspaceFilePathInside(workspaceAbsPath, source.path)) return null;
+      const relativePath = toWorkspaceRelativePath(workspaceAbsPath, source.path).replace(
+        /\\/g,
+        "/",
+      );
+      // 工作区外或越界路径不回退成文件名：绝不静默打开同名的另一份文件。
+      if (!relativePath || isAbsoluteFilePath(relativePath) || relativePath.startsWith("..")) {
+        return null;
+      }
+      const route = routeFileViewer(source.path);
+      if (route?.target.kind !== "view" || !route.view) return null;
+      logger.info(
+        `[App] 文件查看器改走扩展视图 plugin=${route.pluginId} view=${route.view.id} path=${relativePath}`,
+      );
+      return buildFileViewerTab(route.view, {
+        path: relativePath,
+        workspace: {
+          workspacePath: workspaceAbsPath,
+          ...(workspaceIdentity ? { workspaceIdentity } : {}),
+        },
+      });
+    },
+    [routeFileViewer, workspaceAbsPath, workspaceIdentity, workspaceRemoteSessionId],
+  );
+
   const handleOpenCodeViewer = useCallback(
     (source: CodeViewerSource) => {
+      const pluginTab = pluginViewerTabFor(source);
       revealSidePaneForCurrentOwner();
+      if (pluginTab) {
+        commitOpenedSidePaneState((current) =>
+          activateExtensionViewSidePane(current, pluginTab),
+        );
+        return;
+      }
       commitOpenedSidePaneState((current) => {
         const next = openCodeViewerSidePane(current, source, sidePaneOwnerIdRef.current);
         const activeTab = getActiveSidePaneTab(next);
@@ -365,7 +429,12 @@ export function useAppPanels(options: {
         return next;
       });
     },
-    [commitOpenedSidePaneState, revealSidePaneForCurrentOwner, workspaceAbsPath],
+    [
+      commitOpenedSidePaneState,
+      pluginViewerTabFor,
+      revealSidePaneForCurrentOwner,
+      workspaceAbsPath,
+    ],
   );
 
   const handleOpenCodeViewers = useCallback(
@@ -791,6 +860,7 @@ export function useAppPanels(options: {
       title: string;
       icon?: string;
       appScoped?: true;
+      input?: ExtensionViewInput;
     }) => {
       revealSidePaneForCurrentOwner();
       commitOpenedSidePaneState((current) => {
@@ -801,6 +871,7 @@ export function useAppPanels(options: {
           title: tab.title,
           ...(tab.icon ? { icon: tab.icon } : {}),
           ...(tab.appScoped ? { appScoped: true } : {}),
+          ...(tab.input ? { input: tab.input } : {}),
           openedAt: Date.now(),
         });
         logger.info(

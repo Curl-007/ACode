@@ -268,7 +268,7 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 | **动态工作流模式图标** | `components/icons/dynamicWorkflowModeIcons.ts`（34 行，3 个模式图标），挂上游 `settings/DynamicWorkflowModeSetting.tsx:13-15` | `settings/DynamicWorkflowSection.tsx:2` 只用 `CircleIcon` 一个图标（`:111`），三档渲染同一图标 | 三档模式在设置页长得一样 |
 | **设置页「归档管理」分区** | `project-sidebar/ArchiveManagement.tsx`（189 行）+ `ArchiveGroupCard` + `useArchiveManagement` | `project-sidebar/archive-view.ts`（56 行）**生产代码零消费者**，只被 `packages/ui/test/projectSidebarFoundation.test.ts:10` 引用（已核实：`packages/ui/src`、`desktop/src`、`services/src` 均无 import）；侧栏 `WorkspaceArchivedTasksFlatSection` 是平铺列表，不是分组管理页 | 归档任务无法按项目/主机分组检索、排序、批量清理；已移植的分组逻辑目前只被测试用到 |
 | **MCP App 卡片 / 插件 UI 侧栏 tab** | `plugin-ui/`（72 文件）：`PluginUiCard`、`PluginUiSidePane`、`PluginUiFollowUpDialogHost`、`PluginUiModelContextChip`、`PluginUiLauncherItems` | 本仓 `plugin-ui/` 11 文件，只有 page plane（`pluginUiPageManager`），无任何宿主 UI 面 | 插件的 UI 只能在页面层跑，不能作为工具卡/侧栏 tab/上下文 chip 出现 |
-| **扩展日志面板 / 扩展 @ 提及 / 扩展权限节** | `extension-slots/`：`ExtensionLogsPane`、`useExtensionMentionGroups`、`ExtensionPermissionsSection`、`useFileViewerRouter` | 本仓有 `ExtensionViewPane`、`NavPrimarySlot`、`ComposerStatusSlot`，缺这四件 | 扩展排障无日志面板；扩展不能贡献 @ 提及；权限看不到 |
+| **扩展日志面板 / 扩展 @ 提及 / 扩展权限节** | `extension-slots/`：`ExtensionLogsPane`、`useExtensionMentionGroups`、`ExtensionPermissionsSection`、`useFileViewerRouter` | 本仓有 `ExtensionViewPane`、`NavPrimarySlot`、`ComposerStatusSlot`，以及本批补齐的 `ExtensionLogsPane`（开发者工具分区）、`ExtensionPermissionsSection`（插件详情页）、`useFileViewerRouter`（文件打开路由，含 file input 与标签）；仍缺 `useComposerMentionGroups` | @ 提及仍未接：`IExtensionsService` 没有候选项查询方法（`executeCommand` 返回 void），需 P2c 服务与命令返回值；日志/权限/文件查看器已可用 |
 | **session fleet 工具卡** | `ToolCallBlocks/session/`（`session.tsx` + `ToolDetailSection`） | CLI 侧 7 个工具契约齐备（`contracts/src/tools/session-fleet.ts`），UI 无卡片 → 落 `FallbackToolCallBlock` | `ListSessions`/`SendToSession`/`HandOffToSession` 等只能看到裸 JSON |
 | **Worktree 管理弹窗** | `project-sidebar/ManagedWorktreesDialog.tsx`（601 行：列表/移除/prune） | 只有创建面（`managed-worktrees/` 的创建行与分支选择），无列表与清理入口；`git.managedWorktree.dialog.prune` 文案键存在但**零消费者**。Agent 侧有 `ReapSessionWorktrees` 工具（`contracts/src/tools/session-worktree.ts:25`），但那是模型可调的、按天数的批量清理，不是用户可见的列表 | 用户无法在界面里看到有哪些 worktree、逐个移除或 prune |
 | **完成卡「保存 / 再次运行」** | `project-workflow/`（716 行）+ `WorkflowSavePopover`(260)/`WorkflowSaveFields`(251)/`workflowRunSave`(109) + 后端 `workflows/save` RPC（`shared/src/zcode-protocol/index.ts:4522`） | 都没有。注意区分：本仓有 `SaveWorkflow` **工具卡**（`renderers/save-workflow.tsx` + `SaveWorkflowPermissionBlock.tsx`，消费 `chat.toolCall.workflow.save.*`），那是模型调 SaveWorkflow 工具时的展示；上游完成卡那套用的是另一组键 `chat.toolCall.workflow.saveRun.*`（上游 33 个，本仓 **0** 个）。`workflows/save` 命令本仓不存在（精确 grep 无命中） | 跑完的工作流不能一键存成可复用定义（需模型再调一次 SaveWorkflow 工具），也不能按原实参重跑 |
@@ -294,6 +294,7 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 | 工作流洞与补全可视化（脊线洞站 + 补全徽标） | `fec3a725`（溯源）+ 本批（UI） | `apps/acode-cli/specs/workflow-holes.md`「补全溯源」/ `workflow-holes.test.mjs` 新增 V 组 5 例；`packages/ui/specs/workflow-timeline-holes.md` / `workflowTimelineHoles.test.ts` 8 例。视觉收敛为洞站 + 徽标（无区域头/生长动画/虚线轨道），见 UI spec §4 |
 | 确认窗可调 run 设置（子代理模型 / 并发上界） | `60775537`（CLI）+ 本批（UI） | `apps/acode-cli/specs/workflow-confirmation-settings.md` / `workflow-confirmation-settings.test.mjs` 17 例；`packages/ui/specs/workflow-confirmation-settings.md` / `workflowAskSettings.test.ts` 7 例。上界用本机天花板（上游是默认并发），无 `model_bindings`，见 UI spec §4 |
 | 多语言 ja-JP / ko-KR / ru-RU | 本批 | `packages/ui/specs/multi-language.md` / `localeDictionaries.test.ts` 4 例。上游同名词典按键移植（占位符集一致才采用），约 1.2k 个 ACode 自有键暂用英文原文，见 spec §3 |
+| 扩展日志面板 / 扩展权限节 / 文件查看器路由 | 本批 | `apps/acode-cli/specs/extension-host-port.md`「B1-b 剩余批」/ `extensionLogs.test.ts` 6 例 + `extensionSlots.test.ts` 新增 1 例。日志挂开发者工具面板（上游是独立标签）；权限节挂插件详情页；file.viewer 只接 view target，surface 随 B5；@ 提及因缺服务方法未移植 |
 
 ### 9.2 上游死代码（不补）
 
@@ -340,8 +341,8 @@ composer 用量状态栏（`v4/composer/usage-bar/` 16 文件）、对话状态�
 - 其余差异是上游死代码、D 组红线，或本仓产品模型（远端 tab 形态、无营销面、无遥测）决定的不补项。
 - **已完成（2026-11-26/30）**：9.1 前十一项全部落地，见上方「已补」表（窗控/媒体、CJK URL、
   MCP 进度、归档管理、worktree 弹窗、悬停详情卡、模式图标、session fleet 工具卡、
-  完成卡保存/重跑、洞与补全可视化、side-pane 全屏首版、确认窗可调 run 设置）。
-  剩余按成本从低到高：MCP App 卡片 / 插件 UI 宿主面 → 扩展日志面板等。三项已知的后续收口：
+  完成卡保存/重跑、洞与补全可视化、side-pane 全屏首版、确认窗可调 run 设置、
+  扩展日志/权限节/文件查看器路由）。剩余：MCP App 卡片 / 插件 UI 宿主面；扩展 @ 提及等待 P2c 服务方法。三项已知的后续收口：
   聊天区完成卡接「保存 / 再次运行」需要先把远端身份穿进 `ToolCallBlockRenderContext`
   （UI spec `workflow-run-save.md` §4.5）；洞可视化在聊天卡横向时间线上未接、且不画
   补全区域头与生长动画（UI spec `workflow-timeline-holes.md` §4）；side-pane 全屏没有

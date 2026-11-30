@@ -4,6 +4,7 @@ import { ActivityIcon, BugIcon, NetworkIcon } from "lucide-react";
 import type { SessionDebugNetworkEntry } from "@acode/shared";
 import { useACodeIntl } from "@/i18n/IntlProvider.js";
 import { useSessionDebug } from "@/hooks/useSessionDebug.js";
+import { ExtensionLogsSection } from "@/extension-slots/index.js";
 
 interface DeveloperToolsPaneProps {
   workspacePath: string;
@@ -376,6 +377,8 @@ export function DeveloperToolsPane({
             </div>
           )}
         </section>
+
+        {enabled ? <ExtensionLogsSection visible /> : null}
       </div>
     </div>
   );

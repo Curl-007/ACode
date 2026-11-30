@@ -46,7 +46,7 @@ export function ExtensionViewPane({ tab, visible, target }: ExtensionViewPanePro
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const title = typeof tab.title === "string" ? tab.title : Object.values(tab.title)[0] ?? tab.viewId;
+  const title = tab.title || tab.viewId;
 
   useEffect(() => {
     if (!service || !visible) return;
@@ -106,7 +106,12 @@ export function ExtensionViewPane({ tab, visible, target }: ExtensionViewPanePro
           : { kind: "app" as const };
 
     service
-      .prepareView({ viewId: tab.viewId, scope, ownerWebContentsId: 0 })
+      .prepareView({
+        viewId: tab.viewId,
+        scope,
+        ownerWebContentsId: 0,
+        ...(tab.input ? { input: tab.input } : {}),
+      })
       .then((prepared) => {
         if (disposed) {
           void service.closeView({ instanceId: prepared.instanceId }).catch(() => undefined);
@@ -144,7 +149,7 @@ export function ExtensionViewPane({ tab, visible, target }: ExtensionViewPanePro
       if (instanceId) void service.closeView({ instanceId }).catch(() => undefined);
     };
     // 实例按 tab + 目标重建；可见性变化不重建（页面状态保留），故 visible 不进依赖数组。
-  }, [service, tab.viewId, target.workspacePath, target.workspaceIdentity, target.sessionId]);
+  }, [service, tab.viewId, tab.input, target.workspacePath, target.workspaceIdentity, target.sessionId]);
 
   if (!service) return null;
   return (

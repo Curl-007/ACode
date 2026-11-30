@@ -62,7 +62,8 @@ const REGISTERED_LINE_CAPS = {
   // 2026-10-28 batch-5 外迁（任务工具栏受控组件 + viewMode 纯决策 + chrome 小组件 → WorkspaceSidebar/ 三叶子）：1701 → 1458。
   "WorkspaceSidebar.tsx": 1458,
   // 2026-10-28 batch-5 外迁（单美元公式归一化 + 文件链接目标族 → messageMarkdownMath.ts / messageFileLinkTargets.ts；删除死代码 knownExtensionlessFileNames）：1691 → 1337。
-  "components/ai-elements/message.tsx": 1337,
+  // 2026-11-26 上游 v4 移植（CJK 裸 URL 边界，markdown-cjk-bare-url.md）：targetMarkdown 链 +5 行，显式上调 1337→1342。
+  "components/ai-elements/message.tsx": 1342,
   // 2026-10-28 batch-5 外迁（提交/别名纯决策 + 编辑器动作族 → lexical-chat-input/ 两叶子）：1517 → 1105。
   // 2026-11-25 上游 v4 移植 C4（browser-design-mode-port.md）：extraPlugins 接缝 +4 行
   //（设计模式元素 token 同步插件挂进同一 LexicalComposer），合法功能成本，显式上调 1105→1109。

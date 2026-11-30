@@ -7,6 +7,7 @@
 import type {
   ContributionSnapshot,
   ExtensionHostStatus,
+  ExtensionLogEntry,
   ExtensionStaticTable,
   ExtensionViewInput,
   LocalizedText,
@@ -102,7 +103,8 @@ export interface ExtensionViewSidePaneTab {
   id: `extension-view:${string}`;
   type: "extension-view";
   viewId: string;
-  title: LocalizedText;
+  /** 打开时已按当前语言解析好的标题（ACode 差异：上游存 LocalizedText，壳层按字符串渲染）。 */
+  title: string;
   icon?: string;
   /** 打开对象：file.viewer 打开文件时带，交给视图实例的 view.input。 */
   input?: ExtensionViewInput;
@@ -167,4 +169,32 @@ export interface FileViewerRoute {
   target: { kind: "view" | "surface"; id: string };
   /** view target 的视图声明（标签的图标）。 */
   view?: StaticView;
+}
+
+/** file.viewer 的查找入口：文件名 → 选中的查看器；没有匹配或没有扩展门面时为 null。 */
+export type FileViewerRouter = (path: string) => FileViewerRoute | null;
+
+/** 日志来源过滤：全部、扩展宿主自身的行，或某个插件的行。 */
+export type ExtensionLogSourceFilter = "all" | "host" | `plugin:${string}`;
+/** 日志级别过滤：阈值语义（warn 含 error）。 */
+export type ExtensionLogLevelFilter = "all" | "warn" | "error";
+
+/** 扩展日志标签页的渲染模型。 */
+export interface ExtensionLogsModel {
+  /** 按 seq 升序，最多 EXTENSION_LOG_BUFFER_LIMIT 条。 */
+  entries: ExtensionLogEntry[];
+  /** 首次快照已到。 */
+  loaded: boolean;
+  /** 只清视图；之后只保留更新的条目。 */
+  clear(): void;
+}
+
+export interface ExtensionLogsPaneProps {
+  /** 标签当前可见：自动滚动只对可见标签生效。 */
+  visible: boolean;
+}
+
+/** 插件详情页「权限」区块。 */
+export interface ExtensionPermissionsSectionProps {
+  pluginId: string;
 }

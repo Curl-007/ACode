@@ -42,6 +42,7 @@ import {
 } from "./hook-flow.js";
 import { resolveToolCallCapabilityFlags } from "./permission-capability.js";
 import { resolveToolPermission } from "./permission-flow.js";
+import { resolveToolInputResolutionContext } from "./tool-input-resolution-context.js";
 // 台账喂入（成功面精确条目，specs/auto-mode-risk-classifier.md R9 接线项⑤）。
 import { recordTranscriptFileProvenanceFromAllowedCall } from "../../permission/file-provenance-ledger.js";
 // paths 触发激活（skill-frontmatter-governance R5 消费接线）：登记 + reminder 文案。
@@ -298,17 +299,10 @@ async function executeToolCallImpl(
   // hook、权限规则、确认窗载荷、prepareApproval 与 handler 读的都是同一份输入，于是
   // 「策略看得到真正的脚本」「跨版本可见」「确认与执行同字节」三件事一次到位。
   if (entry.resolveInput) {
-    const workingDirectory = deps.getWorkingDirectory?.();
-    const resolution = await entry.resolveInput(executionInput, {
-      ...(workingDirectory === undefined ? {} : { workingDirectory }),
-      runtimeTaskRegistry: deps.runtimeTaskRegistry,
-      ...(deps.dynamicWorkflowRunPort === undefined
-        ? {}
-        : { dynamicWorkflowRunPort: deps.dynamicWorkflowRunPort }),
-      ...(deps.modelCatalogPort === undefined ? {} : { modelCatalogPort: deps.modelCatalogPort }),
-      sessionId: deps.sessionId,
-      ...(deps.hasLoadedSkill === undefined ? {} : { hasLoadedSkill: deps.hasLoadedSkill }),
-    });
+    const resolution = await entry.resolveInput(
+      executionInput,
+      resolveToolInputResolutionContext(deps),
+    );
     if (isToolHandlerFailure(resolution)) {
       // 与 validateInput 同一条生命周期出口：解析不出来是模型该立刻拿回去修的东西，
       // 不该先弹一次注定失败的确认窗。
@@ -428,6 +422,9 @@ async function executeToolCallImpl(
   }
   executionInput = permissionResult.executionInput;
   const permissionWaitMs = permissionResult.permissionWaitMs;
+  // 确认窗里真正生效的设置改动（spec workflow-confirmation-settings.md）：随 handler 上下文交给
+  // 工具自己说明；Executor 本身不解释这些键。
+  const inputAdjustments = permissionResult.inputAdjustments;
 
   // WI-17 占位符还原点（specs/transcript-secret-obfuscation.md R3）：刻意后置到权限
   // 判定之后——确认窗（PermissionRequested）、PreToolUse hook、PermissionDenied
@@ -490,6 +487,7 @@ async function executeToolCallImpl(
       telemetry,
       automationTurn: options?.automationTurn,
       offPeakTurn: options?.offPeakTurn,
+      ...(inputAdjustments === undefined ? {} : { inputAdjustments }),
       traceContext,
       traceId,
       spanId: traceContext.spanId,

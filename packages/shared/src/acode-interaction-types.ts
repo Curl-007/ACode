@@ -35,6 +35,11 @@ export const acodePermissionResponseSchema = z
     reason: z.string().optional(),
     modifiedInput: z.unknown().optional(),
     permissionUpdates: z.array(acodePermissionUpdateSchema).optional(),
+    // 用户在确认窗里改的设置（键名 = 工具自己的入参名，语义只由工具解释）：
+    // spec apps/acode-cli/specs/workflow-confirmation-settings.md。
+    // additive：旧客户端不带它，`.strict()` 校验照旧通过；executor 只把它交给工具声明的
+    // `applyInputAdjustments`，绝不按键名通用改写入参。
+    adjustments: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 

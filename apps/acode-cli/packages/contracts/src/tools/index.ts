@@ -5,6 +5,7 @@
 // Re-export all tool types
 export * from "./contract.js";
 export * from "./json-schema.js";
+export * from "./workflow-settings.js";
 export * from "./read.js";
 export * from "./write.js";
 export * from "./edit.js";

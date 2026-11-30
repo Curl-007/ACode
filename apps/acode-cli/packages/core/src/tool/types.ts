@@ -65,6 +65,19 @@ import type {
 import type { SessionControlBinding } from "./session-control/contract.js";
 import type { PackageScriptSource } from "./handlers/bash-target-risk/types.js";
 import type { RuntimeTaskRegistry } from "../runtime-task/contract.js";
+import type {
+  ToolHandlerFailure,
+  ToolInputAdjustmentResult,
+  ToolInputResolutionContext,
+  ToolInputResolutionResult,
+} from "./input-resolution-types.js";
+
+export type {
+  ToolHandlerFailure,
+  ToolInputAdjustmentResult,
+  ToolInputResolutionContext,
+  ToolInputResolutionResult,
+} from "./input-resolution-types.js";
 
 // -----------------------------------------------
 // Tool Metadata
@@ -154,6 +167,13 @@ export interface ToolExecutionContext {
   automationTurn?: boolean;
   /** 当前工具调用是否属于闲时任务派发轮；OffPeakCreate handler 用它做最终拒绝。 */
   offPeakTurn?: boolean;
+  /**
+   * 确认窗放行时用户改的设置里**真正生效**的那几项（键 = 工具自己的入参名，`null` = 回到默认）。
+   * 由 executor 调 {@link ToolEntry.applyInputAdjustments} 产出；handler 用它向模型说明
+   * 「批准之前用户改过设置」——模型的 tool_use 块还留着它自己传的那一份。
+   * 缺席 = 这次调用没有经确认窗调整任何设置（本仓目前只有 CreateWorkflow / AmendWorkflow 声明）。
+   */
+  inputAdjustments?: Readonly<Record<string, unknown>>;
   traceContext?: TraceContext;
   traceId: TraceId;
   spanId?: string;
@@ -287,48 +307,11 @@ export type ReadFileStateMap = Map<string, ReadFileStateEntry>;
 // -----------------------------------------------
 
 // tool handler 用该返回值表达可预期业务失败；成功 output 不使用此保留形状。
-export interface ToolHandlerFailure {
-  result: false;
-  errorCode: number;
-  message: string;
-}
-
 export interface ToolInputValidationContext {
   runtimeTaskRegistry?: RuntimeTaskRegistry;
 }
 
 export type ToolInputValidationResult = { result: true } | ToolHandlerFailure;
-
-/**
- * {@link ToolEntry.resolveInput} 的上下文。窄到只有解析真正需要的东西——工作目录是「项目内
- * 的东西住在哪」的唯一入口，再多给就会把一个归一化钩子变成第二个执行入口。
- */
-export interface ToolInputResolutionContext {
-  workingDirectory?: string;
-  runtimeTaskRegistry?: RuntimeTaskRegistry;
-  /**
-   * workflow run 端口与本会话 id：AmendWorkflow 用它们把 `run_id` 解析成「前驱是不是本会话的、
-   * 还在不在跑」的事实块。仍然只读——
-   * 归一化钩子不因此变成第二个执行入口。
-   */
-  dynamicWorkflowRunPort?: DynamicWorkflowRunPort;
-  /**
-   * 模型目录端口：CreateWorkflow / AmendWorkflow 用它把 `subagent_model` 解析成规范形，解不出来
-   * 在确认窗**之前**就作为业务失败退回。
-   * 同步、只读，与 `dynamicWorkflowRunPort` 同一条理由待在这里。缺席时给了字段即被拒——
-   * 不静默放行一个宿主解不了的字符串。
-   */
-  modelCatalogPort?: ModelCatalogPort;
-  sessionId?: string;
-  /**
-   * 「这个会话此刻加载着某个技能吗」的探针（handlers/workflow-skill-gate.ts）。由 runtime 用
-   * provider 可见历史回答（agent/loaded-skills.ts），所以 compaction 之后答案随历史一起变回
-   * 否。缺席 = 本会话没有 Skill 工具或调用方不参与，门不生效。
-   */
-  hasLoadedSkill?: (skillName: string) => boolean;
-}
-
-export type ToolInputResolutionResult = { result: true; input: unknown } | ToolHandlerFailure;
 
 export type ToolHandler<TInput = unknown, TOutput = unknown> = (
   input: TInput,
@@ -392,6 +375,21 @@ export interface ToolEntry extends ToolContractDeclaration {
     input: unknown,
     context: ToolInputResolutionContext,
   ) => Promise<ToolInputResolutionResult> | ToolInputResolutionResult;
+  /**
+   * 确认窗里用户改的设置（`answer.content` → `PermissionBrokerResult.adjustments`）在**放行之后**
+   * 落到本次调用（spec apps/acode-cli/specs/workflow-confirmation-settings.md）。executor 只在
+   * allow/modify 且本钩子在场时调用，随后归一化并用工具的 `runtimeInputSchema` 复核；返回
+   * {@link ToolHandlerFailure} 即整次调用失败（什么都没启动）。
+   *
+   * 为什么只能是工具自己的钩子：executor 按键名通用改写入参，等于批准之后执行用户没看过的
+   * 字节——那是权限面的缺口。实现必须只认自己声明的设置键，其余键原样忽略；
+   * `applied` 只列真正生效的改动（含 `null`），handler 据它向模型说明。
+   */
+  applyInputAdjustments?: (
+    input: unknown,
+    adjustments: Readonly<Record<string, unknown>>,
+    context: ToolInputResolutionContext,
+  ) => Promise<ToolInputAdjustmentResult> | ToolInputAdjustmentResult;
   formatModelContent?: (output: unknown) => ModelMessageContent;
   formatPersistedModelContent?: (
     input: ToolPersistedModelContentInput,

@@ -131,6 +131,12 @@ export interface PermissionBrokerResult {
   preserveReasonFormatting?: boolean;
   reasonSource?: PermissionBrokerReasonSource;
   modifiedInput?: unknown;
+  /**
+   * 用户在确认窗里改的设置（v4 应答 `answer.content` 原样透传；只随 allow/modify 回来）。
+   * executor 只把它交给工具自己的 `applyInputAdjustments`，从不通用改写入参——自由改写会让
+   * 用户没看过的字节被执行（spec apps/acode-cli/specs/workflow-confirmation-settings.md）。
+   */
+  adjustments?: Record<string, unknown>;
   permissionUpdates?: PermissionUpdate[];
   /**
    * Session-scoped grants ("Always allow in this session"). Applied to the runtime's

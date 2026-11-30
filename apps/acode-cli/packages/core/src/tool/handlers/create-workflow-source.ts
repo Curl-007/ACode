@@ -25,8 +25,8 @@ import {
 import { writeWorkflowDraft } from "./workflow-drafts.js";
 import { readWorkflowScriptFile } from "./workflow-path-source.js";
 
-/** 业务失败的错误码，与既有 handler failure 惯例同一形状。 */
-const CREATE_WORKFLOW_FAILURE_CODE = 400;
+/** 业务失败的错误码，与既有 handler failure 惯例同一形状（确认窗设置调整失败也用它）。 */
+export const CREATE_WORKFLOW_FAILURE_CODE = 400;
 
 function failure(message: string): ToolHandlerFailure {
   return { result: false, errorCode: CREATE_WORKFLOW_FAILURE_CODE, message };

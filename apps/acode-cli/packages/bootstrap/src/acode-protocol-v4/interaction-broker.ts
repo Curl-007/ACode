@@ -158,7 +158,8 @@ async function requestPermission(
  * CreateWorkflow 工具伪造该 optionId，都落到既有 deny 兜底且不带 reasonSource——
  * 反馈升级为 user message 的通道必须只对真实用户输入开放。
  */
-function v4AnswerToPermissionResponse(
+// 导出面只给测试（spec workflow-confirmation-settings.md 的「拒绝不带设置」验收场景）。
+export function v4AnswerToPermissionResponse(
   answer: V4InteractionAnswer,
   permissionOptions: ACodePermissionOption[],
   toolName: string,
@@ -178,6 +179,17 @@ function v4AnswerToPermissionResponse(
       reasonSource: "workflow_refine_feedback",
     };
   }
+  // 确认窗里改的设置随放行应答的 `content` 回来（spec workflow-confirmation-settings.md）：
+  // 只挂在 allow/modify 上；拒绝/Raffine 带 content 也没有可生效的对象。
+  const content = answer.content;
+  const adjustments =
+    content !== undefined && Object.keys(content).length > 0 ? content : undefined;
+  const withAdjustments = <T extends ACodePermissionResponse>(
+    response: T,
+  ): T & { adjustments?: Record<string, unknown> } =>
+    response.decision === "deny" || response.decision === "escalate" || adjustments === undefined
+      ? response
+      : { ...response, adjustments };
   const exact = permissionOptions.find((option) => option.optionId === answer.optionId);
   if (exact) {
     if (exact.kind === "deny") {
@@ -186,21 +198,21 @@ function v4AnswerToPermissionResponse(
     // 会话免确认：会话语义在这里合成，而不是放进
     // option.response——wire 上 acodePermissionUpdateSchema 是 strict，旧桌面多一个字段就丢事件。
     if (exact.kind === SESSION_ALLOW_PERMISSION_OPTION_KIND) {
-      return {
+      return withAdjustments({
         ...exact.response,
         sessionPermissionUpdates: buildSessionPermissionUpdates(toolName),
-      };
+      });
     }
-    return exact.response;
+    return withAdjustments(exact.response);
   }
   if (answer.optionId === "allowAlways") {
     const allowAlways = permissionOptions.find((option) => option.kind === "allow_always");
     if (allowAlways) {
-      return allowAlways.response;
+      return withAdjustments(allowAlways.response);
     }
   }
   if (answer.optionId === "allowOnce") {
-    return { decision: "allow", reason: "Approved once" };
+    return withAdjustments({ decision: "allow", reason: "Approved once" } as const);
   }
   // deny/rejectOnce/rejectAlways、未知 optionId、无 optionId 全部落 deny。
   return { decision: "deny", reason: buildPermissionDeniedContent(answer.freeText) };

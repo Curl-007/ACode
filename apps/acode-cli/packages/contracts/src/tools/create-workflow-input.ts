@@ -9,6 +9,7 @@
 import { z } from "zod";
 import { toToolJsonSchema } from "./json-schema.js";
 import { SAVED_WORKFLOW_MAX_NAME_CHARS, SavedWorkflowScopeSchema } from "./saved-workflow.js";
+import { WorkflowAdjustableSettingsSchema } from "./workflow-settings.js";
 
 /** 「恰好给一个执行体来源」的违规说明。写成常量是因为模型是它唯一的读者，三条路径同一句话。 */
 export const CREATE_WORKFLOW_SOURCE_ERROR =
@@ -157,6 +158,11 @@ export const CreateWorkflowInputSchema = CreateWorkflowModelInputSchema.extend({
    * 加它，好让行号能直接粘进一次对该文件的 `Edit`。
    */
   script_line_offset: z.number().int().nonnegative().optional(),
+  /**
+   * 确认窗可调的设置（spec workflow-confirmation-settings.md）：resolveInput 回填，模型硬填会被
+   * 无条件覆盖。只在有 run 端口时出现——没有端口就不会开窗，窗里调什么都无处生效。
+   */
+  adjustable_settings: WorkflowAdjustableSettingsSchema.optional(),
 }).strict();
 
 export type CreateWorkflowInput = z.infer<typeof CreateWorkflowInputSchema>;

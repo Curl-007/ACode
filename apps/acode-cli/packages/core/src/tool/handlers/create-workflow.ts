@@ -29,10 +29,16 @@ import {
 import type { ToolApprovalGate, ToolEntry, ToolExecutionContext, ToolHandler } from "../types.js";
 import { CREATE_WORKFLOW_TOOL_DESCRIPTION } from "./create-workflow-description.js";
 import {
+  CREATE_WORKFLOW_FAILURE_CODE,
   resolveCreateWorkflowInput,
   validateCreateWorkflowSource,
 } from "./create-workflow-source.js";
-import { describeWorkflowSubagentModel, parseWorkflowSubagentModel } from "./model-reference.js";
+import { parseWorkflowSubagentModel } from "./model-reference.js";
+import {
+  applyWorkflowSettingsAdjustments,
+  describeWorkflowRunSettingsAfterApproval,
+  withWorkflowAdjustableSettings,
+} from "./workflow-settings-adjustment.js";
 import { boundGraphOfAnalysis, displayOfAnalysis } from "./workflow-analysis-display.js";
 import { recordAuthoredWorkflowDraft } from "./workflow-draft-read-state.js";
 import { resolveWorkflowDraftName, writeWorkflowDraft } from "./workflow-drafts.js";
@@ -192,7 +198,7 @@ const createWorkflowHandler: ToolHandler = async (input, context) => {
     // 模型拿到 backgrounded 输出后立刻用 TaskOutput 阻塞等待，
     // 把异步 run 变成了同步等待——文案必须显式劝阻默认轮询（用户显式要求等待时
     // TaskOutput 仍然可用，这里只改默认引导，不改工具语义）。
-    response: `The workflow script compiled cleanly and the run started in the background with ID: ${runId}. It is still running — you will be notified with the final output when it completes. Do not wait for it or poll it with TaskOutput; continue with other work unless the user asked you to wait.${describeWorkflowConcurrencyLimit(parsed.max_concurrency, port.concurrencyCeiling?.())}${describeWorkflowSubagentModel(parsed.subagent_model)}${location === undefined ? "" : workflowLaunchedScriptSentence(location)}`,
+    response: `The workflow script compiled cleanly and the run started in the background with ID: ${runId}. It is still running — you will be notified with the final output when it completes. Do not wait for it or poll it with TaskOutput; continue with other work unless the user asked you to wait.${describeWorkflowRunSettingsAfterApproval(parsed, context.inputAdjustments, port.concurrencyCeiling?.())}${location === undefined ? "" : workflowLaunchedScriptSentence(location)}`,
     status: "backgrounded",
     backgroundTaskId: runId,
     ...(causalityGraph === undefined ? {} : { causalityGraph }),
@@ -254,22 +260,6 @@ function diagnosticsNote(
     });
   }
   return workflowScriptFileNote(location);
-}
-
-/**
- * 生效的并发上界在结果文案里的一句话（`AmendWorkflow` 共用）。**只在设了上界时出现**：跑在
- * 天花板上的 run 没有可说的，多一句「至多 N 个」只会让模型以为自己设过什么。
- *
- * 正好等于天花板时点明是本机上限——那说明模型要的数被压低了，不说破的话它会把「至多 32」
- * 当成已生效，并在用户追问时复述一个假数。
- */
-export function describeWorkflowConcurrencyLimit(
-  limit: number | undefined,
-  ceiling: number | undefined,
-): string {
-  if (limit === undefined) return "";
-  const subject = limit === 1 ? "1 subagent runs" : `${limit} subagents run`;
-  return ` At most ${subject} at once${limit === ceiling ? " (this machine's maximum)" : ""}.`;
 }
 
 /**
@@ -336,19 +326,30 @@ export const createWorkflowToolEntry: ToolEntry = {
   // 天花板同在这里读：钳制必须发生在确认窗之前，否则用户批准的是一个不会生效的数。
   // 模型目录同在这里读：`subagent_model` 必须在确认窗之前解析成规范形，否则用户批准的是一个
   // 还没被认出来的名字，而解不出来的调用会在批准之后才失败。
-  resolveInput: (input, context) => {
+  resolveInput: async (input, context) => {
     // 技能门先于一切解析：没读过 dynamic-workflows 就拒绝提交脚本（saved 来源例外，见 gate 模块）。
     if (createWorkflowNeedsSkill(input)) {
       const refused = requireDynamicWorkflowSkill(context, CREATE_WORKFLOW_TOOL_NAME);
       if (refused) return refused;
     }
-    return resolveCreateWorkflowInput(
-      input,
-      context.workingDirectory ?? ".",
-      context.dynamicWorkflowRunPort?.concurrencyCeiling?.(),
-      context.modelCatalogPort,
+    // 确认窗可调的设置随归一化一起回填（spec workflow-confirmation-settings.md）：走入参而不是
+    // display，因为 display 的字段集是冻结的。
+    return withWorkflowAdjustableSettings(
+      await resolveCreateWorkflowInput(
+        input,
+        context.workingDirectory ?? ".",
+        context.dynamicWorkflowRunPort?.concurrencyCeiling?.(),
+        context.modelCatalogPort,
+      ),
+      context,
     );
   },
+  // 窗里改的设置只在工具自己的钩子里落定；executor 不通用改写入参。
+  applyInputAdjustments: (input, adjustments, context) =>
+    applyWorkflowSettingsAdjustments(input, adjustments, context, {
+      errorCode: CREATE_WORKFLOW_FAILURE_CODE,
+      schema: CreateWorkflowInputSchema,
+    }),
   prepareApproval: prepareCreateWorkflowApproval,
   inputSchema: CreateWorkflowInputJsonSchema,
   outputSchema: CreateWorkflowOutputJsonSchema,

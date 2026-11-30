@@ -28,6 +28,8 @@ import { createErrorResult, createPermissionErrorResult } from "./errors.js";
 import { emitPermissionDenied, emitPermissionRequested, emitPermissionResolved } from "./events.js";
 import { applyPreToolPermissionDecision, runPermissionRequestHooks } from "./hook-flow.js";
 import { racePermissionResponders } from "./permission-responder-race.js";
+import { resolveApprovedExecutionInput } from "./permission-approved-input.js";
+import { resolveToolInputResolutionContext } from "./tool-input-resolution-context.js";
 import {
   loadProjectPermissionRuleset,
   persistProjectPermissionUpdates,
@@ -49,7 +51,13 @@ import { validateInput } from "./validation.js";
 import { applyMemoryFilePermission } from "./memory-file-permission.js";
 
 type ToolPermissionFlowResult =
-  | { allowed: true; executionInput: unknown; permissionWaitMs?: number }
+  | {
+      allowed: true;
+      executionInput: unknown;
+      permissionWaitMs?: number;
+      /** 确认窗里真正生效的设置改动（spec workflow-confirmation-settings.md）。 */
+      inputAdjustments?: Readonly<Record<string, unknown>>;
+    }
   | { allowed: false; result: ToolExecutionResult };
 
 /**
@@ -557,28 +565,25 @@ export async function resolveToolPermission(
   }
 
   telemetry?.setPermissionDecision("granted");
-  if (resolvedPermission.decision !== "modify") {
-    return {
-      allowed: true,
-      executionInput: useNormalizedHookModifiedInput ? normalizedHookModifiedInput : executionInput,
-      permissionWaitMs,
-    };
-  }
-
-  const modifiedInput = useNormalizedHookModifiedInput
-    ? normalizedHookModifiedInput
-    : normalizeToolExecutionInput({
-        entry,
-        input: resolvedPermission.modifiedInput ?? executionInput,
-        logger: deps.logger,
-        source: "permission",
-      });
-  const modifiedInputValidation = validateInput(modifiedInput, entry);
-  if (modifiedInputValidation) {
-    return {
-      allowed: false,
-      result: createErrorResult(toolCall, modifiedInputValidation),
-    };
-  }
-  return { allowed: true, executionInput: modifiedInput, permissionWaitMs };
+  // allow / modify 共用的最后一段：hook 改写 / modify 应答 / 确认窗设置合成唯一次执行输入。
+  // 设置的落点与失败语义见 permission-approved-input.ts（工具钩子，非通用改写）。
+  const approved = await resolveApprovedExecutionInput({
+    entry,
+    toolCall,
+    executionInput,
+    decision: resolvedPermission,
+    useHookModifiedInput: useNormalizedHookModifiedInput,
+    hookModifiedInput: normalizedHookModifiedInput,
+    adjustmentContext: resolveToolInputResolutionContext(deps),
+    logger: deps.logger,
+  });
+  if ("result" in approved) return { allowed: false, result: approved.result };
+  return {
+    allowed: true,
+    executionInput: approved.input,
+    permissionWaitMs,
+    ...(approved.appliedAdjustments === undefined
+      ? {}
+      : { inputAdjustments: approved.appliedAdjustments }),
+  };
 }

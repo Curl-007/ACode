@@ -12,6 +12,7 @@ import {
   WORKFLOW_RUN_LIFECYCLE_STATUSES,
   WORKFLOW_RUN_STOP_REASONS,
 } from "./list-workflow-runs.js";
+import { WorkflowAdjustableSettingsSchema } from "./workflow-settings.js";
 
 export const AMEND_WORKFLOW_TOOL_NAME = "AmendWorkflow";
 
@@ -145,6 +146,11 @@ export const AmendWorkflowInputSchema = AmendWorkflowModelInputSchema.extend({
    * 同一个姿态：解析结果，不是可填的参数，模型的 JSON schema 不列它。
    */
   script_line_offset: z.number().int().nonnegative().optional(),
+  /**
+   * 确认窗可调的设置（spec workflow-confirmation-settings.md）：resolveInput 回填，模型硬填会被
+   * 无条件覆盖。只给会开窗的形状——就地调并发的归一化结果没有脚本，也就没有确认窗。
+   */
+  adjustable_settings: WorkflowAdjustableSettingsSchema.optional(),
 }).strict();
 
 export type AmendWorkflowInput = z.infer<typeof AmendWorkflowInputSchema>;

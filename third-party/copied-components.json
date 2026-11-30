@@ -1368,5 +1368,26 @@
       "packages/ui/src/project-workflow/workflowRunSaveView.ts",
       "packages/ui/test/workflowRunSave.test.ts"
     ]
+  },
+  {
+    "id": "ZCode workflow timeline holes and fills (UI)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the timeline hole layer of ui/src/components/workflow-timeline/timeline-holes.ts, timeline-model.ts (station hole/fill fields), WorkflowTimelineFills.tsx, WorkflowHoleParts.tsx and app-shell/WorkflowRunFillFrames.tsx into packages/ui/src/components/workflow-timeline/timeline-holes.ts and timeline-types.ts: a run's holes and fill membership become stations and head badges on the side-pane spine. ACode deviations (spec packages/ui/specs/workflow-timeline-holes.md §4): holes are not minted as analyzer phases (station position is synthesized from line/column), fill regions are shown as per-station badges instead of overlays with growth animation, arcs/bands are dropped when stations are inserted, and the chat-card horizontal timeline is not wired in this batch.",
+    "roots": [
+      "packages/ui/src/components/workflow-timeline/timeline-holes.ts",
+      "packages/ui/test/workflowTimelineHoles.test.ts"
+    ],
+    "scope": "Listed roots. The TimelineStation/TimelineModel type block was moved verbatim from timeline-model.ts to timeline-types.ts (a max-lines split of ACode's own file; only the hole/fill fields are new), the StationBadges slot in WorkflowRunSpineParts.tsx and the withTimelineHoles mount in WorkflowRunSidePane.tsx are ACode integration seams, and the phase listing rename in WorkflowRunPhaseList.tsx is a two-token edit. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/components/workflow-timeline/timeline-holes.ts",
+      "packages/ui/src/components/workflow-timeline/timeline-types.ts",
+      "packages/ui/src/app-shell/WorkflowRunSpineParts.tsx",
+      "packages/ui/test/workflowTimelineHoles.test.ts"
+    ]
   }
 ]

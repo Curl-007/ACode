@@ -1,5 +1,5 @@
 import type { WorkflowRunState } from "@acode/shared/acode-protocol-v4";
-import { laneRefsById, type LaneRef } from "@/components/workflow-graph/lane-name.js";
+import { laneRefsById } from "@/components/workflow-graph/lane-name.js";
 import {
   collapseStatuses,
   liveParticipantView,
@@ -8,12 +8,11 @@ import {
   withImplicitPhase,
 } from "@/components/workflow-graph/participant-model.js";
 import { phaseBinder } from "@/components/workflow-graph/instance-phases.js";
-import { phaseNameMatches, type PhaseNaming } from "@/components/workflow-graph/phase-name.js";
+import { phaseNameMatches } from "@/components/workflow-graph/phase-name.js";
 import { phaseMembers } from "@/components/workflow-graph/phase-model.js";
 import { workflowRunOverlay } from "@/components/workflow-graph/run-status.js";
 import {
   laneClassOf,
-  type LaneClass,
   type StepRunStatus,
   type WorkflowCausalityGraphData,
 } from "@/components/workflow-graph/types.js";
@@ -23,7 +22,6 @@ import {
   phaseEntryFor,
   siteIdsOf,
   stationUnlisted,
-  type StationUnlisted,
 } from "./station-observation.js";
 import {
   assignAirLanes,
@@ -47,119 +45,31 @@ import {
  * 的 `back`——分析器把再入（第二个 `phase("plan")` 标记）标成前向边，画面上它仍然向左。
  */
 
-export type TimelineInk = "faint" | "strong" | "march";
+// 时间线的公开类型搬去 timeline-types.ts（本文件 400 行门；声明与消费分开）。
+// 既有从本文件导入这些类型的引用一个不改：这里原样再导出。
 export type { TimelineRailKind } from "./timeline-bands.js";
+export type {
+  TimelineArc,
+  TimelineBand,
+  TimelineHole,
+  TimelineInk,
+  TimelinePill,
+  TimelineRail,
+  TimelineStation,
+  TimelineTrack,
+  WorkflowTimelineModel,
+} from "./timeline-types.js";
+import type {
+  TimelineArc,
+  TimelineBand,
+  TimelineInk,
+  TimelinePill,
+  TimelineRail,
+  TimelineStation,
+  WorkflowTimelineModel,
+} from "./timeline-types.js";
 // 弧的分道是纯下标的组合学，与带的折叠同住 timeline-bands.ts；这里转出去，渲染层的入口不变。
 export { arcLaneCount, assignArcLanes } from "./timeline-bands.js";
-
-export interface TimelinePill {
-  /** 拆分后的参与者 id（实例卡 `${participant}@${ordinal}`）；React key 与打开实例的抓手。 */
-  key: string;
-  lane: LaneRef;
-  laneClass: LaneClass;
-  /** 引擎发出的运行时名（persona 可能改写脚本里的名字）；缺席时渲染车道显示名。 */
-  runtimeName?: string;
-  /** workflow 内按代理身份分配的头像编号，跨阶段复用。 */
-  avatarIndex?: number;
-  /** 无 run 时 undefined（静态药丸，与 pending 逐像素相同）。 */
-  status: StepRunStatus | undefined;
-  /** 该药丸在投影里对应的实例；合成车道（workspace / unknown）没有。 */
-  instance?: { siteId: string; ordinal: number; sessionId?: string };
-  /**
-   * 药丸交出的槽位身份：有实例就是实例的序号；没有实例就是它**将来**
-   * 的序号——成员卡 `member.index + 1`，单卡与 `many` 卡 1（引擎按站点顺序发号）。只有活的 run
-   * 里的 agent 车道才有；有了它，还没启动的子代理也能开一个占位的 transcript tab。
-   */
-  slot?: { siteId: string; ordinal: number };
-  /**
-   * 脚本药丸交出的抓手：
-   * 它没有实例、没有会话，能开的是**整个 run 的脚本 transcript**，落到这一站的第一张卡。
-   * 与 `slot` 互斥：只有活的 run 里的 workspace 车道才有；没有 run 就没有可开的东西。
-   */
-  workspace?: { phaseId: string };
-  /** 该参与者在本阶段的 step id（侧栏行的活动与计数素材）。 */
-  stepIds: string[];
-  /** 该实例有待答的升级问题（`run.pendingQuestions`）；名册的钉位规则读它。 */
-  asking?: true;
-}
-
-export interface TimelineStation {
-  id: string;
-  naming: PhaseNaming;
-  pills: TimelinePill[];
-  /** 成员 step 状态的折叠；无 run 时 undefined。 */
-  status: StepRunStatus | undefined;
-  /** 投影里存在任一节点落在该站的站点上。 */
-  visited: boolean;
-  /** 该站站点上节点的最大 ordinal；0 = 未到。 */
-  rounds: number;
-  /** 是任一回边（向左的弧）的源或目标——只有这样的站才显示 `⟳ n`。 */
-  onLoop: boolean;
-  /** 所在的轨道（`timeline-bands.ts`）；带外一律 0，也就是主线。 */
-  track: number;
-  /** `settled / observed`；一个节点都没观察到时缺席。表外已结算的实例也在这两个数里。 */
-  fraction?: { settled: number; observed: number };
-  /** 界在这一站花掉的表外条目（`station-observation.ts`）；一条都没少时缺席。 */
-  unlisted?: StationUnlisted;
-  /** 流式草稿里尚未闭合的最后一站。 */
-  typing?: true;
-}
-
-/** 一条轨道上前后相接的两站之间的一段轨道；下标指向 `stations`。 */
-export interface TimelineRail {
-  from: number;
-  to: number;
-  ink: TimelineInk;
-  /** 缺席 = 一条轨道上的普通段；带的两端是 `fork` / `merge`，带内跨轨道的相邻两站是 `twin`。 */
-  kind?: TimelineRailKind;
-}
-
-/**
- * 非相邻的边：`to < from` 是回边。`lane` 从 0 起，贴近轨道的是 0；只有在 x 上**相交**的弧才分道
- * （见 {@link assignArcLanes}），互不相干的弧同高。
- */
-export interface TimelineArc {
-  from: number;
-  to: number;
-  lane: number;
-  ink: TimelineInk;
-  /** 画在哪条轨道的空中；分道按空各算各的，所以 `arcLaneCount` 要先按 `air` 筛。 */
-  air: number;
-}
-
-/** 带内的一条轨道；`stations` 是它的成员，声明序。 */
-export interface TimelineTrack {
-  stations: number[];
-  /** 分叉进入这条轨道的墨；没有前驱时按首站到没到过。 */
-  entry: TimelineInk;
-  /** 这条轨道汇合出去的墨；没有汇合站时按末站到没到过。 */
-  exit: TimelineInk;
-}
-
-/** 一条带：声明序上连续的一段站，拆到若干轨道上；弧把它当一个节点（`timeline-bands.ts`）。 */
-export interface TimelineBand {
-  from: number;
-  to: number;
-  /** 分叉所在的前驱站；缺席时画面上只有一小截尾巴。 */
-  pred?: number;
-  /** 汇合所在的后继站；缺席时画面上只有一小截残段。 */
-  join?: number;
-  tracks: TimelineTrack[];
-}
-
-export interface WorkflowTimelineModel {
-  stations: TimelineStation[];
-  rails: TimelineRail[];
-  arcs: TimelineArc[];
-  /** 并行阶段折成的带，按 `from` 升序；没有 `alongside` 的时间线是空的。 */
-  bands: TimelineBand[];
-  /** 正在运行的站（多个时取最右）；无则 undefined。 */
-  runningIndex: number | undefined;
-  /** 是否有 run 投影参与（决定灯 / 墨迹是否有话说）。 */
-  live: boolean;
-  /** 流式草稿：站由笔逐字写出，子代理只计数不画（`draft-scan.ts`）。分析器的模型没有它。 */
-  draft?: { agents: number };
-}
 
 /** `currentPhase` 与一站的关联，与 `phaseEntryFor` 同一条名字规则。 */
 function isCurrentPhase(run: WorkflowRunState | undefined, name: string | undefined): boolean {

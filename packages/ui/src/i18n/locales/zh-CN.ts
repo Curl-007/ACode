@@ -5017,6 +5017,10 @@ const zhCN: Record<string, string> = {
   "chat.toolCall.workflow.graph.phase.workflow": "工作流",
   // ── 时间线──
   "chat.toolCall.workflow.timeline.rounds": "已到访 {count} 次",
+  "chat.toolCall.workflow.timeline.hole.open": "待补全",
+  "chat.toolCall.workflow.timeline.hole.waiting": "等待补全",
+  "chat.toolCall.workflow.timeline.hole.filled": "已补全",
+  "chat.toolCall.workflow.timeline.hole.fill": "来自补全 {name}",
   "chat.toolCall.workflow.timeline.openAgent": "打开 {name} 的会话记录",
   "chat.toolCall.workflow.timeline.openScript": "打开 {phase} 处的脚本步骤",
   "chat.toolCall.workflow.timeline.roster.done": "{count} 个已完成",

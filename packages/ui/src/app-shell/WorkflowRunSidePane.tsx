@@ -5,6 +5,7 @@ import type {
 } from "@acode/shared/acode-protocol-v4";
 import type { WorkflowCausalityGraphData } from "@/components/workflow-graph/types.js";
 import { buildWorkflowTimeline } from "@/components/workflow-timeline/timeline-model.js";
+import { withTimelineHoles } from "@/components/workflow-timeline/timeline-holes.js";
 import { workflowSubagentModelCardLabel } from "@/components/workflow-timeline/subagent-model-label.js";
 import { workflowSummaryParts } from "@/components/workflow-timeline/timeline-summary.js";
 import { WorkflowRunArtifactsSection } from "@/app-shell/WorkflowRunArtifactsSection.js";
@@ -152,6 +153,11 @@ const WorkflowRunContent = memo(function WorkflowRunContent({
   const model = useMemo(
     () => (graph === undefined ? undefined : buildWorkflowTimeline(graph, run)),
     [graph, run],
+  );
+  // 洞层：洞站与补全徽标叠在模型上；零洞脚本原样返回同一个对象（缓存身份不破）。
+  const timeline = useMemo(
+    () => (model === undefined || graph === undefined ? undefined : withTimelineHoles(model, graph, run)),
+    [model, graph, run],
   );
   // 子代理模型：状态头第一行不再摆芯片，
   // 模型名成了摘要行的第一段——这一行本来就是「这条 run 的几个数」。强度与规范串进 tooltip。
@@ -379,10 +385,10 @@ const WorkflowRunContent = memo(function WorkflowRunContent({
        *   3. 连 run 都没有（被 8-run 上限淘汰、或冷启动尚未投影）→ 才念「图不可用」。
        *      这句话的本义是「无从观测」，不该被有投影的 run 占用。
        */}
-      {graph !== undefined && model !== undefined ? (
+      {graph !== undefined && timeline !== undefined ? (
         <WorkflowRunPhaseList
           graph={graph}
-          model={model}
+          model={timeline}
           pendingQuestions={pendingQuestions}
           run={run}
           {...(onOpenWorkflowActorSession === undefined ? {} : { onOpenActor: handleOpenActor })}

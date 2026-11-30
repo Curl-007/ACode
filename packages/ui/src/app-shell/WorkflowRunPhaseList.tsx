@@ -28,7 +28,7 @@ import { RosterMeter } from "@/components/workflow-timeline/WorkflowRosterParts.
 import { WorkflowRunQuestionRow } from "@/app-shell/WorkflowRunQuestionRow.js";
 import {
   AvatarCluster,
-  Rounds,
+  StationBadges,
   SpineLamp,
   SpinePieces,
 } from "@/app-shell/WorkflowRunSpineParts.js";
@@ -372,7 +372,7 @@ export const WorkflowRunPhaseList = memo(function WorkflowRunPhaseList({
                     {station.fraction.settled}/{station.fraction.observed}
                   </span>
                 )}
-                <Rounds station={station} />
+                <StationBadges station={station} />
                 <ChevronRightIcon
                   aria-hidden
                   className={cn("size-3.5 transition-transform", expanded && "rotate-90")}

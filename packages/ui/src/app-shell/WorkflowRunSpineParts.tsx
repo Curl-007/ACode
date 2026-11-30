@@ -5,7 +5,7 @@
 // 本文件承载四个纯展示件——轨道段、灯、折叠节头上的头像串、轮次。
 
 import { useId, type CSSProperties } from "react";
-import { Repeat2Icon } from "lucide-react";
+import { CircleDashedIcon, PenLineIcon, Repeat2Icon } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
 import { STATUS_DOT } from "@/components/workflow-graph/run-status-presentation.js";
 import type { StepRunStatus } from "@/components/workflow-graph/types.js";
@@ -206,7 +206,23 @@ export function AvatarCluster({
 }
 
 /** 轮次：`⟳ n`，只在回边两端且至少跑过一轮时在场（与卡上同一条规则）。 */
-export function Rounds({ station }: { station: TimelineStation }) {
+/**
+ * 站头的徽标组：轮次（⟳ n）、洞状态、补全归属。
+ *
+ * 洞与补全的徽标住在这里，而不是在清单文件里加一行——`WorkflowRunPhaseList` 是 ratchet 里
+ * 的超限遗留文件（只许缩），而站头本来就统一从这里取「这一站还该说点什么」。
+ */
+export function StationBadges({ station }: { station: TimelineStation }) {
+  return (
+    <>
+      <HoleBadge station={station} />
+      <FillBadge station={station} />
+      <Rounds station={station} />
+    </>
+  );
+}
+
+function Rounds({ station }: { station: TimelineStation }) {
   const { intl } = useACodeIntl();
   if (!station.onLoop || station.rounds === 0) return null;
   return (
@@ -220,6 +236,46 @@ export function Rounds({ station }: { station: TimelineStation }) {
     >
       <Repeat2Icon aria-hidden className="size-[11px]" />
       <span>{station.rounds}</span>
+    </span>
+  );
+}
+
+/** 洞站的徽标：开放（待补全）/ 等待（run 停在它上）/ 已补全。等待中把 prompt 放进 title。 */
+function HoleBadge({ station }: { station: TimelineStation }) {
+  const { intl } = useACodeIntl();
+  const hole = station.hole;
+  if (hole === undefined) return null;
+  const label = intl.formatMessage({ id: `chat.toolCall.workflow.timeline.hole.${hole.state}` });
+  const Icon = hole.state === "filled" ? PenLineIcon : CircleDashedIcon;
+  return (
+    <span
+      className={cn(
+        "flex items-center gap-[3px]",
+        hole.state === "waiting" && "text-foreground",
+      )}
+      data-testid="workflow-run-hole-badge"
+      data-hole-state={hole.state}
+      title={hole.prompt === undefined ? label : `${label}：${hole.prompt}`}
+    >
+      <Icon aria-hidden className="size-[11px]" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+/** 成员站（阶段标记写在补全体里）的徽标：这一站的代码是某次补全写下的。 */
+function FillBadge({ station }: { station: TimelineStation }) {
+  const { intl } = useACodeIntl();
+  const fill = station.fill;
+  if (fill === undefined) return null;
+  return (
+    <span
+      className="flex items-center gap-[3px] text-foreground-subtle"
+      data-testid="workflow-run-fill-badge"
+      data-fill-hole={fill.holeId}
+      title={intl.formatMessage({ id: "chat.toolCall.workflow.timeline.hole.fill" }, { name: fill.name })}
+    >
+      <PenLineIcon aria-hidden className="size-[11px]" />
     </span>
   );
 }

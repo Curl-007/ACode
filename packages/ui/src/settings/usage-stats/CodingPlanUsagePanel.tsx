@@ -794,7 +794,7 @@ function CodingPlanUsageDetailSection({ snapshot }: { snapshot: CodingPlanUsageS
                 onClick={() => toggleSeries(item.name)}
               >
                 <span
-                  className={`flex size-4 shrink-0 items-center justify-center rounded border ${
+                  className={`flex size-4 shrink-0 items-center justify-center rounded-sm border ${
                     hidden ? "bg-input border-border text-transparent" : "text-primary-foreground"
                   }`}
                   style={{

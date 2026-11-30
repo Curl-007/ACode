@@ -53,7 +53,7 @@ export function GroupedDraftTaskRow({
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5 text-ui-sm text-foreground-subtle">
           <span
-            className="max-w-24 truncate rounded-full bg-tag/50 px-1.5 py-0.5 text-ui-sm text-foreground-subtle"
+            className="max-w-24 truncate rounded-sm bg-tag/50 px-1.5 py-0.5 text-ui-sm text-foreground-subtle"
             title={workspaceLabel}
           >
             {workspaceLabel}

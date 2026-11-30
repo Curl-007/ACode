@@ -120,7 +120,7 @@ const renderAttachmentImage = (url: string, filename: string | undefined, isGrid
   ) : (
     <img
       alt={filename || "Image"}
-      className="size-full rounded object-cover"
+      className="size-full rounded-sm object-cover"
       height={20}
       src={url}
       width={20}
@@ -365,8 +365,8 @@ export const AttachmentPreview = ({
       className={cn(
         "flex shrink-0 items-center justify-center overflow-hidden",
         variant === "grid" && "size-full bg-muted",
-        variant === "inline" && "size-5 rounded bg-background",
-        variant === "list" && "size-12 rounded bg-muted",
+        variant === "inline" && "size-5 rounded-sm bg-background",
+        variant === "list" && "size-12 rounded-sm bg-muted",
         className,
       )}
       {...props}
@@ -518,7 +518,7 @@ export const AttachmentRemove = ({
           "hover:bg-background",
           "[&>svg]:size-3",
         ],
-        variant === "list" && ["size-8 shrink-0 rounded p-0", "[&>svg]:size-4"],
+        variant === "list" && ["size-8 shrink-0 rounded-sm p-0", "[&>svg]:size-4"],
         className,
       )}
       onClick={handleClick}

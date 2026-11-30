@@ -15,7 +15,7 @@ export function SettingsScopeBadge({
   return (
     <Badge
       variant="secondary"
-      className="rounded-full border-border bg-surface text-ui-sm"
+      className="border-border bg-surface text-ui-sm"
       data-settings-scope={scope}
       data-mcp-scope={includeMcpTestAttribute ? scope : undefined}
     >

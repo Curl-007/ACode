@@ -230,12 +230,12 @@ export function WorktreeRow({
             {formatWorktreeName(worktree, getPathLeaf)}
           </span>
           {missing ? (
-            <Badge className="h-5 rounded-lg bg-tag px-2 text-ui-xs font-medium text-foreground-subtle">
+            <Badge className="h-5 bg-tag px-2 text-ui-xs font-medium text-foreground-subtle">
               {msg("missing")}
             </Badge>
           ) : null}
           {worktree.dirty ? (
-            <Badge className="h-5 rounded-lg bg-warning-surface px-2 text-ui-xs font-medium text-warning-surface-foreground">
+            <Badge className="h-5 bg-warning-surface px-2 text-ui-xs font-medium text-warning-surface-foreground">
               {msg("dirty")}
             </Badge>
           ) : null}

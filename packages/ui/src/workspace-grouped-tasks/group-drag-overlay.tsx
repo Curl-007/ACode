@@ -28,7 +28,7 @@ function GroupDragOverlay({
       <div className="pointer-events-none flex h-8 cursor-grabbing items-center gap-1 rounded-lg border border-border bg-background pl-1.5 pr-1 text-ui-base text-foreground shadow-lg">
         <TaskGroupColorMark color={node.group.color} />
         <span className="min-w-0 flex-1 truncate px-1">{displayTitle}</span>
-        <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-tag/50 px-1.5 py-0.5 text-ui-sm font-medium leading-none text-foreground-subtle">
+        <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-sm bg-tag/50 px-1.5 py-0.5 text-ui-sm font-medium leading-none text-foreground-subtle">
           {node.tasks.length}
         </span>
       </div>

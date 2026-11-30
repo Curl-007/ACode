@@ -105,7 +105,7 @@ function ChapterHeader({ chapter }: { chapter: WorkspaceChapter }) {
         {phaseDisplayName(chapter.phase, format)}
       </span>
       {chapter.round > 1 ? (
-        <span className="inline-flex h-4 items-center gap-0.5 rounded bg-surface-hover px-1.5 font-mono text-[10.5px] font-medium text-foreground-subtle">
+        <span className="inline-flex h-4 items-center gap-0.5 rounded-sm bg-surface-hover px-1.5 font-mono text-[10.5px] font-medium text-foreground-subtle">
           <Repeat2Icon className="size-2.5" />
           {chapter.round}
         </span>

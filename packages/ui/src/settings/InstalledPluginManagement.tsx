@@ -49,16 +49,16 @@ export function PluginHookDetails({
               className="min-w-0 space-y-2 rounded-lg border border-border bg-surface px-3 py-2"
             >
               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <Badge variant="outline" className="rounded-md font-mono">
+                <Badge variant="outline" className="font-mono">
                   {hook.event}
                 </Badge>
-                <Badge variant="outline" className="rounded-md">
+                <Badge variant="outline">
                   {hook.matcher ??
                     intl.formatMessage({
                       id: "settings.plugins.detail.hook.defaultMatcher",
                     })}
                 </Badge>
-                <Badge variant={hook.runnable ? "secondary" : "outline"} className="rounded-md">
+                <Badge variant={hook.runnable ? "secondary" : "outline"}>
                   {hook.runnable
                     ? intl.formatMessage({
                         id: "settings.plugins.detail.hook.runnable",

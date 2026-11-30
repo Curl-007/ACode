@@ -93,7 +93,7 @@ function ResizableHandle({ className, ...props }: SeparatorProps) {
     >
       {/* <div
         className="z-10 flex items-center justify-center rounded-sm
-          text-on-surface-muted/40
+          text-foreground-subtle/40
           transition-colors
           group-data-[orientation=horizontal]/handle:h-6
           group-data-[orientation=horizontal]/handle:w-3

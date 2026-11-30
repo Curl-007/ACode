@@ -159,7 +159,7 @@ export function AssistantCodeCommentCards({
                       {card.priority !== undefined ? (
                         <span
                           className={cn(
-                            "shrink-0 rounded border px-1.5 py-0.5 text-ui-xs font-medium",
+                            "shrink-0 rounded-sm border px-1.5 py-0.5 text-ui-xs font-medium",
                             priorityClassName(card.priority),
                           )}
                         >

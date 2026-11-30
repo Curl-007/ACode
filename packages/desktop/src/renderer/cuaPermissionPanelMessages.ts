@@ -31,6 +31,35 @@ const MESSAGES: Record<
     accessibility: "Accessibility",
     screen_recording: "Screen Recording",
   },
+  // 原因：66ac1f28 新增 ja-JP / ko-KR / ru-RU 三语后，这张 Record<Locale, …> 表没有同步补齐，
+  // 导致 desktop-renderer 的 tsc 报 TS2739。这里按同一文案结构补全三语。
+  "ja-JP": {
+    documentTitle: "ACode Computer Use の権限",
+    dragTitle: "このアイコンを上の権限リストへドラッグしてください",
+    hintPrefix: "左側のアイコンを上の",
+    hintSuffix: "リストへドラッグ",
+    completion: "離すと承認されます。スイッチを操作する必要はありません",
+    accessibility: "アクセシビリティ",
+    screen_recording: "画面収録",
+  },
+  "ko-KR": {
+    documentTitle: "ACode Computer Use 권한",
+    dragTitle: "이 아이콘을 위 권한 목록으로 끌어다 놓으세요",
+    hintPrefix: "왼쪽 아이콘을 위",
+    hintSuffix: "목록으로 끌어다 놓으세요",
+    completion: "놓으면 승인됩니다. 스위치를 따로 조작할 필요가 없습니다",
+    accessibility: "손쉬운 사용",
+    screen_recording: "화면 기록",
+  },
+  "ru-RU": {
+    documentTitle: "Разрешения ACode Computer Use",
+    dragTitle: "Перетащите меня в список разрешений выше",
+    hintPrefix: "Перетащите значок слева в ",
+    hintSuffix: "список выше",
+    completion: "Отпустите, чтобы предоставить доступ — переключатель не нужен",
+    accessibility: "Универсальный доступ",
+    screen_recording: "Запись экрана",
+  },
 };
 
 export function resolveCuaPermissionPanelMessages(

@@ -227,7 +227,7 @@ export type CommitFileProps = HTMLAttributes<HTMLDivElement>;
 export const CommitFile = ({ className, children, ...props }: CommitFileProps) => (
   <div
     className={cn(
-      "flex items-center justify-between gap-2 rounded px-2 py-1 text-ui-base hover:bg-muted/50",
+      "flex items-center justify-between gap-2 rounded-sm px-2 py-1 text-ui-base hover:bg-muted/50",
       className,
     )}
     {...props}

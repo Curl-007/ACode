@@ -70,22 +70,15 @@ const SEMANTIC_NAMESPACES = new Set([
   "on",
 ]);
 
-/** 已登记的既有偏差：本批修复范围之外的历史拼写，新增项必须显式登记。 */
-const KNOWN_LEGACY = new Set([
-  "muted",
-  "muted-foreground",
-  "border-focused",
-  "danger",
-  "subtle",
-  "on-surface",
-  "on-surface-muted",
-  "diff-preview",
-  "preview",
-  "outline",
-  "btn-alt-bg",
-  "btn-alt-text",
-  "remote-foreground-muted",
-]);
+/**
+ * 已登记的既有偏差。2026-11-30 的令牌收敛做了两件事：
+ *  1. 把 muted / secondary-foreground 这类 shadcn 词汇在 styles.css 里声明为
+ *     指向本仓语义令牌的兼容别名（vendored 组件按原意渲染，上游文件不必逐个改写）；
+ *  2. 把 danger / on-surface / border-outline / btn-alt-* 等本仓独有的历史拼写
+ *     全部改写到了语义令牌。
+ * 因此这里已经清空。新增项必须显式登记，不允许静默累积。
+ */
+const KNOWN_LEGACY = new Set([]);
 
 /** 递归收集 .tsx 源文件。 */
 async function tsxFiles(dir) {
@@ -132,7 +125,7 @@ test("源码引用的语义颜色类都在 @theme 中有定义（否则 Tailwind
     // 括号内是 CSS 表达式，不是 Tailwind 令牌名，扫进去只会产生误报。
     const source = raw.replace(/\[[^\]]*\]/g, "[]");
     for (const match of source.matchAll(
-      /\b((?:bg|text|border|ring|fill|stroke|outline|decoration)-[a-z][a-z0-9-]*)(?:\/\d+)?/g,
+      /(?<![a-z0-9-])((?:bg|text|border|ring|fill|stroke|outline|decoration)-[a-z][a-z0-9-]*)(?:\/\d+)?/g,
     )) {
       const cls = match[1];
       const token = cls.slice(cls.indexOf("-") + 1);
@@ -166,6 +159,16 @@ test("焦点环令牌 --color-ring 在四个主题块中都有定义", async () 
   );
 });
 
+test("shadcn 词汇别名在四个主题块中都有定义", async () => {
+  const css = await readFile(stylesPath, "utf8");
+  // vendored 的 components/ui/* 与 ai-elements/* 用 bg-muted / text-muted-foreground /
+  // text-secondary-foreground；缺任一条，对应类就静默不生成 CSS。
+  for (const token of ["--color-muted", "--color-muted-foreground", "--color-secondary-foreground"]) {
+    const count = (css.match(new RegExp(`${token}\\s*:`, "g")) ?? []).length;
+    assert.equal(count, 4, `${token} 应定义 4 次（四个主题块），实际 ${count} 次`);
+  }
+});
+
 test("全局焦点 reset 不带 !important（否则压掉所有组件的焦点环）", async () => {
   const css = await readFile(stylesPath, "utf8");
   const resetMatch = css.match(/@layer base\s*\{[^}]*\*:focus[\s\S]*?\}\s*\}/);
@@ -173,5 +176,46 @@ test("全局焦点 reset 不带 !important（否则压掉所有组件的焦点�
   assert.ok(
     !resetMatch[0].includes("!important"),
     "焦点 reset 带 !important：cascade layer 中 base 层会反压 utilities，所有 focus-visible:ring-* 失效",
+  );
+});
+
+test("不使用裸 rounded 工具类（DESIGN.md 明令禁止的歧义写法）", async () => {
+  // 只在「类名字符串」语境里匹配：前后必须是空白、引号或反引号。
+  // 不加这个约束会把 roundedAlpha、roundedDurationMs 这类普通标识符算成违规。
+  const BARE = /(?<=[\s"'`])rounded(?=[\s"'`])/g;
+  const offenders = [];
+  for (const file of await tsxFiles(uiSrc)) {
+    const source = await readFile(file, "utf8");
+    for (const match of source.matchAll(BARE)) {
+      offenders.push(`${file.slice(uiSrc.length)}:${match.index}`);
+    }
+  }
+  assert.deepEqual(offenders.slice(0, 20), [], `有 ${offenders.length} 处裸 rounded，请改为 rounded-sm`);
+});
+
+test("不使用 rounded-3xl（半径层级止于 2xl）", async () => {
+  const offenders = [];
+  for (const file of await tsxFiles(uiSrc)) {
+    const source = await readFile(file, "utf8");
+    if (source.includes("rounded-3xl")) offenders.push(file.slice(uiSrc.length));
+  }
+  assert.deepEqual(offenders, [], "DESIGN.md 的半径层级最高是 rounded-2xl，3xl 无定义");
+});
+
+test("Badge 默认半径统一，调用点不再逐处覆盖 rounded-*", async () => {
+  const offenders = [];
+  for (const file of await tsxFiles(uiSrc)) {
+    const source = await readFile(file, "utf8");
+    // 只看 <Badge ...> 起始标签内部（到第一个 > 为止）。
+    for (const match of source.matchAll(/<Badge\b[^>]*?className=(?:"([^"]*)"|\{cn\(\s*"([^"]*)")/g)) {
+      const classes = match[1] ?? match[2] ?? "";
+      const radius = classes.match(/(?<![a-z0-9-])rounded-[a-z0-9]+/g);
+      if (radius) offenders.push(`${file.slice(uiSrc.length)}: ${radius.join(",")}`);
+    }
+  }
+  assert.deepEqual(
+    offenders.slice(0, 20),
+    [],
+    `有 ${offenders.length} 处 Badge 覆盖了半径，应统一走 badge.tsx 基类`,
   );
 });

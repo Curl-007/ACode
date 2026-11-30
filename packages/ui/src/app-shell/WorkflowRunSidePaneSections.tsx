@@ -142,7 +142,7 @@ export const WorkflowRunStatusHeader = memo(function WorkflowRunStatusHeader({
          */}
         {run?.dialect === "script" ? (
           <span
-            className="shrink-0 rounded-full border border-border px-2 py-0.5 font-mono text-ui-xs text-foreground-muted"
+            className="shrink-0 rounded-full border border-border px-2 py-0.5 font-mono text-ui-xs text-foreground-subtle"
             data-testid="workflow-run-dialect-badge"
             title={intl.formatMessage({ id: "chat.toolCall.workflow.run.dialect.scriptHint" })}
           >

@@ -26,9 +26,9 @@ function readString(value: unknown): string | undefined {
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex gap-2 text-ui-small">
+    <div className="flex gap-2 text-ui-sm">
       <span className="shrink-0 text-foreground-subtle">{label}</span>
-      <span className="min-w-0 break-all font-mono text-foreground-muted">{value}</span>
+      <span className="min-w-0 break-all font-mono text-foreground-subtle">{value}</span>
     </div>
   );
 }
@@ -93,12 +93,12 @@ export function ScriptWorkflowPermissionBlock({ request }: { request: ACodePermi
 
       {script ? (
         <div className="space-y-1">
-          <p className="text-ui-small text-foreground-subtle">
+          <p className="text-ui-sm text-foreground-subtle">
             {intl.formatMessage({ id: "chat.permission.scriptWorkflow.scriptHeading" })}
           </p>
           <pre
             data-script-workflow-script="true"
-            className="max-h-72 overflow-auto rounded-xl border border-border bg-hover/30 px-3 py-2 text-ui-small font-mono whitespace-pre-wrap text-foreground-muted"
+            className="max-h-72 overflow-auto rounded-xl border border-border bg-hover/30 px-3 py-2 text-ui-sm font-mono whitespace-pre-wrap text-foreground-subtle"
           >
             {script}
           </pre>
@@ -109,7 +109,7 @@ export function ScriptWorkflowPermissionBlock({ request }: { request: ACodePermi
           随时可能被改（手改、git pull、别人提交），而 RunWorkflow 每次都会重读它。
           dwf 的 alwaysAsk 注释里论证过同一件事——「上次批准过」推不出「这次跑的是同一段代码」。 */}
       {scriptPath && !script ? (
-        <p className="text-ui-small text-foreground-subtle">
+        <p className="text-ui-sm text-foreground-subtle">
           {intl.formatMessage({ id: "chat.permission.scriptWorkflow.scriptPathNotice" })}
         </p>
       ) : null}

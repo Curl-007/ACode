@@ -50,7 +50,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2 text-xs">
       <span className="shrink-0 text-foreground-subtle">{label}</span>
-      <span className="min-w-0 break-all font-mono text-foreground-muted">{value}</span>
+      <span className="min-w-0 break-all font-mono text-foreground-subtle">{value}</span>
     </div>
   );
 }
@@ -134,20 +134,20 @@ export function RunWorkflowToolCallBlock(context: ToolCallBlockRenderContext) {
             />
           ) : null}
           {response ? (
-            <p className="text-xs whitespace-pre-wrap text-foreground-muted">{response}</p>
+            <p className="text-xs whitespace-pre-wrap text-foreground-subtle">{response}</p>
           ) : null}
           {script ? (
-            <details className="rounded-md border border-border-subtle">
+            <details className="rounded-md border border-border">
               <summary className="cursor-pointer px-2 py-1 text-xs text-foreground-subtle">
                 {intl.formatMessage({ id: "chat.toolCall.scriptWorkflow.field.script" })}
               </summary>
-              <pre className="max-h-72 overflow-auto px-2 pb-2 text-xs font-mono whitespace-pre-wrap text-foreground-muted">
+              <pre className="max-h-72 overflow-auto px-2 pb-2 text-xs font-mono whitespace-pre-wrap text-foreground-subtle">
                 {script}
               </pre>
             </details>
           ) : null}
           {toolCall.error ? (
-            <p className="text-xs whitespace-pre-wrap text-danger">{toolCall.error}</p>
+            <p className="text-xs whitespace-pre-wrap text-destructive">{toolCall.error}</p>
           ) : null}
           {snapshotNotice}
         </div>

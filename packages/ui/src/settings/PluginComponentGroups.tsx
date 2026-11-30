@@ -54,7 +54,7 @@ export function PluginComponentGroups({
           <div className="flex items-center gap-2">
             <Badge
               className={cn(
-                "rounded-md border-transparent px-1.5 font-medium",
+                "border-transparent px-1.5 font-medium",
                 COMPONENT_BADGE_STYLES[group.kind],
               )}
             >

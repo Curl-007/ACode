@@ -55,7 +55,7 @@ export function CallCard({
               data-trajectory-finish-pill=""
               data-trajectory-finish-reason={response.finishReason}
               variant="outline"
-              className="h-5 shrink-0 rounded-full border-border bg-tag px-2 text-ui-xs text-foreground-subtle"
+              className="h-5 shrink-0 border-border bg-tag px-2 text-ui-xs text-foreground-subtle"
             >
               {finishReasonLabel(response.finishReason, intl)}
             </Badge>

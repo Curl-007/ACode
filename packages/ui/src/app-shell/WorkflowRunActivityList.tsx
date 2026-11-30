@@ -97,7 +97,7 @@ function ActivityPhaseSection({
           className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[group.status ?? "pending"])}
           data-testid="workflow-run-activity-lamp"
         />
-        <span className="min-w-0 flex-1 truncate text-ui-small font-medium text-foreground">
+        <span className="min-w-0 flex-1 truncate text-ui-sm font-medium text-foreground">
           {group.name ?? format({ id: "chat.toolCall.workflow.graph.phase.unphased" })}
         </span>
         <span className="shrink-0 font-mono text-ui-xs text-foreground-subtle">

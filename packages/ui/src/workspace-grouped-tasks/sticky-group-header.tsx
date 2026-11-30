@@ -166,7 +166,7 @@ export function StickyGroupHeader({
                 />
               )}
             </div>
-            <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-tag/50 px-1.5 py-0.5 text-ui-sm font-medium leading-none text-foreground-subtle">
+            <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-sm bg-tag/50 px-1.5 py-0.5 text-ui-sm font-medium leading-none text-foreground-subtle">
               {taskCount}
             </span>
             {newTaskAction}

@@ -315,7 +315,7 @@ export function ChatPromptActionMenu({
                 ] as const
               ).map(([trigger, id]) => (
                 <div key={trigger} className="flex shrink-0 items-center gap-1.5">
-                  <code className="flex size-5 shrink-0 items-center justify-center rounded bg-tooltip-tag font-mono text-foreground">
+                  <code className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-tooltip-tag font-mono text-foreground">
                     {trigger}
                   </code>
                   <span>{intl.formatMessage({ id })}</span>

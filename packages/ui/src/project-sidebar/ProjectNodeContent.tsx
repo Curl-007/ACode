@@ -257,7 +257,7 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
                     {remoteHost ? (
                       <span
                         data-testid="project-device"
-                        className="max-w-24 truncate text-ui-sm text-remote-foreground-muted"
+                        className="max-w-24 truncate text-ui-sm text-foreground-subtle"
                       >
                         {deviceLabel || remoteHost.id}
                       </span>

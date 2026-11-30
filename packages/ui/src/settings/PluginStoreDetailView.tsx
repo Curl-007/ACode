@@ -275,7 +275,7 @@ function HeroSection({
         // 的主题无关值，换成 tooltip-foreground 一类会随 Zai Dark 变深的 token 反而丢对比度。
         // 焦点态：全局 `*:focus-visible { box-shadow/outline: none !important }`（styles.css:139）
         // 会压掉 ring-*，故这里用 border-color 提供可见焦点，而非失效的 focus-visible:ring-*。
-        className="group/prompt flex w-fit max-w-2xl items-center gap-2.5 rounded-3xl border border-transparent bg-black/75 px-3.5 py-2.5 text-left text-ui-base text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/85 focus-visible:border-white/70"
+        className="group/prompt flex w-fit max-w-2xl items-center gap-2.5 rounded-2xl border border-transparent bg-black/75 px-3.5 py-2.5 text-left text-ui-base text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/85 focus-visible:border-white/70"
         onClick={() => onUsePrompt(item, prompt)}
       >
         <img
@@ -300,7 +300,7 @@ function HeroSection({
 
   return (
     <div
-      className="relative min-h-72 overflow-hidden rounded-3xl sm:aspect-[3/1] sm:min-h-0"
+      className="relative min-h-72 overflow-hidden rounded-2xl sm:aspect-[3/1] sm:min-h-0"
       data-testid="plugin-store-hero"
     >
       <ThemeHeroVisual className="pointer-events-none absolute inset-0" />

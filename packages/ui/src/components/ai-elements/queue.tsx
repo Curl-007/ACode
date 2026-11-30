@@ -145,7 +145,7 @@ export type QueueItemActionProps = Omit<ComponentProps<typeof Button>, "variant"
 export const QueueItemAction = ({ className, ...props }: QueueItemActionProps) => (
   <Button
     className={cn(
-      "size-auto rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted-foreground/10 hover:text-foreground group-hover:opacity-100",
+      "size-auto rounded-sm p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-muted-foreground/10 hover:text-foreground group-hover:opacity-100",
       className,
     )}
     size="icon"
@@ -166,7 +166,7 @@ export type QueueItemImageProps = ComponentProps<"img">;
 export const QueueItemImage = ({ className, ...props }: QueueItemImageProps) => (
   <img
     alt=""
-    className={cn("h-8 w-8 rounded border object-cover", className)}
+    className={cn("h-8 w-8 rounded-sm border object-cover", className)}
     height={32}
     width={32}
     {...props}
@@ -178,7 +178,7 @@ export type QueueItemFileProps = ComponentProps<"span">;
 export const QueueItemFile = ({ children, className, ...props }: QueueItemFileProps) => (
   <span
     className={cn(
-      "flex items-center gap-1 rounded border bg-muted px-2 py-1 text-ui-base",
+      "flex items-center gap-1 rounded-sm border bg-muted px-2 py-1 text-ui-base",
       className,
     )}
     {...props}

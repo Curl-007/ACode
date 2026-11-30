@@ -287,6 +287,7 @@ body {
   --color-primary: var(--color-neutral-950);
   --color-primary-foreground: var(--color-neutral-50);
   --color-secondary: var(--color-neutral-300);
+  --color-secondary-foreground: var(--color-foreground);
   --color-interaction-ask-surface: var(--color-sky-50);
   --color-interaction-ask-foreground: var(--color-sky-700);
   --color-interaction-ask-fill: color-mix(in oklab, var(--color-green-500) 20%, transparent);
@@ -327,6 +328,14 @@ body {
   --color-tooltip-tag: var(--color-neutral-200);
   --color-tooltip-tag-foreground: color-mix(in oklab, var(--color-neutral-950) 60%, transparent);
   --color-tag: var(--color-neutral-200);
+
+  /* shadcn 词汇兼容层：vendored 的 components/ui/* 与 ai-elements/* 大量使用
+   * bg-muted / text-muted-foreground。本仓没有这两个令牌，Tailwind 不报错也不生成
+   * CSS，于是这些类静默变成空样式。这里把它们映射到已有的语义令牌，
+   * 让上游组件按设计意图渲染，同时不必逐个改写上游文件。
+   * muted 是中性实底（对应 tag），muted-foreground 是次级文本（对应 foreground-subtle）。 */
+  --color-muted: var(--color-tag);
+  --color-muted-foreground: var(--color-foreground-subtle);
   --color-file-node: color-mix(in oklab, var(--color-sky-600) 14%, transparent);
   --color-file-node-hover: color-mix(in oklab, var(--color-sky-600) 20%, transparent);
   --color-file-node-foreground: var(--color-sky-600);
@@ -441,6 +450,7 @@ body {
   --color-primary: var(--color-neutral-50);
   --color-primary-foreground: var(--color-neutral-950);
   --color-secondary: var(--color-neutral-700);
+  --color-secondary-foreground: var(--color-foreground);
   --color-interaction-ask-surface: color-mix(in oklab, var(--color-sky-950) 50%, transparent);
   --color-interaction-ask-foreground: var(--color-sky-300);
   --color-interaction-ask-fill: color-mix(in oklab, var(--color-green-400) 24%, transparent);
@@ -485,6 +495,14 @@ body {
   --color-tooltip-tag: var(--color-neutral-800);
   --color-tooltip-tag-foreground: color-mix(in oklab, var(--color-neutral-50) 60%, transparent);
   --color-tag: var(--color-neutral-700);
+
+  /* shadcn 词汇兼容层：vendored 的 components/ui/* 与 ai-elements/* 大量使用
+   * bg-muted / text-muted-foreground。本仓没有这两个令牌，Tailwind 不报错也不生成
+   * CSS，于是这些类静默变成空样式。这里把它们映射到已有的语义令牌，
+   * 让上游组件按设计意图渲染，同时不必逐个改写上游文件。
+   * muted 是中性实底（对应 tag），muted-foreground 是次级文本（对应 foreground-subtle）。 */
+  --color-muted: var(--color-tag);
+  --color-muted-foreground: var(--color-foreground-subtle);
   --color-file-node: color-mix(in oklab, var(--color-sky-400) 18%, transparent);
   --color-file-node-hover: color-mix(in oklab, var(--color-sky-400) 24%, transparent);
   --color-file-node-foreground: var(--color-sky-300);
@@ -595,6 +613,7 @@ body {
   --color-primary: #000000;
   --color-primary-foreground: #ffffff;
   --color-secondary: #e6e6e6;
+  --color-secondary-foreground: var(--color-foreground);
   --color-interaction-ask-surface: #ebf4ff;
   --color-interaction-ask-foreground: #0066dd;
   --color-interaction-ask-fill: rgba(70, 191, 114, 0.2);
@@ -635,6 +654,14 @@ body {
   --color-tooltip-tag: #e6e6e6;
   --color-tooltip-tag-foreground: #5c5c5c;
   --color-tag: #e6e6e6;
+
+  /* shadcn 词汇兼容层：vendored 的 components/ui/* 与 ai-elements/* 大量使用
+   * bg-muted / text-muted-foreground。本仓没有这两个令牌，Tailwind 不报错也不生成
+   * CSS，于是这些类静默变成空样式。这里把它们映射到已有的语义令牌，
+   * 让上游组件按设计意图渲染，同时不必逐个改写上游文件。
+   * muted 是中性实底（对应 tag），muted-foreground 是次级文本（对应 foreground-subtle）。 */
+  --color-muted: var(--color-tag);
+  --color-muted-foreground: var(--color-foreground-subtle);
   --color-file-node: rgba(26, 112, 184, 0.1);
   --color-file-node-hover: rgba(26, 112, 184, 0.16);
   --color-file-node-foreground: #1a70b8;
@@ -745,6 +772,7 @@ body {
   --color-primary: #ffffff;
   --color-primary-foreground: #000000;
   --color-secondary: #363636;
+  --color-secondary-foreground: var(--color-foreground);
   --color-interaction-ask-surface: #001d3d;
   --color-interaction-ask-foreground: #80beff;
   --color-interaction-ask-fill: rgba(70, 191, 114, 0.24);
@@ -786,6 +814,14 @@ body {
   --color-tooltip-tag: #363636;
   --color-tooltip-tag-foreground: #adadad;
   --color-tag: #363636;
+
+  /* shadcn 词汇兼容层：vendored 的 components/ui/* 与 ai-elements/* 大量使用
+   * bg-muted / text-muted-foreground。本仓没有这两个令牌，Tailwind 不报错也不生成
+   * CSS，于是这些类静默变成空样式。这里把它们映射到已有的语义令牌，
+   * 让上游组件按设计意图渲染，同时不必逐个改写上游文件。
+   * muted 是中性实底（对应 tag），muted-foreground 是次级文本（对应 foreground-subtle）。 */
+  --color-muted: var(--color-tag);
+  --color-muted-foreground: var(--color-foreground-subtle);
   --color-file-node: rgba(112, 174, 224, 0.16);
   --color-file-node-hover: rgba(112, 174, 224, 0.22);
   --color-file-node-foreground: #8fc5ef;

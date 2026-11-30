@@ -290,6 +290,7 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 | 动态工作流模式图标 | `36f290dd` | `packages/ui/specs/dynamic-workflow-mode-icons.md` / `dynamicWorkflowModeIcons.test.ts` 6 例 |
 | session fleet 工具卡 | `57636701` | `packages/ui/specs/session-tool-cards.md` / `sessionToolCards.test.ts` 12 例 |
 | 完成卡「保存 / 再次运行」（后端 `workflows/forRun` + `workflows/save`，UI 在 run 详情侧板） | `b2a20c0a`（后端）+ `0ec0dda8`（UI） | `apps/acode-cli/specs/saved-workflows-run-surface.md` / `saved-workflows-run.test.mjs` 10 例；`packages/ui/specs/workflow-run-save.md` / `workflowRunSave.test.ts` 7 例。聊天区完成卡未接（工具卡上下文不带远端身份），见 UI spec §4.5 |
+| 侧边面板全屏（首版：占满窗口 + 每 workspace 记忆） | 本批 | `packages/ui/specs/side-pane-full-view.md` / `sidePaneFullView.test.ts` 5 例。对话 tab 与浮动输入窗未做（需改壳层布局），见 spec §4 |
 | 工作流洞与补全可视化（脊线洞站 + 补全徽标） | `fec3a725`（溯源）+ 本批（UI） | `apps/acode-cli/specs/workflow-holes.md`「补全溯源」/ `workflow-holes.test.mjs` 新增 V 组 5 例；`packages/ui/specs/workflow-timeline-holes.md` / `workflowTimelineHoles.test.ts` 8 例。视觉收敛为洞站 + 徽标（无区域头/生长动画/虚线轨道），见 UI spec §4 |
 
 ### 9.2 上游死代码（不补）
@@ -332,13 +333,14 @@ composer 用量状态栏（`v4/composer/usage-bar/` 16 文件）、对话状态�
 - **真正会让用户「觉得跟上游差很多」的**（原文清单，已完成项划掉）：
   ~~欢迎页无可见窗控按钮~~、~~桌面端原生媒体控件不跟随应用主题~~、~~中文紧贴 URL 不可点~~、
   ~~归档管理页缺失~~、~~worktree 无用户可见的列表/清理~~、~~完成卡不能保存/重跑工作流~~、
-  ~~工作流洞与补全在时间线上看不见~~、side-pane 不能全屏、多语言只有两语。
+  ~~工作流洞与补全在时间线上看不见~~、~~side-pane 不能全屏~~（首版：占满窗口）、多语言只有两语。
 - 其余差异是上游死代码、D 组红线，或本仓产品模型（远端 tab 形态、无营销面、无遥测）决定的不补项。
 - **已完成（2026-11-26/30）**：9.1 前十项全部落地，见上方「已补」表（窗控/媒体、CJK URL、
   MCP 进度、归档管理、worktree 弹窗、悬停详情卡、模式图标、session fleet 工具卡、
-  完成卡保存/重跑、洞与补全可视化）。
-  剩余按成本从低到高：side-pane 全屏 → 确认窗可调 run 设置（需 CLI `adjustable_settings`）→
-  MCP App 卡片 / 插件 UI 宿主面 → 扩展日志面板等 → 多语言。两项已知的后续收口：
+  完成卡保存/重跑、洞与补全可视化、side-pane 全屏首版）。
+  剩余按成本从低到高：确认窗可调 run 设置（需 CLI `adjustable_settings`）→
+  MCP App 卡片 / 插件 UI 宿主面 → 扩展日志面板等 → 多语言。三项已知的后续收口：
   聊天区完成卡接「保存 / 再次运行」需要先把远端身份穿进 `ToolCallBlockRenderContext`
   （UI spec `workflow-run-save.md` §4.5）；洞可视化在聊天卡横向时间线上未接、且不画
-  补全区域头与生长动画（UI spec `workflow-timeline-holes.md` §4）。
+  补全区域头与生长动画（UI spec `workflow-timeline-holes.md` §4）；side-pane 全屏没有
+  「对话成为第一个 tab」与浮动输入窗（UI spec `side-pane-full-view.md` §4）。

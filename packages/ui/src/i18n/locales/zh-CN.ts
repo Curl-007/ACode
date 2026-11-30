@@ -843,6 +843,8 @@ const zhCN: Record<string, string> = {
   "sidePane.togglePanel": "切换面板",
   "sidePane.maximize": "扩大面板",
   "sidePane.restoreSize": "恢复面板宽度",
+  "sidePane.fullView.enter": "面板全屏",
+  "sidePane.fullView.exit": "退出全屏",
   "sidePane.addTab": "新增标签",
   "sidePane.openTab": "打开标签页",
   "sidePane.subagent": "子智能体",

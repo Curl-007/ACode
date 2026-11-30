@@ -13,6 +13,8 @@ interface TaskSidePaneMemoryState {
   browserUrls: Record<string, string>;
   /** @deprecated 旧版单浏览器 tab 的 URL，保留用于读取历史内存状态。 */
   browserUrl: string | null;
+  /** 面板全屏（spec: packages/ui/specs/side-pane-full-view.md）；面板关闭时由读数方清除。 */
+  sidePaneFullView: boolean;
 }
 
 const DEFAULT_TASK_SIDE_PANE_MEMORY_STATE: TaskSidePaneMemoryState = {
@@ -22,6 +24,7 @@ const DEFAULT_TASK_SIDE_PANE_MEMORY_STATE: TaskSidePaneMemoryState = {
   activeGitSourceId: "unstaged",
   browserUrls: {},
   browserUrl: null,
+  sidePaneFullView: false,
 };
 
 const TASK_SIDE_PANE_MEMORY_MAX_ENTRIES = 50;

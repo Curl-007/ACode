@@ -1389,5 +1389,25 @@
       "packages/ui/src/app-shell/WorkflowRunSpineParts.tsx",
       "packages/ui/test/workflowTimelineHoles.test.ts"
     ]
+  },
+  {
+    "id": "ZCode side pane full view (first slice: maximize)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the state-owner half of ui/src/side-pane-full-view/ (useSidePaneFullView.ts, ToggleButton.tsx, the enter/exit rules of model.ts) into packages/ui/src/side-pane-full-view: the side pane can temporarily cover the window and remembers the choice per workspace, clearing it when the pane closes. ACode deviations (spec packages/ui/specs/side-pane-full-view.md §4): a single full-view boolean instead of the surface/floating state machine; no conversation-as-first-tab and no floating composer (both need shell layout surgery); the overlay is fixed to the window rather than the panel group; memory is keyed per workspace like taskSidePaneMemory; no shortcut command.",
+    "roots": [
+      "packages/ui/src/side-pane-full-view",
+      "packages/ui/test/sidePaneFullView.test.ts"
+    ],
+    "scope": "Listed roots. The memory field in lib/taskSidePaneMemory.ts, the toggle mount and the fixed content frame in app-shell/AnimatedSidePanePanel.tsx (including extracting SuspendedBrowserSidePaneContent.tsx so the 1083-line ratchet file shrinks), the sidePane.fullView.* i18n keys and the mount in the tab strip's right cluster are ACode integration seams. No telemetry or official-platform integration.",
+    "license": "Apache-2.0",
+    "modifiedFiles": [
+      "packages/ui/src/side-pane-full-view/useSidePaneFullView.ts",
+      "packages/ui/src/side-pane-full-view/SidePaneFullViewToggle.tsx",
+      "packages/ui/test/sidePaneFullView.test.ts"
+    ]
   }
 ]

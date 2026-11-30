@@ -899,6 +899,8 @@ const enUS: Record<string, string> = {
   "sidePane.togglePanel": "Toggle panel",
   "sidePane.maximize": "Expand panel",
   "sidePane.restoreSize": "Restore panel width",
+  "sidePane.fullView.enter": "Maximize panel",
+  "sidePane.fullView.exit": "Exit full screen",
   "sidePane.addTab": "Add tab",
   "sidePane.openTab": "Open tab",
   "sidePane.subagent": "Subagent",

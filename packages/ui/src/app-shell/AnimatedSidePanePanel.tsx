@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- Side pane 集中承载 20 类 pane 分发；批次 6 已把视口度量 hooks 外迁到 useSidePaneViewportMetrics.ts，批次 7 把 tab 条 state/effect 簇收口到 useSidePaneTabStrip.ts。 */
 import { ServiceProvider } from "@/hooks/useServices.js";
-import { useEffect, useMemo, type CSSProperties, type RefObject } from "react";
+import { useMemo, type CSSProperties, type RefObject } from "react";
 import type { PanelImperativeHandle } from "react-resizable-panels";
 import type { IServiceAccessor } from "@acode/services";
 import {
@@ -64,14 +64,13 @@ import {
 } from "@/app-shell/animatedSidePanePanelModel.js";
 import type { BrowserNavigationRequest, RecentClosedSidePaneTab } from "@/hooks/useAppPanels.js";
 import { useDeveloperToolsVisibility } from "@/hooks/useDeveloperToolsVisibility.js";
-import { usePlatform } from "@/hooks/usePlatform.js";
-import { logger } from "@/logger.js";
+import { SuspendedBrowserSidePaneContent } from "@/app-shell/SuspendedBrowserSidePaneContent.js";
+import { SidePaneFullViewToggle } from "@/side-pane-full-view/SidePaneFullViewToggle.js";
+import { useSidePaneFullView } from "@/side-pane-full-view/useSidePaneFullView.js";
 import { formatTaskRelativeTime } from "@/lib/taskListItemPresentation.js";
 import {
   shouldMountSidePaneContent,
   shouldMountBrowserTabGuest,
-  type BrowserSidePaneTab,
-  type BrowserUseSidePaneTab,
   type BrowserSidePaneMetadata,
   type OpenScopedSubagentSideTabRequest,
   type OpenScopedSubagentDirectorySideTabRequest,
@@ -110,42 +109,6 @@ import {
   useWindowResizeSettling,
 } from "@/app-shell/useSidePaneViewportMetrics.js";
 import { useSidePaneTabStrip } from "@/app-shell/useSidePaneTabStrip.js"; import { ExtensionViewPane, ExtensionLauncherSection } from "@/extension-slots/index.js";
-
-function SuspendedBrowserSidePaneContent({
-  tab,
-}: {
-  tab: BrowserSidePaneTab | BrowserUseSidePaneTab;
-}) {
-  const platform = usePlatform();
-  const tabId = tab.type === "browser-use" ? tab.tabId : tab.id;
-  const generation = tab.residencyGeneration ?? 0;
-
-  useEffect(() => {
-    if (tab.residency !== "suspended") return;
-    // React effect 在旧 UnifiedBrowserView 提交 unmount 后运行；此时回 ack，main 才能安全
-    // 关闭对应 guest WebContents，避免 suspend 被 render-process-gone 当成 crash 立即重建。
-    // info 级打点：挂起换壳会先卸载 <webview>，若卸载瞬间
-    // CDP 仍 attached 即打开主进程 UAF 窗口；这条日志把换壳时刻与 UnifiedBrowserView 的
-    // 卸载打点对齐，用于归因 guest destroyed 的销毁者。
-    logger.info("[browser-use] tab 换挂起壳，suspend ready ack", { generation, tabId });
-    void platform.browserViewSuspendReady?.({ tabId, generation }).catch((error) => {
-      logger.debug("[browser-use] suspend ready ack 失败", {
-        error: error instanceof Error ? error.message : String(error),
-        generation,
-        tabId,
-      });
-    });
-  }, [generation, platform, tab.residency, tabId]);
-
-  return (
-    <TabsContent
-      value={tab.id}
-      forceMount
-      data-browser-tab-residency="suspended"
-      className="relative z-10 h-full min-h-0 bg-background data-[state=inactive]:hidden"
-    />
-  );
-}
 
 export function AnimatedSidePanePanel({
   services,
@@ -304,6 +267,11 @@ export function AnimatedSidePanePanel({
   const visibleActiveTabId = visibleTabs.some((tab) => tab.id === activeTabId)
     ? activeTabId
     : (visibleTabs.at(-1)?.id ?? "");
+  const fullView = useSidePaneFullView({
+    workspacePath: workspaceAbsPath,
+    ...(workspaceIdentity ? { workspaceIdentity } : {}),
+    isOpen: isVisible,
+  });
   const shouldMountContent = shouldMountSidePaneContent(isVisible, tabs);
   // tab 条的全部 state/effect（溢出判定 / mask / active 滚入视区 / 收起锁宽 / 拖拽态）
   // 批次 7 收口到 useSidePaneTabStrip；主文件只保留 pane 分发与布局分支。
@@ -585,12 +553,16 @@ export function AnimatedSidePanePanel({
     <div
       aria-hidden={!isVisible}
       data-workspace-side-frame="true"
+      data-side-pane-full-view={fullView.fullView ? "true" : undefined}
       className={cn(
         // 独立外框放在内容层：关闭仍保留 Browser Guest 和 tab 实例，不改变面板持久化边界。
         "h-full overflow-hidden bg-background",
         frameClassName,
+        // 全屏：fixed 相对窗口，绕开 Panel 的 overflow:hidden 与未定位的 PanelGroup；
+        // Panel 自身的 flex 盒不动（库按 offsetWidth 之和算组尺寸，压成 0 会得到 NaN）。
+        fullView.fullView && "fixed inset-0 z-50",
       )}
-      style={lockedContentStyle}
+      style={fullView.fullView ? undefined : lockedContentStyle}
     >
       <ScopedErrorBoundary
         scope="workspace-side-pane"
@@ -715,18 +687,10 @@ export function AnimatedSidePanePanel({
 
                     <div className="ml-auto flex h-full shrink-0 items-center gap-1 px-2">
                       {isTabsOverflowing ? addTabMenu : null}
+                      <SidePaneFullViewToggle fullView={fullView.fullView} onToggle={fullView.toggle} />
                       {closeSidePaneButton}
                     </div>
                   </div>
-                  {/* Expand Panel 按钮按要求先注释保留，相关逻辑已删除。
-                <div className="flex h-full shrink-0 items-center pl-1.5 pr-2">
-                  <ControlHintTooltip title="" side="bottom" align="end">
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label="">
-                      Expand Panel
-                    </Button>
-                  </ControlHintTooltip>
-                </div>
-                */}
                 </TabsList>
 
                 <div className="relative min-h-0 flex-1 isolate">
@@ -1042,7 +1006,7 @@ export function AnimatedSidePanePanel({
 
   return (
     <>
-      {isVisible ? (
+      {isVisible && !fullView.fullView ? (
         <ResizableHandle
           data-workspace-side-pane-resize-handle="true"
           className={cn(
@@ -1068,7 +1032,7 @@ export function AnimatedSidePanePanel({
         collapsible={isDragCollapsible}
         // preview/side pane 收起时没有 ResizableHandle，但库仍会暴露 collapsed panel 边缘拖拽区。
         // 收起后禁用面板 resize target，避免用户绕过显式开关从右侧边缘拖出面板。
-        disabled={isResizeDisabled}
+        disabled={isResizeDisabled || fullView.fullView}
         className={cn(
           "!overflow-hidden transition-opacity duration-200 ease-out",
           // 截图期间 panel 仍保持 opacity=1，避免 opacity=0 让 Chromium 丢弃 guest

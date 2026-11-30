@@ -4426,6 +4426,8 @@ const koKR: Record<string, string> = {
   "chat.toolCall.mcp.wrapLines": "줄 바꿈 전환",
   "chat.toolCall.mcp.description": "설명",
   "chat.toolCall.mcp.parameters": "매개변수",
+  "chat.toolCall.mcp.appLoading": "앱을 불러오는 중…",
+  "chat.toolCall.mcp.appUnavailable": "이 앱을 사용할 수 없습니다",
   "chat.toolCall.toolCall": "도구 호출",
   "chat.toolCall.kind.read": "읽기",
   "chat.toolCall.kind.search": "검색",

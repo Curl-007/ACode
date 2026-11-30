@@ -81,6 +81,11 @@ export interface RegisterMcpToolsOptions {
    * 不投影官方 CUA 规范名，也不挂载 provider 拼写别名。
    */
   officialCuaServerNames?: ReadonlySet<string>;
+  /**
+   * namespaced server 名（`plugin:<name>:<server>`）→ 插件稳定 id，来自会话冻结的
+   * PluginReferenceCatalog。只用于 display.ui 的归属投影；缺失时该 server 的工具不投影 UI。
+   */
+  pluginIdByServerName?: ReadonlyMap<string, string>;
 }
 
 export function registerMcpTools(
@@ -118,7 +123,9 @@ export function registerMcpTools(
       }
     }
     registry.register(
-      createMcpToolEntry(name, descriptor, mcpPort, officialCuaAuthorityVerified, firstPartyBasis),
+      createMcpToolEntry(name, descriptor, mcpPort, officialCuaAuthorityVerified, firstPartyBasis, {
+        pluginId: options.pluginIdByServerName?.get(descriptor.serverName),
+      }),
     );
     registered.push(name);
   }
@@ -173,9 +180,15 @@ function createMcpToolEntry(
   mcpPort: McpPort,
   officialCuaAuthorityVerified: boolean,
   firstPartyBasis?: McpFirstPartyBasis,
+  presentation: { pluginId?: string } = {},
 ): ToolEntry {
   const readOnly = descriptor.annotations?.readOnlyHint === true;
   const destructive = descriptor.annotations?.destructiveHint === true;
+  // MCP App：visibility 不含 "model" 的工具只供插件页面回调（页面 tools/call），仍进 registry
+  // 以复用元数据与 handler，但不进 provider 工具表（registry.toContracts 已过滤 providerVisible=false）。
+  const providerVisible =
+    descriptor.ui === undefined ||
+    (descriptor.ui.visibility ?? ["model", "app"]).includes("model");
   // R3 审计口径的 is_write（fail-closed：hint 缺席按写对待）；与上面的权限投影
   // （readOnly/riskLevel）同源于 annotations，但各自推导、互不覆写。
   const isWrite = deriveMcpToolIsWrite(descriptor.annotations);
@@ -251,8 +264,11 @@ function createMcpToolEntry(
         ...(descriptor.description ? { description: descriptor.description } : {}),
         // 只有官方 MCP 的结果才允许携带被客户端信任的结构化标识（额度耗尽 / 无套餐）。
         ...(descriptor.official ? { official: true } : {}),
+        ...(presentation.pluginId ? { pluginId: presentation.pluginId } : {}),
+        ...(descriptor.ui ? { ui: descriptor.ui } : {}),
       },
       needsApproval,
+      ...(providerVisible ? {} : { providerVisible: false }),
       readOnly,
       riskLevel,
       sideEffectScope,

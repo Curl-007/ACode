@@ -43,6 +43,7 @@ import {
   type V4InteractionRequestPermissionParams,
   type V4ProcessChildProcess,
   type V4McpListResult,
+  type V4McpReadResourceResult,
   type V4PluginsListResult,
   type V4PluginsOverviewResult,
   type V4PluginsMarketplaceMutationResult,
@@ -158,6 +159,12 @@ import type {
 
 export interface ACodeAgentSessionTarget extends ACodeAgentWorkspaceTarget {
   sessionId: string;
+}
+
+/** MCP App 卡片取 `ui://` 资源 HTML：server 必须是本会话已配置的 server。 */
+export interface ACodeAgentMcpAppResourceParams extends ACodeAgentSessionTarget {
+  serverName: string;
+  uri: string;
 }
 
 /**
@@ -711,6 +718,11 @@ export interface IACodeAgentService {
     params: ACodeAgentGrantWorkspaceHookTrustParams,
   ): Promise<V4WorkspaceHookTrustGrantResult>;
   listMcpServerStatuses(params: ACodeAgentListMcpServerStatusesParams): Promise<V4McpListResult>;
+  /**
+   * MCP App 卡片取 `ui://` 资源 HTML（上游 v4 plugin-ui）：会话级只读，server 必须是本会话
+   * 已配置的 MCP server。资源不存在时 contents 为空表，宿主显示「资源不可用」。
+   */
+  readMcpAppResource(params: ACodeAgentMcpAppResourceParams): Promise<V4McpReadResourceResult>;
   listPlugins(params: ACodeAgentPluginViewParams): Promise<V4PluginsListResult>;
   /**
    * Plugin 对话引用 catalog：session-scoped 只读投影。
@@ -1044,6 +1056,7 @@ export const IACodeAgentService = createServiceDescriptor<IACodeAgentService>(
       "readWorkspacePresentation",
       "grantWorkspaceHookTrust",
       "listMcpServerStatuses",
+      "readMcpAppResource",
       "listPlugins",
       "getPluginReferenceCatalog",
       "getSkillReferenceCatalog",
@@ -1174,6 +1187,7 @@ export const IACodeAgentService = createServiceDescriptor<IACodeAgentService>(
       readWorkspacePresentation: requireSingleParamsObject,
       grantWorkspaceHookTrust: requireSingleParamsObject,
       listMcpServerStatuses: requireSingleParamsObject,
+      readMcpAppResource: requireSingleParamsObject,
       listPlugins: requireSingleParamsObject,
       getPluginReferenceCatalog: requireSingleParamsObject,
       getSkillReferenceCatalog: requireSingleParamsObject,

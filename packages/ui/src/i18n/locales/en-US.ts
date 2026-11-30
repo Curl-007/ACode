@@ -5074,6 +5074,8 @@ const enUS: Record<string, string> = {
   "chat.toolCall.mcp.wrapLines": "Toggle line wrapping",
   "chat.toolCall.mcp.description": "Description",
   "chat.toolCall.mcp.parameters": "Parameters",
+  "chat.toolCall.mcp.appLoading": "Loading app…",
+  "chat.toolCall.mcp.appUnavailable": "This app is unavailable",
   "chat.toolCall.toolCall": "Tool call",
   "chat.toolCall.kind.read": "Read",
   "chat.toolCall.kind.search": "Search",

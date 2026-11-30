@@ -69,6 +69,8 @@ export * from "./session-readwrite.js";
 // 受管 worktree 卸载前的驻留会话释放（上游 v4 A1，specs/managed-worktree-port.md）。
 export * from "./session-release.js";
 export * from "./mcp.js";
+// MCP App 卡片取 ui:// 资源 HTML（上游 v4 plugin-ui）。
+export * from "./mcp-resource.js";
 // M2-8：workspace 运行时面（readPresentation / generateText / cancelGenerateText）/
 // workspace 授权与策略同步面（hooks/trustGrant + update*×4）/ provider+process 域
 // （updateAccountConfig / testModelConnectivity / childProcesses）的 v4 面

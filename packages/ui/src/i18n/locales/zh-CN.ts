@@ -4785,6 +4785,8 @@ const zhCN: Record<string, string> = {
   "chat.toolCall.mcp.wrapLines": "切换自动换行",
   "chat.toolCall.mcp.description": "工具说明",
   "chat.toolCall.mcp.parameters": "调用参数",
+  "chat.toolCall.mcp.appLoading": "正在加载应用…",
+  "chat.toolCall.mcp.appUnavailable": "此应用不可用",
   "chat.toolCall.toolCall": "工具调用",
   "chat.toolCall.kind.read": "读取",
   "chat.toolCall.kind.search": "搜索",

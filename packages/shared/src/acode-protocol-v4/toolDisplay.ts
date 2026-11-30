@@ -6,6 +6,7 @@ import { bashOutputDisplaySchema } from "../bash-output-display.js";
 import { timestampSchema } from "./core.js";
 import { toolMediaImageSchema, TOOL_MEDIA_MAX_IMAGES } from "./tool-media-ref.js";
 import { OFFICIAL_MCP_TOOL_ERROR_CODES } from "../official-mcp-tool-error.js";
+import { mcpToolDisplayUiSchema } from "../mcp-apps/index.js";
 import { cuaRequestAccessStatusSchema } from "./cuaPermission.js";
 import { toolCallCreateWorkflowDisplaySchema } from "./create-workflow-display.js";
 import {
@@ -175,6 +176,9 @@ const toolResultDisplaySchema = z.discriminatedUnion("kind", [
       .object({ code: z.enum(OFFICIAL_MCP_TOOL_ERROR_CODES) })
       .strict()
       .optional(),
+    // 结果侧的 MCP App 呈现（上游 v4 plugin-ui）：工具声明 ui:// 资源时由 agent 投影，
+    // UI 据此把结果画成插件卡片；与 contracts 的 mcpToolDisplayUiPayloadSchema 同形。
+    ui: mcpToolDisplayUiSchema.optional(),
   }),
   // buildToolOutput 把 CLI 侧 ToolResultDisplayPayload 原样塞进 toolOutput.display，
   // 而这条 union 是 strict 的——create_workflow 不在成员里，CreateWorkflow 的 display 会被整段
@@ -295,6 +299,8 @@ const toolCallMcpDisplaySchema = z
       .object({ code: z.enum(OFFICIAL_MCP_TOOL_ERROR_CODES) })
       .strict()
       .optional(),
+    // 调用侧的 MCP App 呈现（工具声明了 ui:// 资源）：结果到达前卡片就能先画出来。
+    ui: mcpToolDisplayUiSchema.optional(),
   })
   .strict();
 

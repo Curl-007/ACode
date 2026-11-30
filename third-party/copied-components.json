@@ -1436,5 +1436,29 @@
     "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
     "importRevision": null,
     "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the ja-JP, ko-KR and ru-RU dictionaries of packages/ui/src/i18n/locales into packages/ui/src/i18n/locales: for every ACode en-US key, the upstream translation is reused when the key exists and its {placeholder} set matches en-US exactly; otherwise the English text is kept. The brand name ZCode is rewritten to ACode in every reused value. ACode deviations (spec packages/ui/specs/multi-language.md): upstream-only keys are dropped, ~1.2k ACode-specific keys remain English until translated, and ICU plural expressions are not used because ACode's formatMessage only substitutes {name} tokens."
+  },
+  {
+    "id": "ZCode MCP App tool card (display.ui + mcp/readResource + sandbox card)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://github.com/zai-org/ZCode/tree/a4b4445141eb7d3b3e99eada9292775383bfc44e",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Ports selected files from the pinned upstream revision; ACode modifications are marked in file headers.",
+    "roots": [
+      "packages/ui/src/plugin-ui/adapters/pluginUiCardPage.ts",
+      "packages/ui/src/plugin-ui/adapters/useMcpAppCard.ts",
+      "packages/ui/src/plugin-ui/components/McpAppCard.tsx",
+      "packages/ui/src/plugin-ui/domain/readPluginUiPresentation.ts",
+      "packages/ui/test/mcpAppCard.test.ts",
+      "apps/acode-cli/packages/core/src/tool/executor/mcp-display-ui.ts",
+      "apps/acode-cli/packages/adapters/src/mcp/descriptor.ts",
+      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/mcp-resource-query.ts",
+      "packages/shared/src/acode-protocol-v4/mcp-resource.ts",
+      "apps/acode-cli/packages/contracts/src/tools/mcp-display-ui.ts",
+      "apps/acode-cli/tests/mcp-app-display.test.mjs"
+    ],
+    "scope": "MCP App display projection and card host surface only; ACode-specific adaptations are documented in packages/ui/specs/mcp-app-card.md.",
+    "license": "Apache-2.0"
   }
 ]

@@ -111,6 +111,10 @@ export interface ToolMetadata {
     description?: string;
     /** 来自声明 acode_official 鉴权的 MCP server；仅用于信任其结果里的结构化标识。 */
     official?: boolean;
+    /** 归属插件（namespaced server → PluginReferenceCatalog）；display.ui 的展示与键位用。 */
+    pluginId?: string;
+    /** 工具 `_meta.ui` 归一化结果：有它就把结果画成 MCP App 卡片（上游 v4 plugin-ui）。 */
+    ui?: import("@acode/shared/mcp-apps").McpToolUiDescriptor;
   };
   /**
    * 工具按需检索（specs/tool-search.md R4）：声明该内置工具的 schema 默认不常驻

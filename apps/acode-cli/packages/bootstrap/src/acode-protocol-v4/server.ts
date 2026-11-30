@@ -75,6 +75,7 @@ import {
 import { findSavedWorkflowForRunOp, saveSavedWorkflowFromRunOp } from "./saved-workflows-run.js";
 import { getSkillReferenceCatalog } from "./skills-reference-catalog-query.js";
 import { listMcpServers } from "./mcp-list-query.js";
+import { readMcpResourceForApp } from "./mcp-resource-query.js";
 // M2-8：workspace/provider/process 域 11 法实体在 v4 目录（workspace-runtime /
 // workspace-policies / workspace-hook-trust-grant / provider-process），legacy 实现文件
 // 已随 dispatch 删除；generateWorkspaceText 实体留驻 server-operations.ts（一行转发先例）。
@@ -670,6 +671,9 @@ export class ACodeProtocolAgentServer {
         return await getSkillReferenceCatalog(this.context, request.params);
       case V4_METHODS.mcpList:
         return await listMcpServers(this.context, request.params);
+      // MCP App 卡片取 ui:// 资源 HTML（上游 v4 plugin-ui）：只读、会话级、限已配置 server。
+      case V4_METHODS.mcpReadResource:
+        return await readMcpResourceForApp(this.context, request.params);
       // ── M2-5：plugins 管理面 16 法（specs/m2-5-plugins.md）。管理面 14 法实体在 v4 目录
       // （plugins-management.ts 读四法+共享投影 / plugins-mutations.ts 写十法，自 legacy
       // plugins.ts 逐字迁）；catalog/resolveSuggested 实体留在 legacy

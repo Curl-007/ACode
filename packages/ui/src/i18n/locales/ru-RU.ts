@@ -4426,6 +4426,8 @@ const ruRU: Record<string, string> = {
   "chat.toolCall.mcp.wrapLines": "Переключить перенос строк",
   "chat.toolCall.mcp.description": "Описание",
   "chat.toolCall.mcp.parameters": "Параметры",
+  "chat.toolCall.mcp.appLoading": "Загрузка приложения…",
+  "chat.toolCall.mcp.appUnavailable": "Это приложение недоступно",
   "chat.toolCall.toolCall": "Вызов инструмента",
   "chat.toolCall.kind.read": "Чтение",
   "chat.toolCall.kind.search": "Поиск",

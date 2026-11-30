@@ -2,6 +2,7 @@
 // annotations、_meta 键闭集、descriptor、callTool 请求/结果与连接快照。
 
 import type { JsonSchema } from "../model/index.js";
+import type { McpToolUiDescriptor } from "@acode/shared/mcp-apps";
 import type { TraceContext } from "../tracing/tracer.js";
 import type { McpServerStatus } from "./mcp-status.port.js";
 
@@ -47,6 +48,12 @@ export interface McpToolDescriptor {
   inputSchema: JsonSchema;
   outputSchema?: JsonSchema;
   annotations?: McpToolAnnotations;
+  /**
+   * 工具 `_meta.ui` 归一化后的 MCP App 呈现（上游 v4 plugin-ui）：有它说明工具声明了
+   * `ui://` 资源，agent 把结果画成插件卡片。`visibility` 不含 "model" 的工具仍注册但不进
+   * provider 工具表（见 ToolEntry.metadata.providerVisible）。
+   */
+  ui?: McpToolUiDescriptor;
   /**
    * 该 tool 的结果**可信到足以据此改变界面**：来自 `type: "http"` 且声明
    * `auth.type = acode_official` 的 MCP server。

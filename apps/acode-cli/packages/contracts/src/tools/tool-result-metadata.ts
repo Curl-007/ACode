@@ -159,6 +159,9 @@ export const cuaToolResultDisplayPayloadSchema = z
  * 这里只 import union 成员，导出面经 `tools/index.ts` 的 `export *` 保持不变。
  */
 
+export { mcpToolDisplayUiPayloadSchema, type McpToolDisplayUiPayload } from "./mcp-display-ui.js";
+import { mcpToolDisplayUiPayloadSchema } from "./mcp-display-ui.js";
+
 export const mcpToolResultDisplayPayloadSchema = z
   .object({
     kind: z.literal("mcp_tool"),
@@ -174,6 +177,8 @@ export const mcpToolResultDisplayPayloadSchema = z
       .object({ code: z.enum(OFFICIAL_MCP_TOOL_ERROR_CODES) })
       .strict()
       .optional(),
+    /** MCP App 呈现；工具没声明 ui:// 资源时缺席。 */
+    ui: mcpToolDisplayUiPayloadSchema.optional(),
   })
   .strict();
 

@@ -287,6 +287,11 @@ export interface ToolCallBlockRenderContext {
   /** 定时任务工具卡片跳转到管理页；automationId 存在时直接打开详情。 */
   onOpenAutomationsMain?: (automationId?: string) => void;
   onLoadFullToolCallFields?: (toolId: string) => Promise<boolean | void> | boolean | void;
+  /**
+   * 当前会话 id：MCP App 卡片的沙箱页面按会话归属登记，缺席时插件卡片不渲染
+   * （普通 MCP 卡片照常）。与 workflowRun 不同，这里只透传给本行，不向子工具卡透传。
+   */
+  sessionId?: string | null;
 }
 
 export interface EditKindSource {

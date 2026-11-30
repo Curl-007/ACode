@@ -4426,6 +4426,8 @@ const jaJP: Record<string, string> = {
   "chat.toolCall.mcp.wrapLines": "行の折り返しを切り替え",
   "chat.toolCall.mcp.description": "説明",
   "chat.toolCall.mcp.parameters": "パラメーター",
+  "chat.toolCall.mcp.appLoading": "アプリを読み込み中…",
+  "chat.toolCall.mcp.appUnavailable": "このアプリは利用できません",
   "chat.toolCall.toolCall": "ツール呼び出し",
   "chat.toolCall.kind.read": "読み取り",
   "chat.toolCall.kind.search": "検索",

@@ -2014,6 +2014,7 @@ const ToolCallRowView = memo(function ToolCallRowView({
         <ToolCallBlock
           toolCallNode={toolCallNode}
           workspacePath={context.workspacePath}
+          sessionId={context.sessionId}
           theme={context.theme}
           codePreviewSettings={context.codePreviewSettings}
           showTodoToolCalls={context.messageStreamShowTodos === true}

@@ -484,6 +484,8 @@ export const V4_METHODS = {
   skillsReferenceCatalog: "v4/skills/referenceCatalog",
   // MCP server 状态列表（schema 在 mcp.ts；mode=status 只读，connect 收敛连接集）。
   mcpList: "v4/mcp/list",
+  // MCP App 卡片取 `ui://` 资源 HTML（上游 v4 plugin-ui；schema 在 mcp-resource.ts）。
+  mcpReadResource: "v4/mcp/readResource",
   // ── M2-5：plugins 管理面（16 法，workspace 级无会话；schema 在 plugins.ts，
   // spec m2-5-plugins.md）──list/overview/describe/validate/referenceCatalog/
   // resolveSuggestedReference 为读（后两个有 IO/官方目录刷新副作用，语义仍是查询）；

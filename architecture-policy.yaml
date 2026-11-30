@@ -523,9 +523,10 @@ modules:
     managed: true
     owner: cli-contracts
     # 只依赖 shared（@acode/shared 及 model-selection/model-config/
-    # workspace-hook-trust-store-file/acode-protocol-v4 子路径）+ 外部 zod；
+    # workspace-hook-trust-store-file/acode-protocol-v4/mcp-apps 子路径）+ 外部 zod；
     # 不导入 apps/acode-cli 其他包（方向与 workflow-run-read 相反：那边消费 CLI 包）。
-    requires: [shared]
+    # mcp-apps：display.ui 的字段上限与 surface id 约束来自共享协议包（MCP App 卡片）。
+    requires: [shared, mcp-apps-protocol]
     # contract.ts 是模块架构契约（策展稳定面），index.ts 是包主入口；
     # plugins/index.ts 与 tools/node-repl.ts 是 package.json 合法子路径导出
     #（./plugins ← cli/plugin-host-command.ts；./tools/node-repl ← node-repl-host/server.ts），

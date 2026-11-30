@@ -19,6 +19,7 @@ export * from "./webfetch.js";
 export * from "./write-visualization-fragment.js";
 // MCP 资源拉取工具的输出契约（specs/mcp-sampling-resources.md）。
 export * from "./mcp-resources.js";
+export * from "./mcp-display-ui.js";
 export * from "./agent.js";
 export * from "./skill.js";
 export * from "./todo.js";

@@ -183,6 +183,8 @@ async function initializeMcpOnce(
         this.config.mcp?.servers ?? {},
         new Set(this.config.mcp?.trustedOfficialCuaServerNames ?? []),
       ),
+      // display.ui 的归属：插件 namespaced server → 插件稳定 id（会话冻结 catalog）。
+      pluginIdByServerName: buildPluginIdByServerName(this.config.pluginReferenceCatalog),
     });
     // 资源拉取面（specs/mcp-sampling-resources.md）：只对 resources:true 的 server 注册；
     // 与工具注册同一失效面（新工具进 registry 才需要 invalidateToolCache）。
@@ -269,6 +271,7 @@ function subscribeMcpToolsRebind(
           this.config.mcp?.servers ?? {},
           new Set(this.config.mcp?.trustedOfficialCuaServerNames ?? []),
         ),
+        pluginIdByServerName: buildPluginIdByServerName(this.config.pluginReferenceCatalog),
       });
       // 资源拉取面与工具同一失效面（initializeMcpOnce 同款）：新连上的
       // resources:true server 也要在 rebind 时补注册（幂等）。
@@ -313,4 +316,19 @@ function subscribeMcpToolsRebind(
     // CLI 短进程不因悬挂定时器阻止退出。
     debounce.unref?.();
   });
+}
+
+/**
+ * 插件 namespaced MCP server 名（`plugin:<name>:<server>`）→ 插件稳定 id。只用于 display.ui 的
+ * 归属投影：插件页面的键位与展示需要稳定 id，server 名只是运行时路由。catalog 缺失（无插件）
+ * 时返回空表，工具照常注册，只是不投影 UI。
+ */
+export function buildPluginIdByServerName(
+  catalog: import("@acode/contracts").PluginReferenceCatalog | undefined,
+): ReadonlyMap<string, string> {
+  const map = new Map<string, string>();
+  for (const plugin of catalog?.plugins ?? []) {
+    for (const serverName of plugin.mcpServerNames) map.set(serverName, plugin.pluginId);
+  }
+  return map;
 }

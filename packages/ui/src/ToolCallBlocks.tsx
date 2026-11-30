@@ -91,6 +91,7 @@ function ToolCallBlockComponent({
   workflowRun,
   workflowDraft,
   onLoadFullToolCallFields,
+  sessionId,
   suppressSourceLabel = false,
   showTodoToolCalls = true,
   disableSummaryContentAnimation = false,
@@ -135,6 +136,8 @@ function ToolCallBlockComponent({
   /** 编译反馈的草稿位置（宿主按 toolCallId 从行窗口联接）；同 workflowRun，不向子工具卡透传。 */
   workflowDraft?: ToolCallBlockRenderContext["workflowDraft"];
   onLoadFullToolCallFields?: (toolId: string) => Promise<boolean | void> | boolean | void;
+  /** 当前会话 id：MCP App 卡片的沙箱页面按会话归属登记；缺席时插件卡片不渲染。 */
+  sessionId?: string | null;
   suppressSourceLabel?: boolean;
   showTodoToolCalls?: boolean;
   disableSummaryContentAnimation?: boolean;
@@ -323,6 +326,7 @@ function ToolCallBlockComponent({
       workflowRun,
       workflowDraft,
       onLoadFullToolCallFields,
+      sessionId,
     }),
     [
       isOfficeMode,
@@ -347,6 +351,7 @@ function ToolCallBlockComponent({
       onOpenWorkflowArtifact,
       onOpenFileLink,
       rawFileSummaries,
+      sessionId,
       showIcon,
       showTodoToolCalls,
       sourceLabel,

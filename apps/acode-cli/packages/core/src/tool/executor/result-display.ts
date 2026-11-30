@@ -37,6 +37,7 @@ import {
 // U11：node_repl_images 的构造器拆到独立叶子（specs/tool-media-attachment-ref.md §6）——
 // 那个分支要按 WeakMap 侧信道发 ref 形态，而本文件已贴住 max-lines。
 import { createNodeReplDisplay } from "./node-repl-display.js";
+import { createMcpToolDisplayUi, type McpDisplayUiInput } from "./mcp-display-ui.js";
 // 上限常量的单一真源迁到 tool-media-limits.ts（复用 shared 的 TOOL_MEDIA_* 常量）；
 // 这里 re-export 保持既有导入面不变（browser-turn-screenshot.ts 仍从本模块取这两个常量）。
 export { MAX_NODE_REPL_DISPLAY_IMAGE_BASE64_BYTES } from "./tool-media-limits.js";
@@ -47,14 +48,7 @@ const MAX_SEND_MESSAGE_DISPLAY_FIELD_BYTES = 4 * 1024;
 const MAX_TASK_STOP_DISPLAY_FIELD_BYTES = 16 * 1024;
 
 export function createMcpToolDisplay(
-  metadata:
-    | {
-        serverName: string;
-        toolName: string;
-        description?: string;
-        official?: boolean;
-      }
-    | undefined,
+  metadata: McpDisplayUiInput | undefined,
   output?: unknown,
 ): ToolResultDisplayPayload | undefined {
   if (!metadata) return undefined;
@@ -65,12 +59,15 @@ export function createMcpToolDisplay(
     ? boundMcpDisplayText(metadata.description, MCP_TOOL_DISPLAY_MAX_DESCRIPTION_CHARS)
     : undefined;
   const unavailable = metadata.official ? readOfficialMcpUnavailable(output) : undefined;
+  // MCP App 呈现：工具声明了 ui:// 资源才有；结果字段（structuredContent/_meta/content）在这里投影。
+  const ui = createMcpToolDisplayUi(metadata, output);
   return {
     kind: "mcp_tool",
     serverName,
     toolName,
     ...(description ? { description } : {}),
     ...(unavailable ? { unavailable } : {}),
+    ...(ui ? { ui } : {}),
   };
 }
 
@@ -101,12 +98,7 @@ export function createToolResultDisplay(
   output: unknown,
   options?: {
     officialCua?: boolean;
-    mcp?: {
-      serverName: string;
-      toolName: string;
-      description?: string;
-      official?: boolean;
-    };
+    mcp?: McpDisplayUiInput;
   },
 ): ToolResultDisplayPayload | undefined {
   if (toolName === "Bash") return createBashResultDisplay(output);

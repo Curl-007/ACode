@@ -22,6 +22,9 @@ import {
 import { ToolLayout } from "@/ToolCallBlocks/ToolLayout.js";
 import { ToolSnapshotFieldNotice } from "@/ToolCallBlocks/ToolSnapshotFieldNotice.js";
 import type { ToolCallBlockRenderContext } from "@/ToolCallBlocks/shared.js";
+import { readPluginUiPresentation } from "@/plugin-ui/domain/readPluginUiPresentation.js";
+import { useMcpAppCard } from "@/plugin-ui/adapters/useMcpAppCard.js";
+import { McpAppCard } from "@/plugin-ui/components/McpAppCard.js";
 
 interface McpToolPresentation {
   kind: "mcp_tool";
@@ -162,6 +165,17 @@ function formatMcpToolLabel(toolName: string, serverLabel: string): string {
 export function McpToolCallBlock(context: ToolCallBlockRenderContext) {
   const { intl } = useACodeIntl();
   const presentation = readMcpToolPresentation(context);
+  // MCP App 卡片（上游 v4 plugin-ui）：工具声明了 ui:// 资源时，结果下方画插件页面。
+  // 没有沙箱平台端口（Web）、没有会话或没有 Gen UI 服务时 hook 返回 null，回退普通卡片。
+  const appPresentation = readPluginUiPresentation(context.toolCallNode.toolCall.raw);
+  const appCard = useMcpAppCard({
+    presentation: appPresentation,
+    toolCallId: context.toolCallNode.toolCall.toolId,
+    sessionId: context.sessionId,
+    workspacePath: context.workspacePath,
+    toolInput: context.toolCallNode.toolCall.input,
+    toolOutput: context.toolCallNode.toolCall.output,
+  });
   const { toolCall } = context.toolCallNode;
   const serverLabel = presentation?.serverName
     ? formatMcpServerLabel(presentation.serverName)
@@ -313,6 +327,13 @@ export function McpToolCallBlock(context: ToolCallBlockRenderContext) {
               : undefined
           }
         />
+        {appCard && appPresentation ? (
+          <McpAppCard
+            snapshot={appCard.snapshot}
+            bind={appCard.bind}
+            prefersBorder={appPresentation.prefersBorder === true}
+          />
+        ) : null}
       </div>
     ),
     [
@@ -327,6 +348,8 @@ export function McpToolCallBlock(context: ToolCallBlockRenderContext) {
       presentation?.description,
       resultLabel,
       resultText,
+      appCard,
+      appPresentation,
       toolCall,
       visibleError,
       wrapLinesLabel,

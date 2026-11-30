@@ -3,7 +3,28 @@ import type {
   McpToolAnnotations,
   McpToolDescriptor,
 } from "@acode/contracts";
+import {
+  normalizeMcpToolUiMeta,
+  readMcpToolVisibility,
+  type McpToolUiDescriptor,
+} from "@acode/shared/mcp-apps";
 import { normalizeSchemaForMCP } from "../model/schema-normalize/index.js";
+
+/**
+ * 工具的 MCP App 呈现（上游 v4 plugin-ui）：`_meta.ui` 归一化；`visibility` 不含 "model" 的工具
+ * 只供插件页面回调，仍注册（复用元数据与 handler），但不进 provider 工具表。
+ */
+export interface NormalizedMcpToolUi {
+  ui: McpToolUiDescriptor;
+  providerVisible: boolean;
+}
+
+export function normalizeMcpToolUi(tool: unknown): NormalizedMcpToolUi | undefined {
+  const record = isRecord(tool) ? tool : {};
+  const ui = normalizeMcpToolUiMeta(record._meta);
+  if (!ui) return undefined;
+  return { ui, providerVisible: readMcpToolVisibility(record._meta).includes("model") };
+}
 
 export function normalizeMcpToolDescriptor(
   serverName: string,
@@ -13,6 +34,7 @@ export function normalizeMcpToolDescriptor(
 ): McpToolDescriptor {
   const record = isRecord(tool) ? tool : {};
   const toolName = typeof record.name === "string" ? record.name : "unknown";
+  const app = normalizeMcpToolUi(tool);
   return {
     serverName,
     toolName,
@@ -25,6 +47,7 @@ export function normalizeMcpToolDescriptor(
     // 只有 http 官方 MCP 的 tool error 标识才被信任——那种形态的响应来自已校验 origin 的
     // ACode 后端，插件伪造不了（判据与代价见 mcp.port.ts 的 official 字段说明）。
     ...(official ? { official: true } : {}),
+    ...(app ? { ui: app.ui } : {}),
   };
 }
 

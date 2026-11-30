@@ -136,6 +136,7 @@ import type {
   ACodeAgentUpdateSavedWorkflowMetaParams,
   ACodeAgentResolveSuggestedPluginReferenceParams,
   ACodeAgentPluginViewParams,
+  ACodeAgentMcpAppResourceParams,
   ACodeAgentUninstallPluginParams,
   ACodeAgentUpdatePluginParams,
   ACodeAgentRestoreBuiltinPluginParams,
@@ -240,6 +241,7 @@ import {
   v4SessionDataPurgeResultSchema,
   v4SessionReleaseUnderDirectoryResultSchema,
   v4McpListResultSchema,
+  v4McpReadResourceResultSchema,
   v4ProcessChildProcessesResultSchema,
   v4ProviderTestModelConnectivityResultSchema,
   v4ProviderUpdateAccountConfigResultSchema,
@@ -4610,6 +4612,22 @@ export function createACodeAgentService(
         });
         return await requestMcpList();
       }
+    },
+
+    async readMcpAppResource(params: ACodeAgentMcpAppResourceParams) {
+      // 会话级只读：资源 HTML 由 CLI 侧按本会话已配置的 server 读取并校验 mimeType/大小。
+      // 走会话自己的 client（getReadOnlyClient），不复用 mcp/list 的设置页进程。
+      const client = await getReadOnlyClient(params);
+      return client.request(
+        V4_METHODS.mcpReadResource,
+        {
+          workspace: buildWorkspaceRef(params),
+          sessionId: params.sessionId,
+          serverName: params.serverName,
+          uri: params.uri,
+        },
+        v4McpReadResourceResultSchema,
+      );
     },
 
     async listPlugins(params: ACodeAgentPluginViewParams) {

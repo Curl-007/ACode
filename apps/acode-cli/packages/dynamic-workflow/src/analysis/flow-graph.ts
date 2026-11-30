@@ -1,7 +1,9 @@
-import type { ScriptLoc } from "../compiler/compile.js";
 import type { JumpKind, OrderRegion } from "./causality-order.js";
 import type { AnalysisCore } from "./core.js";
 import { collectFlowPhases, quotientFlow } from "./flow-phase.js";
+// FlowPhase 的声明搬去 flow-phase.ts（那里是它的生产者与唯一读者）；公开面从这里原样出去。
+export type { FlowPhase } from "./flow-phase.js";
+import type { FlowPhase } from "./flow-phase.js";
 import { createStrandPark } from "./flow-strands.js";
 import { buildTree, type LeafNode, type RegionNode, type TreeNode } from "./flow-tree.js";
 
@@ -68,20 +70,6 @@ export interface FlowEdge {
   kind: FlowEdgeKind;
   /** The jump statement kind behind a `loop` / `exit` / `jump` / `join` edge, when any. */
   via?: FlowVia;
-}
-
-export interface FlowPhase {
-  id: string;
-  /** Absent for {@link UNPHASED_ID}. */
-  name?: string;
-  /** The first marker that minted the phase; absent for {@link UNPHASED_ID}. */
-  loc?: ScriptLoc;
-  /**
-   * Phases whose strands were still running when this one was entered: the union of
-   * {@link FlowNode.alongside} over the phase's mark nodes, in phase-table order, absent
-   * when empty. All-or-nothing with the rest of the phase vocabulary.
-   */
-  alongside?: string[];
 }
 
 /** Terminal node ids. `sink` is the causality graph's sink: the script completed normally. */

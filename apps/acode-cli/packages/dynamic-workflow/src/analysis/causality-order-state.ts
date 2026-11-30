@@ -103,6 +103,10 @@ export interface TraceState {
   currentPhase: string;
   /** The root `seq` region id; every other region descends from it. */
   readonly root: string;
+  /** 补全体（IIFE 箭头节点）→ 它这次补全的洞：走查内联时读它决定 fill 栈与阶段归属。 */
+  readonly fillByBody: ReadonlyMap<ts.Node, { holeId: string; stage?: string }>;
+  /** 当前所在的补全体链（最近一层在末）：体内铸出的阶段记 `fill`。 */
+  readonly fillStack: string[];
   /** The node visitor, bound to this state so every module can recurse without a cycle. */
   readonly walk: (node: ts.Node, chain: readonly string[]) => void;
 }
@@ -203,6 +207,13 @@ export function createTraceState(
     currentPhase: UNPHASED_ID,
     eachCallbackFns,
     events: [],
+    fillByBody: new Map(
+      table.holeFills.map((fill) => [
+        fill.body,
+        { holeId: fill.holeId, ...(fill.stage === undefined ? {} : { stage: fill.stage }) },
+      ]),
+    ),
+    fillStack: [],
     fnStack: [],
     frames: [{ region: root, settled: new Set<string>() }],
     issued: new Set<string>(),
@@ -284,6 +295,7 @@ export function phaseIdOf(state: TraceState, marker: PhaseMarkerSite): string | 
   if (existing !== undefined) return existing;
   const id = `phase#${state.phases.length + 1}`;
   state.phaseIdByName.set(name, id);
-  state.phases.push({ id, loc: marker.loc, name });
+  const fill = state.fillStack[state.fillStack.length - 1];
+  state.phases.push({ id, loc: marker.loc, name, ...(fill === undefined ? {} : { fill }) });
   return id;
 }

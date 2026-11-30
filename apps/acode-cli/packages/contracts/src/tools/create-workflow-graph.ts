@@ -23,6 +23,7 @@ export const CREATE_WORKFLOW_GRAPH_MAX_HANDOFFS = 256;
 export const CREATE_WORKFLOW_GRAPH_MAX_HANDOFF_TYPES = 8;
 export const CREATE_WORKFLOW_GRAPH_MAX_PHASES = 32;
 export const CREATE_WORKFLOW_GRAPH_MAX_PHASE_EDGES = 128;
+export const CREATE_WORKFLOW_GRAPH_MAX_HOLES = 32;
 export const CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS = 64;
 export const CREATE_WORKFLOW_GRAPH_MAX_NAME_CHARS = 128;
 
@@ -169,10 +170,36 @@ export const CreateWorkflowPhaseSchema = z
       .min(1)
       .max(CREATE_WORKFLOW_GRAPH_MAX_PHASES)
       .optional(),
+    /**
+     * 写这个阶段的标记落在某次**补全体**里时，那次补全的洞 id（`hole#N`，最近一层）。
+     * 时间线据此把相邻的同名 fill 阶段并成一条补全区域（specs/workflow-holes.md「补全溯源」）。
+     */
+    fill: z.string().min(1).max(CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS).optional(),
   })
   .strict();
 
 export type CreateWorkflowPhase = z.infer<typeof CreateWorkflowPhaseSchema>;
+
+// 洞的展示事实（挖洞-填充）：开放与已补全各一条。**不是 step**——ACode 的洞没有 journal
+// 节点行（「等待不是工作量」），所以它不进 `steps`，只随图带这张表供时间线插站。
+export const CreateWorkflowHoleSchema = z
+  .object({
+    /** 站点 id（`hole#N`）。 */
+    siteId: z.string().min(1).max(CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS),
+    /** stage 字面量（洞站的名字）。 */
+    name: z.string().min(1).max(CREATE_WORKFLOW_GRAPH_MAX_NAME_CHARS),
+    line: z.number().int().positive().optional(),
+    column: z.number().int().positive().optional(),
+    /** 开放的洞以脚本收尾（顶层 `return await hole(...)`）：时间线留 40px 尾巴。 */
+    tail: z.literal(true).optional(),
+    /** 包着它的已补全洞（最近一层）；顶层洞没有。 */
+    fill: z.string().min(1).max(CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS).optional(),
+    /** 已经补上了函数体（splice 标记）。 */
+    filled: z.literal(true).optional(),
+  })
+  .strict();
+
+export type CreateWorkflowHole = z.infer<typeof CreateWorkflowHoleSchema>;
 
 // 名字沿用历史（它曾只装因果图）。三层：step 层是站点（运行状态的键，不再画）；参与者层
 // 是每阶段的卡与交接（因果事实按卡取商）；阶段层是控制流事实（控制流图的阶段商）。层间的桥
@@ -195,6 +222,8 @@ export const CreateWorkflowCausalityGraphSchema = z
       .array(CreateWorkflowEdgeSchema)
       .max(CREATE_WORKFLOW_GRAPH_MAX_PHASE_EDGES)
       .optional(),
+    /** 洞的展示事实；零洞时缺席（与 `sink` 同一条「缺席而非空表」惯例）。 */
+    holes: z.array(CreateWorkflowHoleSchema).max(CREATE_WORKFLOW_GRAPH_MAX_HOLES).optional(),
     /**
      * 控制流可以在其后正常完成的阶段（控制流图阶段商里指向 sink 终端的边的源），阶段表序。
      * 阶段视图的「阶段 → 返回物」箭头读它，让那张画面上的每条箭头都是控制流。组内可为空

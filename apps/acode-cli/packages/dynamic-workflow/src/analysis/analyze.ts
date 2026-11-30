@@ -1,6 +1,6 @@
 import { collectDiagnostics, createWorkflowProgram } from "../compiler/compile.js";
 import type { CompileDiagnostic } from "../compiler/compile.js";
-import { collectSites } from "./sites.js";
+import { collectSites, declaredHolesOf, type DeclaredHole } from "./sites.js";
 import { collectFacadeMisuse } from "./facade-misuse.js";
 import { collectWorldRunCommands } from "./world-run.js";
 import { collectArtifactDeclarations, type DeclaredArtifact } from "./artifacts.js";
@@ -49,6 +49,11 @@ export interface AnalyzeResult {
    * 与图不同，它在诊断非空时**照常给出**（它是从站点表直接读的事实，不依赖解释）。
    */
   declaredArtifacts: DeclaredArtifact[];
+  /**
+   * 洞的展示事实（开放 + 已补全，按脚本序）。与 `declaredArtifacts` 同一条纪律：
+   * 诊断非空时照常给出空数组（缺省而不是缺席）；因果图在场时这份表才被显示载荷消费。
+   */
+  holes: DeclaredHole[];
 }
 
 /**
@@ -67,11 +72,13 @@ export function analyzeWorkflowScript(scriptText: string): AnalyzeResult {
   const diagnostics = collectDiagnostics(workflow.program);
   // 编译不过 / facade 逃逸时连站点表都不可信，产物清单只能是空的（缺省而不是缺席：读者
   // 拿到的永远是一个数组，不必在每个消费点分辨"没有产物"与"没能分析"）。
-  if (diagnostics.length > 0) return { declaredArtifacts: [], diagnostics, ok: false };
+  if (diagnostics.length > 0)
+    return { declaredArtifacts: [], diagnostics, holes: [], ok: false };
 
   const table = collectSites(workflow);
   const misuse = collectFacadeMisuse(workflow, table);
-  if (misuse.length > 0) return { declaredArtifacts: [], diagnostics: misuse, ok: false };
+  if (misuse.length > 0)
+    return { declaredArtifacts: [], diagnostics: misuse, holes: [], ok: false };
 
   // world.run 的字面量 cmd 检查与 misuse 同席：一个运行期才成形的命令没有可展示的授权
   // 对象（确认窗展示的命令集在编译期闭合），所以它和「facade 调用必须有站点」一样是
@@ -98,14 +105,22 @@ export function analyzeWorkflowScript(scriptText: string): AnalyzeResult {
   // 编译期诊断会让它自己的形状在语料里变得不可表达。
   const withholding = authoring.filter((d) => d.code !== FANOUT_ACTOR_NAME_CODE);
   if (withholding.length > 0) {
-    return { declaredArtifacts: artifacts.declaredArtifacts, diagnostics: authoring, ok: false };
+    return {
+      declaredArtifacts: artifacts.declaredArtifacts,
+      diagnostics: authoring,
+      holes: [],
+      ok: false,
+    };
   }
 
   // One interpretation feeds everything: the core carries the taint facts AND the
   // temporal trace, and both graphs project off it without touching the AST again.
   const core = interpret(workflow, table);
   const graph = projectSiteGraph(core);
-  const causality = projectCausalityGraph(core, graph);
+  const holes = declaredHolesOf(table);
+  const projected = projectCausalityGraph(core, graph);
+  // 洞不是 step：图上单独带一张展示表（零洞时保持缺席，既有快照逐字节不动）。
+  const causality = holes.length === 0 ? projected : { ...projected, holes };
   return {
     causality,
     core,
@@ -114,6 +129,7 @@ export function analyzeWorkflowScript(scriptText: string): AnalyzeResult {
     flow: projectControlFlow(core),
     graph,
     handoff: projectHandoffGraph(core, causality, graph),
+    holes,
     ok: authoring.length === 0,
   };
 }

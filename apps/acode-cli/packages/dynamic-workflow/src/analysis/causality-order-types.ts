@@ -74,6 +74,11 @@ export interface PhaseInfo {
   name: string;
   /** The first marker that minted this phase; later same-name markers do not move it. */
   loc: ScriptLoc;
+  /**
+   * 写这个阶段的标记落在某次**补全体**里时，那次补全的洞 id（最近一层）。顶层阶段没有。
+   * 时间线据此把相邻的同名 fill 阶段并成一条补全区域（specs/workflow-holes.md「补全溯源」）。
+   */
+  fill?: string;
 }
 
 /** A step's request was sent (the facade call expression was evaluated). */

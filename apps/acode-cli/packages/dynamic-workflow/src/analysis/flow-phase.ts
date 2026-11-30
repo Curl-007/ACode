@@ -1,6 +1,24 @@
 import { UNPHASED_ID } from "./constants.js";
 import type { OrderTrace } from "./causality-order.js";
-import { FLOW_ABORT, FLOW_ENTRY, FLOW_SINK, type FlowEdge, type FlowNode, type FlowPhase } from "./flow-graph.js";
+import { FLOW_ABORT, FLOW_ENTRY, FLOW_SINK, type FlowEdge, type FlowNode } from "./flow-graph.js";
+import type { ScriptLoc } from "../compiler/compile.js";
+
+/** 阶段词汇表的一项；从 flow-graph.ts 搬来（这个文件是它的唯一生产与消费者）。 */
+export interface FlowPhase {
+  id: string;
+  /** Absent for {@link UNPHASED_ID}. */
+  name?: string;
+  /** The first marker that minted the phase; absent for {@link UNPHASED_ID}. */
+  loc?: ScriptLoc;
+  /**
+   * Phases whose strands were still running when this one was entered: the union of
+   * {@link FlowNode.alongside} over the phase's mark nodes, in phase-table order, absent
+   * when empty. All-or-nothing with the rest of the phase vocabulary.
+   */
+  alongside?: string[];
+  /** 该阶段的标记落在某次补全体里时，那次补全的洞 id（specs/workflow-holes.md「补全溯源」）。 */
+  fill?: string;
+}
 
 /**
  * The phase quotient of the control-flow graph — the control-flow counterpart of
@@ -33,7 +51,13 @@ export function collectFlowPhases(trace: OrderTrace, nodes: readonly FlowNode[])
   if (present.has(UNPHASED_ID)) out.push({ id: UNPHASED_ID, ...alongsideOf(UNPHASED_ID) });
   for (const phase of trace.phases) {
     if (present.has(phase.id)) {
-      out.push({ id: phase.id, loc: phase.loc, name: phase.name, ...alongsideOf(phase.id) });
+      out.push({
+        id: phase.id,
+        loc: phase.loc,
+        name: phase.name,
+        ...(phase.fill === undefined ? {} : { fill: phase.fill }),
+        ...alongsideOf(phase.id),
+      });
     }
   }
   return out;

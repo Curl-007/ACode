@@ -13,6 +13,15 @@ import {
   type WorkflowProgram,
 } from "../compiler/compile.js";
 import type { NamePattern } from "./types.js";
+import { fillKeyOf } from "../hole/fill-marker.js";
+import {
+  fillMarkerOfBody,
+  isFunctionLike,
+  isImmediatelyInvoked,
+  isTailHole,
+  type HoleFillSite,
+  type HoleSite,
+} from "./hole-sites.js";
 import { callbackSemanticsOf, isGlobalLibValue, type CallbackSemantics } from "./callbacks.js";
 import {
   actorName,
@@ -32,6 +41,9 @@ import {
 // （resolveSymbol / isFacadeDeclared）搬到 sites-labels.ts；后两者原本就从这里导出，故原样
 // 再导出，既有的 `from "./sites.js"` 引用一个不改。站点类型留在本文件（五个模块按此路径导入）。
 export { isFacadeDeclared, resolveSymbol } from "./sites-labels.js";
+// 洞的类型与函数形态判定搬去 hole-sites.ts；公开面仍从这里原样出去（既有引用不改）。
+export { declaredHolesOf, isFunctionLike } from "./hole-sites.js";
+export type { DeclaredHole, HoleFillSite, HoleSite } from "./hole-sites.js";
 
 /**
  * The site table: the raw substrate the taint pass builds on. One walk over the
@@ -171,39 +183,6 @@ export interface PhaseMarkerSite {
   nameExpr: ts.Expression | undefined;
 }
 
-/**
- * A `hole<T>(stage, prompt)` call site（挖洞-填充）。与 {@link ReportSite} 同一族：**sited but
- * drawn in neither graph**——洞是「脚本的形状在这里停住」，不是别人能等的一步工作；它要 id
- * 是因为停靠需要 journal 键（`hole-reached` 事件按 `hole#N` × 首达 ordinal 定位，
- * FillWorkflowHole 按它 splice）。它的实参**不是 taint sink**：stage/prompt 是给作者看的
- * 展示文本，不流向任何站点。
- *
- * `hole#N` 是自己的 per-kind 计数器，所以既有 `ask#N` / `actor#N` / `report#N` /
- * `artifact#N` / `world-read#N` id 逐字节不动（site-id stability 规则）。与 report 一样
- * 消耗全局 `order` 发现序。
- *
- * `funcDepth` 记收集时的函数嵌套深度（0 = 顶层）：fan-out 回调内的 hole 由诊断趟
- * （analysis/holes.ts，9005）按它拒绝——回调体逐元素并发执行，一个等作者来填的洞会把
- * 整个 fan-out 挂在没人能解锁的停靠上。
- */
-export interface HoleSite {
-  id: string;
-  order: number;
-  loc: ScriptLoc;
-  /** `hole(stage, prompt)` 调用。 */
-  call: ts.CallExpression;
-  /** stage 字面量——只有无洞字符串字面量才读得出；缺席留给诊断趟按 stageExpr 定位拒绝。 */
-  stage?: string;
-  /** stage 实参原样保留（缺席时 undefined），供诊断定位到出问题的表达式上。 */
-  stageExpr: ts.Expression | undefined;
-  /** prompt 字面量；同 stage 规则。 */
-  prompt?: string;
-  /** prompt 实参原样保留。 */
-  promptExpr: ts.Expression | undefined;
-  /** 收集时的函数嵌套深度（顶层 0）；诊断趟据它拒绝 fan-out 回调内的洞。 */
-  funcDepth: number;
-}
-
 export interface WorldReadSite {
   id: string;
   order: number;
@@ -284,6 +263,8 @@ export interface SiteTable {
   reports: ReportSite[];
   /** `hole<T>(...)` sites — sited but drawn in neither graph (see {@link HoleSite}). */
   holes: HoleSite[];
+  /** 已补全的洞（IIFE 体首行标记），按脚本序。 */
+  holeFills: HoleFillSite[];
   /** `artifact.*(...)` sites — sited but drawn in neither graph (see {@link ArtifactSite}). */
   artifacts: ArtifactSite[];
   /** `phase("…")` markers — collected but NOT sited (see {@link PhaseMarkerSite}). */
@@ -303,6 +284,7 @@ export function collectSites(workflow: WorkflowProgram): SiteTable {
     actors: [],
     artifacts: [],
     asks: [],
+    holeFills: [],
     holes: [],
     iterations: [],
     joins: [],
@@ -322,7 +304,7 @@ export function collectSites(workflow: WorkflowProgram): SiteTable {
 
   const locOf = (node: ts.Node): ScriptLoc => toScriptLoc(node.getStart(scriptFile));
 
-  const classify = (node: ts.Node, funcDepth: number): void => {
+  const classify = (node: ts.Node, funcDepth: number, fill: string | undefined): void => {
     if (ts.isReturnStatement(node)) {
       if (funcDepth === 0) {
         table.topLevelReturns.push({ expression: node.expression, loc: locOf(node) });
@@ -471,6 +453,8 @@ export function collectSites(workflow: WorkflowProgram): SiteTable {
         funcDepth,
         id: `hole#${holeCounter.next()}`,
         loc: locOf(node),
+        ...(fill === undefined ? {} : { fill }),
+        ...(isTailHole(node, funcDepth) ? { tail: true as const } : {}),
         ...(prompt === undefined ? {} : { prompt }),
         promptExpr,
         ...(stage === undefined ? {} : { stage }),
@@ -494,33 +478,29 @@ export function collectSites(workflow: WorkflowProgram): SiteTable {
     }
   };
 
-  const walk = (node: ts.Node, funcDepth: number): void => {
-    classify(node, funcDepth);
+  const walk = (node: ts.Node, funcDepth: number, fill: string | undefined): void => {
+    classify(node, funcDepth, fill);
+    const marker = fillMarkerOfBody(node);
+    // 路径键由**语法上下文**（外层 fill）拼，而不是信标记里的 fill：标记只给站点 id 与
+    // 展示名；嵌套关系以走查看到的补全体为准。
+    const fillKey = marker === undefined ? undefined : fillKeyOf(marker.marker.hole, fill);
+    if (marker !== undefined && fillKey !== undefined) {
+      table.holeFills.push({
+        holeId: fillKey,
+        ...(marker.marker.stage === undefined ? {} : { stage: marker.marker.stage }),
+        body: marker.body,
+        loc: locOf(marker.body),
+        ...(fill === undefined ? {} : { fill }),
+      });
+    }
     const childDepth = funcDepth + (isFunctionLike(node) && !isImmediatelyInvoked(node) ? 1 : 0);
-    ts.forEachChild(node, (child) => walk(child, childDepth));
+    // 补全体内的站点与嵌套洞都记到这次补全名下（最近一层）；标记本身不是站点。
+    const childFill = fillKey ?? fill;
+    ts.forEachChild(node, (child) => walk(child, childDepth, childFill));
   };
-  for (const statement of body.statements) walk(statement, 0);
+  for (const statement of body.statements) walk(statement, 0, undefined);
 
   return table;
-}
-
-/**
- * 一个函数体是否**就地立即调用**（`(async () => { … })()` 的 IIFE 形态）。
- * IIFE 对 funcDepth **透明**：它不是回调（没人稍后按元素调它），而是外层语句的就地延伸——
- * 挖洞-填充的 splice 正是把洞调用换成这样一个 IIFE，fill 语句里允许再留 tail hole（嵌套
- * 生长，specs/workflow-holes.md），把 IIFE 算作嵌套函数会让每一次嵌套生长都被 9005 误杀。
- * `xs.map(async (x) => …)` 的箭头是**实参**（调用发生在 map 内部），不在本判定之列。
- */
-function isImmediatelyInvoked(node: ts.Node): boolean {
-  const parent = node.parent;
-  if (parent === undefined || !ts.isParenthesizedExpression(parent)) return false;
-  const grandparent = parent.parent;
-  return (
-    grandparent !== undefined &&
-    ts.isCallExpression(grandparent) &&
-    grandparent.expression === parent &&
-    grandparent.arguments.length === 0
-  );
 }
 
 /**
@@ -539,17 +519,4 @@ export function findWorkflowBody(scriptFile: ts.SourceFile): ts.Block {
     }
   }
   throw new Error(`workflow wrapper function ${WORKFLOW_FUNCTION_NAME} not found`);
-}
-
-/** True iff the node introduces its own function scope (a body that runs only when called). */
-export function isFunctionLike(node: ts.Node): boolean {
-  return (
-    ts.isFunctionDeclaration(node) ||
-    ts.isFunctionExpression(node) ||
-    ts.isArrowFunction(node) ||
-    ts.isMethodDeclaration(node) ||
-    ts.isGetAccessorDeclaration(node) ||
-    ts.isSetAccessorDeclaration(node) ||
-    ts.isConstructorDeclaration(node)
-  );
 }

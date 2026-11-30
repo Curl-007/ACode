@@ -108,6 +108,21 @@ export interface Phase {
   id: string;
   name?: string;
   loc?: SiteLoc;
+  /** 写这个阶段的标记落在某次补全体里时，那次补全的洞 id（specs/workflow-holes.md「补全溯源」）。 */
+  fill?: string;
+}
+
+/**
+ * 洞的展示事实（开放与已补全），随图上带：时间线要用它把洞站插进阶段序列。
+ * 刻意不进 `steps` / `phases` 的商图——ACode 的洞不是 step（没有 journal 节点行）。
+ */
+export interface HoleDecl {
+  id: string;
+  name: string;
+  loc?: SiteLoc;
+  tail?: true;
+  fill?: string;
+  filled?: true;
 }
 
 export interface CausalityGraph {
@@ -126,6 +141,8 @@ export interface CausalityGraph {
   phases?: Phase[];
   /** The quotient of `edges` by the phase partition. Never carries `exact`. */
   phaseEdges?: OrderEdge[];
+  /** 洞的展示事实；零洞时缺席（与 `sink` 同一条「缺席而非空表」惯例）。 */
+  holes?: HoleDecl[];
 }
 
 /** 投影内部的有序事实（去重、回边定型、归约的输入）；不在包的公开面上。 */

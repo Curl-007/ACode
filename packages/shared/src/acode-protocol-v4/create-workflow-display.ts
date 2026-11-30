@@ -116,12 +116,37 @@ const toolCallCreateWorkflowCausalityGraphSchema = z
             // 为空时缺席。是节点事实而不是边——控制没有从那里转移过来，所以不进 phaseEdges。
             // 时间轴据此把相邻阶段折成一条分叉的「带」，侧栏迷你轨道画成双线段。
             alongside: z.array(z.string().min(1).max(64)).min(1).max(32).optional(),
+            /** 写这个阶段的标记落在某次补全体里时，那次补全的洞 id（specs/workflow-holes.md「补全溯源」）。 */
+            fill: z.string().min(1).max(64).optional(),
           })
           .strict(),
       )
       .max(32)
       .optional(),
     phaseEdges: z.array(workflowEdgeSchema).max(128).optional(),
+    /**
+     * 洞的展示事实（开放与已补全）：洞不是 step（没有 journal 节点行），只随图带这张表，
+     * 时间线据此把洞站插进阶段序列。零洞时缺席（`sink` 同一条惯例）。
+     */
+    holes: z
+      .array(
+        z
+          .object({
+            siteId: z.string().min(1).max(64),
+            name: z.string().min(1).max(128),
+            line: z.number().int().positive().optional(),
+            column: z.number().int().positive().optional(),
+            /** 开放的洞以脚本收尾：时间线留 40px 尾巴。 */
+            tail: z.literal(true).optional(),
+            /** 包着它的已补全洞（最近一层）。 */
+            fill: z.string().min(1).max(64).optional(),
+            /** 已经补上了函数体（splice 标记）。 */
+            filled: z.literal(true).optional(),
+          })
+          .strict(),
+      )
+      .max(32)
+      .optional(),
     // 控制流可在其后正常完成的阶段（阶段视图的「阶段 → 返回物」箭头）；组内可为空数组。
     exits: z.array(z.string().min(1).max(64)).max(32).optional(),
     sink: z.array(z.string().min(1).max(64)).max(64).optional(),

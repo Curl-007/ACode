@@ -56,6 +56,9 @@ const { FILL_WORKFLOW_HOLE_TOOL_NAME } = await import(
 const { reduceWorkflowRunsState } = await import(
   "../../../packages/shared/src/acode-protocol-v4/workflow-runs-reducer.ts"
 );
+const { boundGraphOfAnalysis } = await import(
+  "../packages/core/src/tool/handlers/workflow-analysis-display.ts"
+);
 
 // ————————————————————————————————————————————————————————————————
 // 语料
@@ -307,6 +310,76 @@ test("WH-S5: 循环内洞 splice 后 IIFE 位于原洞位（fill 后每轮直接
   const analysis = analyzeWorkflowScript(spliced.scriptText);
   assert.equal(analysis.ok, true, JSON.stringify(analysis.diagnostics));
   assert.equal(collectSites(createWorkflowProgram(spliced.scriptText)).holes.length, 0);
+});
+
+// ————————————————————————————————————————————————————————————————
+// V 组：补全溯源（specs/workflow-holes.md「补全溯源」）
+// ————————————————————————————————————————————————————————————————
+
+test("WH-V1: splice 在 IIFE 体首行留溯源标记，采集出 holeFills（名字取 stage 字面量）", () => {
+  const spliced = spliceWorkflowHole(SEED_TAIL, "hole#1", 'return "filled";');
+  assert.equal(spliced.ok, true);
+  assert.match(spliced.scriptText, /acode-fill:/);
+  const table = collectSites(createWorkflowProgram(spliced.scriptText));
+  assert.equal(table.holeFills.length, 1);
+  assert.equal(table.holeFills[0].holeId, "hole#1");
+  assert.equal(table.holeFills[0].stage, "第1步：决定导览结构");
+});
+
+test("WH-V2: 分析输出把已补全的洞记进 holes（filled），并挂到因果图上", () => {
+  const spliced = spliceWorkflowHole(SEED_TAIL, "hole#1", 'return "filled";');
+  const analysis = analyzeWorkflowScript(spliced.scriptText);
+  assert.equal(analysis.ok, true, JSON.stringify(analysis.diagnostics));
+  assert.deepEqual(
+    analysis.holes.map((hole) => ({ filled: hole.filled, id: hole.id, name: hole.name })),
+    [{ filled: true, id: "hole#1", name: "第1步：决定导览结构" }],
+  );
+  assert.equal(analysis.causality?.holes?.[0]?.id, "hole#1");
+});
+
+test("WH-V3: 补全体里的 phase 标记带 fill（控制流阶段表同一条归属）", () => {
+  const fill = ['phase("补全后的整理");', 'return "ok";'].join("\n");
+  const spliced = spliceWorkflowHole(SEED_TAIL, "hole#1", fill);
+  const analysis = analyzeWorkflowScript(spliced.scriptText);
+  assert.equal(analysis.ok, true, JSON.stringify(analysis.diagnostics));
+  const filled = (analysis.flow?.phases ?? []).find((phase) => phase.name === "补全后的整理");
+  assert.equal(filled?.fill, "hole#1");
+});
+
+test("WH-V4: 显示载荷带 holes 与 phases[].fill（引用完整性）", () => {
+  const fill = ['phase("补全后的整理");', 'return "ok";'].join("\n");
+  const spliced = spliceWorkflowHole(SEED_TAIL, "hole#1", fill);
+  const graph = boundGraphOfAnalysis(analyzeWorkflowScript(spliced.scriptText));
+  assert.ok(graph);
+  assert.equal(graph.holes?.[0]?.siteId, "hole#1");
+  assert.equal(graph.holes?.[0]?.filled, true);
+  const filledPhase = (graph.phases ?? []).find((phase) => phase.name === "补全后的整理");
+  assert.equal(filledPhase?.fill, "hole#1");
+});
+
+test("WH-V5: 开放尾洞带 tail；嵌套 fill 里的新洞记 fill 路径键且共用外层 stage", () => {
+  const open = collectSites(createWorkflowProgram(SEED_TAIL));
+  assert.equal(open.holes[0].tail, true);
+
+  const nested = 'return await hole<string>("第2步：审读", "初稿已就绪");';
+  const spliced = spliceWorkflowHole(SEED_TAIL, "hole#1", nested);
+  assert.equal(spliced.ok, true);
+  const inner = collectSites(createWorkflowProgram(spliced.scriptText));
+  assert.equal(inner.holeFills.length, 1);
+  assert.equal(inner.holeFills[0].holeId, "hole#1");
+  assert.equal(inner.holes.length, 1);
+  assert.equal(inner.holes[0].fill, "hole#1");
+  assert.equal(inner.holes[0].tail, true);
+
+  // 再补一次内层洞：路径键变成 hole#1>hole#1，与外层不再撞号。
+  const second = spliceWorkflowHole(spliced.scriptText, "hole#1", 'return "done";');
+  assert.equal(second.ok, true);
+  const nestedTable = collectSites(createWorkflowProgram(second.scriptText));
+  assert.deepEqual(
+    nestedTable.holeFills.map((fill) => fill.holeId),
+    ["hole#1", "hole#1>hole#1"],
+  );
+  assert.equal(nestedTable.holeFills[1].fill, "hole#1");
 });
 
 // ————————————————————————————————————————————————————————————————

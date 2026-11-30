@@ -15,6 +15,7 @@
 import {
   CREATE_WORKFLOW_GRAPH_MAX_HANDOFF_TYPES,
   CREATE_WORKFLOW_GRAPH_MAX_HANDOFFS,
+  CREATE_WORKFLOW_GRAPH_MAX_HOLES,
   CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS,
   CREATE_WORKFLOW_GRAPH_MAX_LANES,
   CREATE_WORKFLOW_GRAPH_MAX_NAME_CHARS,
@@ -25,6 +26,7 @@ import {
   type CreateWorkflowCausalityGraph,
   type CreateWorkflowEdge,
   type CreateWorkflowHandoff,
+  type CreateWorkflowHole,
   type CreateWorkflowLane,
   type CreateWorkflowNamePattern,
   type CreateWorkflowParticipant,
@@ -123,6 +125,31 @@ export function boundCausalityGraph(
     .slice(0, CREATE_WORKFLOW_GRAPH_MAX_STEPS)
     .map((id) => boundGraphText(id, CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS));
 
+  // 5. Holes: 洞不是 step（没有 journal 节点行），单独一张展示表，按脚本序截尾。
+  //    引用完整性同阶段：`fill` 指向被裁掉的洞时丢掉该字段（UI 的补全头找不到会退化成
+  //    「没有头的一片区域」）。
+  const boundHoles: CreateWorkflowHole[] = (graph.holes ?? [])
+    .slice(0, CREATE_WORKFLOW_GRAPH_MAX_HOLES)
+    .map((hole) => {
+      const siteId = boundGraphText(hole.id, CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS);
+      const name = boundGraphText(hole.name, CREATE_WORKFLOW_GRAPH_MAX_NAME_CHARS);
+      return {
+        siteId,
+        // 空名违反契约的 min(1)；stage 是字面量，空串按洞 id 兜底（与 ask label 同姿态）。
+        name: name.length > 0 ? name : siteId,
+        ...(hole.loc === undefined ? {} : { line: hole.loc.line, column: hole.loc.column }),
+        ...(hole.tail === true ? { tail: true as const } : {}),
+        ...(hole.filled === true ? { filled: true as const } : {}),
+      };
+    });
+  truncated = truncated || boundHoles.length < (graph.holes?.length ?? 0);
+  const holeIds = new Set(boundHoles.map((hole) => hole.siteId));
+  const holeFills = (graph.holes ?? []).slice(0, boundHoles.length).map((hole) => hole.fill);
+  for (const [index, fill] of holeFills.entries()) {
+    if (fill === undefined || !holeIds.has(fill)) continue;
+    boundHoles[index] = { ...(boundHoles[index] as CreateWorkflowHole), fill };
+  }
+
   // 4. Phases: the vocabulary is all-or-nothing and comes from the
   //    CONTROL-FLOW projection — every phase some occurrence carries, member steps or not
   //    (a marker-only phase is a position control passes through, so it must show). Edges
@@ -174,11 +201,16 @@ export function boundCausalityGraph(
       alongsideSeen.add(id);
       alongside.push(boundGraphText(id, CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS));
     }
+    const fill = phase.fill;
     return {
       id: boundGraphText(phase.id, CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS),
       ...(name === undefined ? {} : { name }),
       ...(phase.loc === undefined ? {} : { line: phase.loc.line, column: phase.loc.column }),
       ...(alongside.length === 0 ? {} : { alongside }),
+      // 补全归属只在洞表里有点名的洞时保留（同一条引用完整性规则）。
+      ...(fill === undefined || !holeIds.has(fill)
+        ? {}
+        : { fill: boundGraphText(fill, CREATE_WORKFLOW_GRAPH_MAX_ID_CHARS) }),
     };
   });
   const exits = (declaredPhases ?? [])
@@ -241,6 +273,7 @@ export function boundCausalityGraph(
     participants: boundParticipants,
     handoffs,
     ...(emitPhases ? { phases: boundPhases, phaseEdges, exits } : {}),
+    ...(boundHoles.length > 0 ? { holes: boundHoles } : {}),
     ...(sink.length > 0 ? { sink } : {}),
     ...(truncated ? { truncated: true } : {}),
   };

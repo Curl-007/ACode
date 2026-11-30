@@ -128,7 +128,7 @@ export function applyAt(
     if (decl !== undefined) callees.push(decl);
   }
   if (callees.length === 1) {
-    inlineBody(state, callees[0] as ScriptFunction, chain, node);
+    inlineCallee(state, callees[0] as ScriptFunction, chain, node);
   } else if (callees.length > 1) {
     const choice = openRegion(state, "choice", innermost(state, chain), {
       entered: true,
@@ -137,7 +137,7 @@ export function applyAt(
     });
     for (const fn of callees) {
       const arm = openRegion(state, "branch", choice, { entered: false, loc: locOf(state, fn) });
-      inlineBody(state, fn, [...chain, choice, arm], node);
+      inlineCallee(state, fn, [...chain, choice, arm], node);
     }
   }
 
@@ -251,4 +251,44 @@ function inlineBody(
   else sccLoopByDecl.set(decl, outerSccLoop);
   fnStack.pop();
   if (record !== undefined) closeStrand(state, record);
+}
+
+/**
+ * 内联一个被调函数；补全体（spliceWorkflowHole 留下、站点表带标记的 IIFE）另外做两件事，
+ * 与上游 `walkHole` 的已补全分支同构（specs/workflow-holes.md「补全溯源」）：
+ *
+ *  - 铸出洞自己的阶段（id = 洞站点 id、名字 = stage）：体内首个 `phase()` 标记之前的
+ *    step 属于它，时间线上这就是补全的「头」；
+ *  - 把洞 id 压进 fill 栈并切换当前阶段：体内铸出的阶段带 `fill`，相邻阶段因此并成一片
+ *    补全区域。出栈与阶段恢复在 `finally` —— 内联过程抛错也不污染外层走查。
+ */
+function inlineCallee(
+  state: TraceState,
+  fn: ScriptFunction,
+  chain: readonly string[],
+  node: ts.Node,
+): void {
+  const fill = state.fillByBody.get(fn);
+  if (fill === undefined) {
+    inlineBody(state, fn, chain, node);
+    return;
+  }
+  const outerFill = state.fillStack[state.fillStack.length - 1];
+  if (!state.phases.some((phase) => phase.id === fill.holeId)) {
+    state.phases.push({
+      id: fill.holeId,
+      loc: locOf(state, node),
+      name: fill.stage ?? fill.holeId,
+      ...(outerFill === undefined ? {} : { fill: outerFill }),
+    });
+  }
+  const outerPhase = state.currentPhase;
+  state.currentPhase = fill.holeId;
+  state.fillStack.push(fill.holeId);
+  try {
+    inlineBody(state, fn, chain, node);
+  } finally {
+    state.fillStack.pop();
+    state.currentPhase = outerPhase;
+  }
 }

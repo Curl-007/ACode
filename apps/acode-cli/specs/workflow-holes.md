@@ -43,7 +43,8 @@ run 沿 amend/supersede 链继续。子代理返回**值**，hole 返回**代码
      splice 用 AST 节点身份定位 hole 调用的精确源区间，fill 语句以**自身上下文**重打印
      （TypeScript printer 按节点位置从源文件取字面量，跨源文件嵌入节点会打印错位文本，
      实测定论），完整表达式换完整表达式，产物全量重编译；不用字符串拼接；
-     语句里允许再留 tail hole（嵌套生长）；
+     语句里允许再留 tail hole（嵌套生长）。IIFE 体首行是一条**仅供分析的溯源标记**
+     （下节），运行期是无副作用的字符串表达式语句；
   3. 重编译：诊断 → 拒绝（`hole_still_waiting`，不 splice，报 fill 文件路径）；
      与上次被拒字节相同 → `fill_unchanged`；
   4. 确认窗：**必须重算**（splice 后脚本是新可执行代码；新 world.run 命令集必须
@@ -66,6 +67,36 @@ run 沿 amend/supersede 链继续。子代理返回**值**，hole 返回**代码
 - 停靠超时/撤销：run 停止（stop/失败）时撤下 pendingHoles（同
   `withdrawSessionEscalations` 先例）；resume 已停 run 后洞重新询问——重新询问即
   再发一条 `hole-reached`，等待窗据此**重新打开**（哪怕前面那条 `run-settled` 曾把它关掉）。
+
+## 补全溯源（2026-11-30，时间线可视化前置）
+
+目标：让「洞停在哪个站、补全占哪片区域」在图载荷里可读，而不改执行语义与站点 id。
+
+- **标记语句**：splice 后的 IIFE 体首行是
+  `"acode-fill:" + JSON.stringify({ hole, fill?, stage })`（`hole` = 原站点 id `hole#N`，
+  `fill` = 外层补全的路径键，`stage` = 该洞的 stage 字面量）。它是普通字符串表达式语句，
+  运行期无副作用；内容由 splice 纯函数确定性生成。
+- **身份是路径键**：`hole#N` 是逐脚本计数器，splice 一代之后外层洞与新一代的内层洞可能
+  撞号；补全的身份因此是 `fill 链 + 自己的站点 id`（`hole#1>hole#2`）。路径键由走查的
+  语法上下文拼出，不信任标记里的 `fill` 字段（它只作校验与排障）。开放洞在单份脚本内
+  唯一，仍用 `hole#N`。
+- **采集**（`analysis/sites.ts`）：直接在 IIFE 体首行识别该标记，得到
+  `SiteTable.holeFills: { holeId, stage, body, loc }[]`；标记行本身不是站点。
+  嵌套：走查带 fill 栈，外层补全体内的洞与内层补全标记都记 `fill`（最近一层洞的路径键）。
+  **站点 id 不变**（`hole#N/ask#K` 前缀方案不采用）：运行实例键与既有 journal 不必迁移，
+  可视化只需要「哪个阶段属于哪次补全」，不需要每步 id 带前缀。
+- **走查**（`causality-order*.ts`）：内联补全体 IIFE 时把洞 id 压入 fill 栈；
+  体内 `phase("…")` 铸出的 `PhaseInfo` 记 `fill`；出栈恢复。开放洞不开新阶段，
+  也不作为 step（ACode 的洞没有 journal 节点行，「等待不是工作量」）。
+- **分析输出 / 显示载荷**（additive optional，`.strict()` 允许）：
+  - `AnalyzeResult.holes`：开放的（`table.holes`：id/stage/loc/tail）与已补全的
+    （`table.holeFills`：holeId/stage/loc/fill）合并表；
+  - 因果图 payload：`holes[]`（`{ siteId, name, line, column, tail?, fill?, filled? }`）
+    与 `phases[].fill`。洞在时间线上的**站位由 UI 按 loc 与相邻阶段合成**——
+    ACode 不在分析器里把洞铸成阶段（那会要求重写阶段商图与 CFG 的 mark 边），
+    这是相对上游的显式差异，见 UI spec。
+- 不在本节的改动：`workflow-holes.test.mjs` 的 S 组断言随 splice 文本更新；
+  运行期与 child 协议不变。
 
 ## 语义钉死（循环与多次到达）
 

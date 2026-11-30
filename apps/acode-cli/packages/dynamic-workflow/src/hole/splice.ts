@@ -28,6 +28,7 @@ import {
   type CompileDiagnostic,
 } from "../compiler/compile.js";
 import { collectSites } from "../analysis/sites.js";
+import { formatFillMarker } from "./fill-marker.js";
 
 /** splice 的结构化失败原因。三者对调用方是三个不同的下一步（改 fill / 换 hole_ref / 修脚本）。 */
 export type HoleSpliceFailureReason =
@@ -95,10 +96,17 @@ export function spliceWorkflowHole(scriptText: string, siteId: string, fill: str
 
   // 区间替换：洞调用（`hole<T>("stage","prompt")`，含类型实参）整体换成带括号的 IIFE，
   // 外层的 `await` / `return await` 原样保留（9005 诊断已保证洞一定在这样的语句位上）。
+  // IIFE 体首行是溯源标记（specs/workflow-holes.md「补全溯源」）：运行期无副作用，
+  // 分析器据此把这段代码记到这次补全名下。
   const wrapped = workflow.scriptFile.text;
   const start = hole.call.getStart(workflow.scriptFile);
   const end = hole.call.end;
-  const replacement = `(async () => {\n${fillPrinted}\n})()`;
+  const marker = formatFillMarker({
+    hole: siteId,
+    ...(hole.fill === undefined ? {} : { fill: hole.fill }),
+    ...(hole.stage === undefined ? {} : { stage: hole.stage }),
+  });
+  const replacement = `(async () => {\n${marker};\n${fillPrinted}\n})()`;
   const splicedWrapped = `${wrapped.slice(0, start)}${replacement}${wrapped.slice(end)}`;
   return { ok: true, scriptText: splicedWrapped.slice(SCRIPT_PRELUDE.length, splicedWrapped.length - SCRIPT_EPILOGUE.length) };
 }

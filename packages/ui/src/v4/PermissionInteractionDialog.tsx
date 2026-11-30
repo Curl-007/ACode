@@ -52,7 +52,7 @@ export function PermissionInteractionDialog({
   setPermissionResponse: (state: PermissionResponseState | null) => void;
   resolveInteraction: (
     interactionId: string,
-    answer: { optionId?: string; freeText?: string },
+    answer: { optionId?: string; freeText?: string; content?: Record<string, unknown> },
   ) => Promise<{ accepted: boolean; committedMode?: "guarded" | "yolo" }>;
 }) {
   const { intl } = useACodeIntl();
@@ -86,7 +86,12 @@ export function PermissionInteractionDialog({
             : intl.formatMessage({ id: "chat.permission.responseFailed" })
           : undefined
       }
-      onRespond={(_requestId, option: ACodePermissionOption, feedback?: string) => {
+      onRespond={(
+        _requestId,
+        option: ACodePermissionOption,
+        feedback?: string,
+        content?: Record<string, unknown>,
+      ) => {
         if (permissionResponseFlight.current === pending.interactionId) return;
         const interactionId = pending.interactionId;
         permissionResponseFlight.current = interactionId;
@@ -99,6 +104,8 @@ export function PermissionInteractionDialog({
         void resolveInteraction(interactionId, {
           optionId: option.optionId,
           ...(feedback ? { freeText: feedback } : {}),
+          // 确认窗里改的 run 设置（spec workflow-confirmation-settings.md）：只随放行回来。
+          ...(content ? { content } : {}),
         }).then((outcome) => {
           if (permissionResponseFlight.current !== interactionId) return;
           permissionResponseFlight.current = null;

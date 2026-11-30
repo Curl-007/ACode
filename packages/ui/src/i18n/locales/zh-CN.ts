@@ -5994,6 +5994,8 @@ const zhCN: Record<string, string> = {
   // 所以这一行也是用户自己提的条件。只说子代理——主代理无论如何都留在会话模型上。
   // `{model}` 是解析过的模型名（必要时带思考强度），不是规范串；规范串在这一行的 tooltip 里。
   "chat.permission.workflow.subagentModel": "子代理运行在 {model}",
+  "chat.permission.workflow.settings.title": "本次运行的设置",
+  "chat.permission.workflow.settings.reset": "恢复原值",
   // ── 可复用工作流──
   // saved 来源徽标（运行确认窗）：只说明脚本来自哪个文件、带了什么实参。
   // 它不表达任何信任——保存不产生信任，已保存的工作流照样过完整的运行确认。

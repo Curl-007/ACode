@@ -1418,5 +1418,14 @@
     "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
     "importRevision": null,
     "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the CLI half of docs/dynamic-workflow/launch.md 'Adjusting the settings in the window': apps/zcode-cli/packages/contracts/src/tools/workflow-settings.ts and packages/core/src/tool/handlers/workflow-settings-adjustment.ts become apps/acode-cli/packages/contracts/src/tools/workflow-settings.ts and packages/core/src/tool/handlers/workflow-settings-adjustment.ts, plus the ToolEntry.applyInputAdjustments hook (executor applies it in executor/permission-approved-input.ts after an allow/modify decision) and the v4 answer content -> PermissionBrokerResult.adjustments mapping in bootstrap. CreateWorkflow/AmendWorkflow backfill adjustable_settings in resolveInput and apply subagent_model/max_concurrency from the confirmation window before the handler runs. ACode deviations (spec apps/acode-cli/specs/workflow-confirmation-settings.md): concurrency_ceiling carries this machine's ceiling instead of upstream's default concurrency; no model_bindings; the adjusted bound is clamped with clampWorkflowMaxConcurrency so the window keeps showing the value that will take effect."
+  },
+  {
+    "id": "ZCode workflow confirmation-window settings (UI)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the confirmation-window settings half of ui/src/components/workflow-timeline/: workflowAskSettings.ts and useWorkflowSettingsModelChoices.ts (extracted from WorkflowRunSettingsPopover so the popover and the confirmation window share one model list, one trigger label and one change rule), plus the draft/content state ownership of WorkflowAskSettingsLines.tsx / WorkflowAskSettingsParts.tsx (draft in the block, content reported to PermissionDialog, Allow carries `content`, an unavailable model blocks Allow) into packages/ui/src/components/workflow-timeline/: workflowAskSettings.ts, WorkflowAskSettingsSection.tsx, useWorkflowSettingsModelChoices.ts, and the wiring in WorkflowPermissionBlock / PermissionDialog / PermissionInteractionDialog. ACode deviations (spec packages/ui/specs/workflow-confirmation-settings.md): two existing controlled fields inside a titled section instead of value-in-sentence inline controls; the stepper's upper bound is the CLI's hard concurrency ceiling (upstream carries default parallelism); no model_bindings lead sentence; no per-line was/reset tail (one reset button)."
   }
 ]

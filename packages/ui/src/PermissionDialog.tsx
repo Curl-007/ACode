@@ -61,6 +61,7 @@ import { SkillToolCallBlock } from "@/ToolCallBlocks/renderers/skill.js";
 import { resolveToolCallIdentity } from "@/lib/toolIdentity.js";
 import { InteractionRequestOriginBadge } from "@/InteractionRequestOriginBadge.js";
 import { WorkflowPermissionBlock } from "@/WorkflowPermissionBlock.js";
+import type { WorkflowAskSettingsContent } from "@/components/workflow-timeline/workflowAskSettings.js";
 import { SaveWorkflowPermissionBlock } from "@/SaveWorkflowPermissionBlock.js";
 import { ScriptWorkflowPermissionBlock } from "@/ScriptWorkflowPermissionBlock.js";
 import { isRunWorkflowToolCall, isSaveWorkflowToolCall } from "@/lib/workflowToolNames.js";
@@ -489,7 +490,13 @@ export function PermissionDialog({
   committedMode?: "guarded" | "yolo";
   /** choose = 可选切 guarded/yolo；fullAccessOnly = guarded 单次确认只可切 yolo。 */
   modeSwitch?: "choose" | "fullAccessOnly";
-  onRespond: (requestId: string, option: ACodePermissionOption, feedback?: string) => void;
+  onRespond: (
+    requestId: string,
+    option: ACodePermissionOption,
+    feedback?: string,
+    /** 确认窗里改的设置（只随放行回来；spec apps/acode-cli/specs/workflow-confirmation-settings.md）。 */
+    content?: Record<string, unknown>,
+  ) => void;
   workspacePath: string;
   provider?: ACodeProvider;
 }) {
@@ -497,6 +504,17 @@ export function PermissionDialog({
   // 「允许并切换」目标模式（上游 v4 A6b）：普通审批默认 guarded（更安全的自主档）；
   // user-once（已在 guarded）固定切 yolo。切 yolo 经完全访问风险确认弹窗。
   const [pickedMode, setPickedMode] = useState<"guarded" | "yolo">("guarded");
+  // 确认窗可调的 run 设置（CreateWorkflow / AmendWorkflow 回填了 adjustable_settings 时才有块）：
+  // 内容由块自己维护，这里只收最新值，Allow 时放进应答的 content。
+  const [workflowSettingsContent, setWorkflowSettingsContent] = useState<
+    WorkflowAskSettingsContent | undefined
+  >(undefined);
+  const [workflowSettingsBlocked, setWorkflowSettingsBlocked] = useState(false);
+  // 连续 permission 复用同一实例（v4 按 interactionId 重挂，旧路径不保证）：换请求即清掉旧草稿。
+  useEffect(() => {
+    setWorkflowSettingsContent(undefined);
+    setWorkflowSettingsBlocked(false);
+  }, [request.requestId]);
   const canPickMode =
     !committedMode &&
     modeSwitch === "choose" &&
@@ -641,16 +659,32 @@ export function PermissionDialog({
       // 模型收不到 workflow_refine_feedback 的升级递送。
       const trimmedFeedback =
         !refineOption && selectedKind.startsWith("reject") ? feedback.trim() : "";
+      // 窗里选的模型已不在本机清单：放行只会让 agent 在落设置时失败。等用户换一个（同弹层 Apply）。
+      const allowOption = selectedKind.startsWith("allow");
+      if (allowOption && workflowSettingsBlocked) return;
+      // 设置只随放行回来：拒绝/Refine 什么都没启动，改设置没有意义
+      // （spec apps/acode-cli/specs/workflow-confirmation-settings.md）。
+      const content = allowOption ? workflowSettingsContent : undefined;
       // 「允许并切换」（上游 v4 A6b）：目标 guarded 时换 optionId，broker 按 grant 路由；
       // 切 yolo 经完全访问风险确认。
       const switchMode = option.optionId === PERMISSION_FULL_ACCESS_OPTION_ID;
       if (switchMode && targetMode === "guarded")
         option = { ...option, optionId: PERMISSION_GUARDED_OPTION_ID };
       confirmMode(switchMode ? targetMode : "unchanged", () => {
-        onRespond(request.requestId, option, trimmedFeedback || undefined);
+        onRespond(request.requestId, option, trimmedFeedback || undefined, content);
       });
     },
-    [confirmMode, feedback, onRespond, refineOption, request.requestId, responding, targetMode],
+    [
+      confirmMode,
+      feedback,
+      onRespond,
+      refineOption,
+      request.requestId,
+      responding,
+      targetMode,
+      workflowSettingsBlocked,
+      workflowSettingsContent,
+    ],
   );
 
   const submitFeedback = useCallback(() => {
@@ -820,7 +854,12 @@ export function PermissionDialog({
             ) : shouldUseWorkflowBlock ? (
               // CLI 侧的 reason 是给协议诊断用的（"createWorkflow.runConfirmation: ..."），
               // 这里刻意不渲染 displayReason：块内的本地化标题才是给用户看的那句问句。
-              <WorkflowPermissionBlock request={request} workspacePath={workspacePath} />
+              <WorkflowPermissionBlock
+                request={request}
+                workspacePath={workspacePath}
+                onSettingsChange={setWorkflowSettingsContent}
+                onSettingsBlockedChange={setWorkflowSettingsBlocked}
+              />
             ) : shouldUseSaveWorkflowBlock ? (
               // 同上：保存 gate 的问句（保存 / 覆盖两句）由块自己给出，不复用协议 reason。
               <SaveWorkflowPermissionBlock request={request} />
@@ -875,10 +914,12 @@ export function PermissionDialog({
                   (preferOptionName && !knownNameLabel) || !descriptionMessageId
                     ? null
                     : intl.formatMessage({ id: descriptionMessageId });
+                const displayKind = getPermissionOptionDisplayKind(option.kind);
                 const ruleScopes =
-                  getPermissionOptionDisplayKind(option.kind) === "allowAlways"
-                    ? readPermissionRuleScopes(option)
-                    : [];
+                  displayKind === "allowAlways" ? readPermissionRuleScopes(option) : [];
+                // 窗里选的模型不可用：放行项置灰（拒绝/Refine 不受影响）。
+                const settingsBlocked =
+                  workflowSettingsBlocked && displayKind.startsWith("allow");
 
                 // 「允许并切换」行（上游 v4 A6b）：提交按钮 + 可选目标模式菜单。
                 const switchRow =
@@ -899,7 +940,8 @@ export function PermissionDialog({
                     data-testid={switchRow ? "permission-allow-switch" : undefined}
                     // exact rule 按产品语义不展示后，E2E 不能再靠可见规则文本猜 option；
                     // 暴露规范化语义供无障碍自动化稳定选择，不泄露原始命令内容。
-                    data-permission-option-kind={getPermissionOptionDisplayKind(option.kind)}
+                    data-permission-option-kind={displayKind}
+                    disabled={settingsBlocked}
                     ref={(node) => {
                       optionRefs.current[index] = node;
                     }}
@@ -922,6 +964,7 @@ export function PermissionDialog({
                         ? "inline-flex items-center gap-1 text-left text-ui-base font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-xl"
                         : "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left outline-none transition-colors focus-visible:bg-selected",
                       !switchRow && (isSelected ? "bg-selected" : "hover:bg-hover"),
+                      settingsBlocked && "cursor-not-allowed opacity-50",
                     )}
                   >
                     {switchRow ? (

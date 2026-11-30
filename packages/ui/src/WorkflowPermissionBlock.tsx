@@ -15,6 +15,7 @@ import { WorkflowTimeline } from "@/components/workflow-timeline/WorkflowTimelin
 import {
   formatWorkflowArgValue,
   isWorkflowAmendPredecessorLive,
+  readWorkflowAdjustableSettings,
   readWorkflowAmendPredecessor,
   readWorkflowAmendScriptInherited,
   readWorkflowAmendTarget,
@@ -25,6 +26,8 @@ import {
   readWorkflowSubagentModel,
   type WorkflowSavedSource,
 } from "@/ToolCallBlocks/renderers/createWorkflowInput.js";
+import type { WorkflowAskSettingsContent } from "@/components/workflow-timeline/workflowAskSettings.js";
+import { WorkflowAskSettingsSection } from "@/components/workflow-timeline/WorkflowAskSettingsSection.js";
 import {
   describeWorkflowSubagentModel,
   workflowSubagentModelText,
@@ -110,12 +113,18 @@ function WorkflowSavedSourceBadge({ saved }: { saved: WorkflowSavedSource }) {
  * 是决策关键内容且不可折叠，脚本是审计细节层。
  */
 export function WorkflowPermissionBlock({
+  onSettingsBlockedChange,
+  onSettingsChange,
   request,
   workspacePath,
 }: {
   request: ACodePermissionRequest;
   /** 会话模型清单的作用域（PermissionDialog 给）：只用来把 provider id 换成 provider 名。 */
   workspacePath?: string;
+  /** 用户在窗里改的设置 → Allow 应答的 content（PermissionDialog 收纳，应答时带上）。 */
+  onSettingsChange?: (content: WorkflowAskSettingsContent | undefined) => void;
+  /** 所选模型已不在本机清单里：Allow 要等用户换一个。 */
+  onSettingsBlockedChange?: (blocked: boolean) => void;
 }) {
   const { intl } = useACodeIntl();
 
@@ -139,6 +148,9 @@ export function WorkflowPermissionBlock({
   // 而且比它更该说出口——批准的是「让这些子代理跑在另一个模型上」。入参到这里已被 resolveInput
   // 解析成规范串，所以窗上这个 id 就是真会被用上的那个。主代理不受影响，文案因此只说子代理。
   const subagentModel = readWorkflowSubagentModel(request.raw);
+  // CLI 回填的「窗里可调的设置」（spec workflow-confirmation-settings.md）：块在场才画控件；
+  // 旧 agent 不写它，窗里照旧只读显示调用设过的值——agent 不会应用的改动，窗里就不该让用户改。
+  const adjustable = readWorkflowAdjustableSettings(request.raw);
   // 规范串只进 tooltip：屏幕上说模型名（必要时加思考强度），拼名规则与模型菜单同一条。
   const subagentModelProviderName = useWorkflowSubagentModelProviderName(workspacePath);
   const describedSubagentModel = useMemo(
@@ -233,41 +245,59 @@ export function WorkflowPermissionBlock({
         </div>
       )}
 
-      {/* 并发上限：模型只在用户开口要求时才写这个字段，所以它在场就是**用户自己提的条件**——
-          与 lineage 行同族的一句次要事实，紧随其后、排在来源徽标之前。缺席即不留位置。 */}
-      {maxConcurrency === undefined ? null : (
-        <p
-          className="min-w-0 text-ui-xs text-foreground-subtlest"
-          data-testid="workflow-permission-max-concurrency"
-        >
-          {intl.formatMessage(
-            { id: "chat.permission.workflow.maxConcurrency" },
-            { count: String(maxConcurrency) },
+      {/* 可调设置（CLI 回填了 adjustable_settings）：两项都变成控件，改过的值随 Allow 的 content
+          回来，agent 在 handler 之前落进这次调用。 */}
+      {adjustable === undefined ? (
+        <>
+          {/* 旧 agent：只有调用设过的字段、纯文本、不可调。并发上限只在用户开口要求时才写这个
+              字段，所以它在场就是**用户自己提的条件**；缺席即不留位置。 */}
+          {maxConcurrency === undefined ? null : (
+            <p
+              className="min-w-0 text-ui-xs text-foreground-subtlest"
+              data-testid="workflow-permission-max-concurrency"
+            >
+              {intl.formatMessage(
+                { id: "chat.permission.workflow.maxConcurrency" },
+                { count: String(maxConcurrency) },
+              )}
+            </p>
           )}
-        </p>
-      )}
 
-      {/* 子代理模型：与并发上限同族，紧跟其后——两行都是「用户给这次 run 定下的条件」，
-          而这一条更该说出口：批准的是让这些子代理跑在另一个模型上。主代理不受影响。 */}
-      {describedSubagentModel === undefined ? null : (
-        <p
-          className="min-w-0 text-ui-xs text-foreground-subtlest"
-          data-testid="workflow-permission-subagent-model"
-          title={workflowSubagentModelTooltip(
-            intl.formatMessage.bind(intl),
-            describedSubagentModel,
-          )}
-        >
-          {intl.formatMessage(
-            { id: "chat.permission.workflow.subagentModel" },
-            {
-              model: workflowSubagentModelText(
+          {/* 子代理模型与并发上限同族，而这一条更该说出口：批准的是让这些子代理跑在另一个
+              模型上。主代理不受影响。 */}
+          {describedSubagentModel === undefined ? null : (
+            <p
+              className="min-w-0 text-ui-xs text-foreground-subtlest"
+              data-testid="workflow-permission-subagent-model"
+              title={workflowSubagentModelTooltip(
                 intl.formatMessage.bind(intl),
                 describedSubagentModel,
-              ),
-            },
+              )}
+            >
+              {intl.formatMessage(
+                { id: "chat.permission.workflow.subagentModel" },
+                {
+                  model: workflowSubagentModelText(
+                    intl.formatMessage.bind(intl),
+                    describedSubagentModel,
+                  ),
+                },
+              )}
+            </p>
           )}
-        </p>
+        </>
+      ) : (
+        // key 按请求重挂：草稿与「起点」只在挂载时读一次入参。
+        <WorkflowAskSettingsSection
+          key={request.requestId}
+          adjustable={adjustable}
+          input={request.raw}
+          workspacePath={workspacePath ?? ""}
+          {...(onSettingsChange === undefined ? {} : { onContentChange: onSettingsChange })}
+          {...(onSettingsBlockedChange === undefined
+            ? {}
+            : { onBlockedChange: onSettingsBlockedChange })}
+        />
       )}
 
       {saved ? <WorkflowSavedSourceBadge saved={saved} /> : null}

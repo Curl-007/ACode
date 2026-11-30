@@ -305,6 +305,35 @@ export function readWorkflowSaved(input: unknown): WorkflowSavedSource | undefin
 }
 
 /**
+ * 确认窗可调的两项设置（CLI `resolveInput` 回填的 `adjustable_settings`，spec
+ * apps/acode-cli/specs/workflow-confirmation-settings.md）。块缺席 = 旧 agent：窗里照旧只读显示
+ * 调用设过的值，不提供控件——agent 不会应用的改动，窗里就不该让用户改。
+ *
+ * `concurrencyCeiling` 是本机并发天花板：步进器的上界，也是 resolveInput 钳制的那个数。
+ */
+export interface WorkflowAdjustableSettings {
+  /** 宿主有模型目录，窗里可以选子代理模型。false 时只让调上界。 */
+  subagentModel: boolean;
+  concurrencyCeiling?: number;
+}
+
+/** `adjustable_settings` 的读取：块存在且 `subagent_model` 是布尔值才算有效。 */
+export function readWorkflowAdjustableSettings(
+  input: unknown,
+): WorkflowAdjustableSettings | undefined {
+  if (!isPlainRecord(input)) return undefined;
+  const block = input.adjustable_settings;
+  if (!isPlainRecord(block) || typeof block.subagent_model !== "boolean") return undefined;
+  const ceiling = block.concurrency_ceiling;
+  return {
+    subagentModel: block.subagent_model,
+    ...(typeof ceiling === "number" && Number.isInteger(ceiling) && ceiling > 0
+      ? { concurrencyCeiling: ceiling }
+      : {}),
+  };
+}
+
+/**
  * 实参 / 默认值的展示形态：字符串原样（引号只会给中文实参添噪），其余走 JSON
  * ——声明的四种类型（string / number / boolean / json）由此都可读。
  */

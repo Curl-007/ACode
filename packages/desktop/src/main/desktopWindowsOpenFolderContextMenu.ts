@@ -5,7 +5,7 @@ import type { Locale } from "@acode/shared";
 const MENU_KEY_NAME = "ACode.OpenInACode";
 const DIRECTORY_MENU_KEY = `HKCU\\Software\\Classes\\Directory\\shell\\${MENU_KEY_NAME}`;
 const DRIVE_MENU_KEY = `HKCU\\Software\\Classes\\Drive\\shell\\${MENU_KEY_NAME}`;
-const MENU_LABELS: Record<Locale, string> = {
+const MENU_LABELS: Partial<Record<Locale, string>> = {
   "zh-CN": "在ACode中打开",
   "en-US": "Open in ACode",
 };
@@ -20,7 +20,7 @@ interface WindowsOpenFolderRegistryOperation {
 }
 
 function getWindowsOpenFolderMenuName(locale: Locale): string {
-  return MENU_LABELS[locale] ?? MENU_LABELS["en-US"];
+  return MENU_LABELS[locale] ?? MENU_LABELS["en-US"]!;
 }
 
 function quoteWindowsCommandArg(value: string): string {

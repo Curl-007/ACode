@@ -30,7 +30,7 @@ export type { WorkspacePurpose } from "./workspacePurpose.js";
 // 桌面端 AppSettings 持久化形状与 onboarding 职业闭集（protocol.ts 400 行闸拆分产物）。
 export type { DesktopWindowSizeSettings } from "./desktopAppSettings.js";
 export type { AppSettingsOccupation } from "./appSettingsOccupation.js";
-export { DEFAULT_LOCALE } from "./protocol.js";
+export { DEFAULT_LOCALE, SUPPORTED_LOCALES, isLocale } from "./protocol.js";
 export { ACODE_VERSION, ACODE_COMMIT, ACODE_BUILD_TIME } from "./version.js";
 export type { HelloMessage, HelloAckMessage } from "./handshake.js";
 export type { ACodeEnv, ACodeProductFlavor } from "./env.js";

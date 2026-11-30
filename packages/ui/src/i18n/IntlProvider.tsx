@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import type { Locale, LocalePreference } from "@acode/shared";
-import { DEFAULT_LOCALE } from "@acode/shared";
+import { DEFAULT_LOCALE, isLocale } from "@acode/shared";
 import type { BroadcastMessage, IBroadcastService, ISettingService } from "@acode/services";
 import {
   readNavigatorLanguage,
@@ -29,10 +29,6 @@ const STATE_LOCALE_CHANNEL = "state:locale";
 interface LocaleBroadcastPayload {
   preference: LocalePreference;
   resolvedLocale: Locale;
-}
-
-function isLocale(value: unknown): value is Locale {
-  return value === "zh-CN" || value === "en-US";
 }
 
 function isLocalePreference(value: unknown): value is LocalePreference {
@@ -156,7 +152,12 @@ export function ACodeIntlProvider({
       return DEFAULT_LOCALE;
     }
 
-    return language.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US";
+    const tag = language.toLowerCase();
+    if (tag.startsWith("zh")) return "zh-CN";
+    if (tag.startsWith("ja")) return "ja-JP";
+    if (tag.startsWith("ko")) return "ko-KR";
+    if (tag.startsWith("ru")) return "ru-RU";
+    return "en-US";
   }, []);
   const resolveSystemLocale = useCallback(async (): Promise<Locale> => {
     const resolvedLocale = await resolveHostSystemLocale?.();

@@ -44,5 +44,8 @@ export async function resolveWebCommunityUrl(
   locale: Locale,
   options: ResolveWebCommunityUrlOptions = {},
 ): Promise<string | undefined> {
-  return (await resolveWebHelpConfig(options)).community_urls?.[locale];
+  // 社区入口目前只有中英两份配置；其余语言读英文，不因一个缺失的 URL 把入口整块藏起来。
+  return (await resolveWebHelpConfig(options)).community_urls?.[
+    locale === "zh-CN" ? "zh-CN" : "en-US"
+  ];
 }

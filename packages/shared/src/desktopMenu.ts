@@ -59,7 +59,7 @@ export type DesktopMenuMessageId =
 
 type DesktopMenuLocaleMessages = Record<DesktopMenuMessageId, string>;
 
-export const desktopMenuMessages: Record<Locale, DesktopMenuLocaleMessages> = {
+export const desktopMenuMessages: Partial<Record<Locale, DesktopMenuLocaleMessages>> = {
   "zh-CN": {
     "titleBar.menu.file": "文件",
     "titleBar.menu.edit": "编辑",
@@ -169,7 +169,8 @@ export const desktopMenuMessages: Record<Locale, DesktopMenuLocaleMessages> = {
 };
 
 export function getDesktopMenuMessage(locale: Locale, id: DesktopMenuMessageId): string {
-  const messages = desktopMenuMessages[locale] ?? desktopMenuMessages[DEFAULT_LOCALE];
+  const messages =
+    desktopMenuMessages[locale] ?? desktopMenuMessages["en-US"] ?? desktopMenuMessages[DEFAULT_LOCALE]!;
   return messages[id];
 }
 

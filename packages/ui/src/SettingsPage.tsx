@@ -10,12 +10,11 @@ import type {
   AppSettings,
   IntegratedTerminalShellOption,
   IntegratedTerminalShellSelection,
-  Locale,
   UserInfo,
   ACodeInteractionBehavior,
   OfficialServiceKey,
 } from "@acode/shared";
-import { normalizeOfficialServiceSwitches } from "@acode/shared";
+import { isLocale, normalizeOfficialServiceSwitches } from "@acode/shared";
 import { TID_SETTINGS_BACK_BUTTON, TID_SETTINGS_PAGE } from "@acode/shared";
 import { Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
@@ -752,8 +751,8 @@ export function SettingsPage({
         setLocalePreference("system");
         return;
       }
-      if (value === "zh-CN" || value === "en-US") {
-        setLocalePreference(value as Locale);
+      if (isLocale(value)) {
+        setLocalePreference(value);
       }
     },
     [setLocalePreference],

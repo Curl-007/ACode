@@ -1427,5 +1427,14 @@
     "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
     "importRevision": null,
     "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the confirmation-window settings half of ui/src/components/workflow-timeline/: workflowAskSettings.ts and useWorkflowSettingsModelChoices.ts (extracted from WorkflowRunSettingsPopover so the popover and the confirmation window share one model list, one trigger label and one change rule), plus the draft/content state ownership of WorkflowAskSettingsLines.tsx / WorkflowAskSettingsParts.tsx (draft in the block, content reported to PermissionDialog, Allow carries `content`, an unavailable model blocks Allow) into packages/ui/src/components/workflow-timeline/: workflowAskSettings.ts, WorkflowAskSettingsSection.tsx, useWorkflowSettingsModelChoices.ts, and the wiring in WorkflowPermissionBlock / PermissionDialog / PermissionInteractionDialog. ACode deviations (spec packages/ui/specs/workflow-confirmation-settings.md): two existing controlled fields inside a titled section instead of value-in-sentence inline controls; the stepper's upper bound is the CLI's hard concurrency ceiling (upstream carries default parallelism); no model_bindings lead sentence; no per-line was/reset tail (one reset button)."
+  },
+  {
+    "id": "ZCode UI locale dictionaries (ja/ko/ru)",
+    "referenceRevision": "a4b4445141eb7d3b3e99eada9292775383bfc44e (v4.0.0)",
+    "source": "https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE",
+    "file": "third-party/upstream/fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49.txt",
+    "sha256": "fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49",
+    "importRevision": null,
+    "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the ja-JP, ko-KR and ru-RU dictionaries of packages/ui/src/i18n/locales into packages/ui/src/i18n/locales: for every ACode en-US key, the upstream translation is reused when the key exists and its {placeholder} set matches en-US exactly; otherwise the English text is kept. The brand name ZCode is rewritten to ACode in every reused value. ACode deviations (spec packages/ui/specs/multi-language.md): upstream-only keys are dropped, ~1.2k ACode-specific keys remain English until translated, and ICU plural expressions are not used because ACode's formatMessage only substitutes {name} tokens."
   }
 ]

@@ -3,6 +3,7 @@
 // 逐字迁移，行为零改动；Access 族与 Provider 主配置见同目录其余叶子。
 import { ConfigOverlay, type ConfigValidationIssue } from "../config-overlay.js";
 import type { z } from "zod";
+import type { Locale } from "@acode/shared";
 import type {
   providerTemplateNameMapDataSchema,
   providerTemplateDataSchema,
@@ -11,7 +12,7 @@ import type { ProviderTemplateId } from "./ids.js";
 import type { ProviderConfig } from "./provider-core-config.js";
 
 export type ProviderTemplateNameMap = Readonly<z.infer<typeof providerTemplateNameMapDataSchema>>;
-export type ProviderTemplateLocale = keyof ProviderTemplateNameMap;
+export type ProviderTemplateLocale = Locale;
 
 export type ProviderTemplateInput = Omit<ProviderTemplateObject, "config"> & {
   readonly config: ProviderConfig;

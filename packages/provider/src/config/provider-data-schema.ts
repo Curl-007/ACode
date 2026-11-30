@@ -120,6 +120,9 @@ export const providerTemplateNameMapDataSchema = z
   .object({
     "zh-CN": z.string().min(1).optional(),
     "en-US": z.string().min(1).optional(),
+    "ja-JP": z.string().min(1).optional(),
+    "ko-KR": z.string().min(1).optional(),
+    "ru-RU": z.string().min(1).optional(),
   })
   .strict();
 export const providerTemplateDataSchema = z

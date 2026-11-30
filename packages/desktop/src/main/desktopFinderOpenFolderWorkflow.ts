@@ -9,7 +9,7 @@ const WORKFLOW_BUNDLE_ID = "dev.acode.app.finder-open-workflow";
 // F6 修复（2026-10-04）："5"→"6"——脚本内发射协议由旧 zcode scheme 对齐到 acode://
 // （见下），版本号推进让已装机器经安装器的内容比对自动刷新到新脚本。
 const WORKFLOW_VERSION = "6";
-const SERVICES_MENU_LABELS: Record<Locale, string> = {
+const SERVICES_MENU_LABELS: Partial<Record<Locale, string>> = {
   "zh-CN": "在ACode中打开",
   "en-US": "Open in ACode",
 };
@@ -42,7 +42,7 @@ function escapeXml(value: string): string {
 }
 
 function getServicesMenuLabel(locale: Locale): string {
-  return SERVICES_MENU_LABELS[locale] ?? SERVICES_MENU_LABELS["en-US"];
+  return SERVICES_MENU_LABELS[locale] ?? SERVICES_MENU_LABELS["en-US"]!;
 }
 
 function buildInfoPlist(locale: Locale): string {

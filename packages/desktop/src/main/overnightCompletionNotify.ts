@@ -41,9 +41,11 @@ export interface OvernightCompletionSignal {
 /** Main 侧本地化文案键（outcome × morningReportReady）。native 通知文案归 Main，与 desktopMenu 同族。 */
 type OvernightNotifyMessageId = "completedReport" | "completedNoReport" | "failed" | "cancelled";
 
-const OVERNIGHT_NOTIFY_MESSAGES: Record<
-  Locale,
-  Record<OvernightNotifyMessageId, { title: string; body: string }>
+const OVERNIGHT_NOTIFY_MESSAGES: Partial<
+  Record<
+    Locale,
+    Record<OvernightNotifyMessageId, { title: string; body: string }>
+  >
 > = {
   "zh-CN": {
     completedReport: { title: "挂机任务已完成", body: "晨报已就绪，点击查看今日成果。" },
@@ -121,7 +123,10 @@ export function createOvernightCompletionNotifier(options: {
       }
 
       const locale = options.getLocale();
-      const messages = OVERNIGHT_NOTIFY_MESSAGES[locale] ?? OVERNIGHT_NOTIFY_MESSAGES["zh-CN"];
+      const messages =
+        OVERNIGHT_NOTIFY_MESSAGES[locale] ??
+        OVERNIGHT_NOTIFY_MESSAGES["en-US"] ??
+        OVERNIGHT_NOTIFY_MESSAGES["zh-CN"]!;
       const copy = messages[resolveMessageId(signal)];
 
       const outcome = presentTaskNotification({

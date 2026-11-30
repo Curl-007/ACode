@@ -324,6 +324,24 @@ export function GeneralSectionContent({
                 >
                   {intl.formatMessage({ id: "settings.locale.en-US" })}
                 </SelectItem>
+                <SelectItem
+                  value="ja-JP"
+                  data-testid={testId(TID_SETTINGS_LOCALE_SELECT_ITEM, "ja-JP")}
+                >
+                  {intl.formatMessage({ id: "settings.locale.ja-JP" })}
+                </SelectItem>
+                <SelectItem
+                  value="ko-KR"
+                  data-testid={testId(TID_SETTINGS_LOCALE_SELECT_ITEM, "ko-KR")}
+                >
+                  {intl.formatMessage({ id: "settings.locale.ko-KR" })}
+                </SelectItem>
+                <SelectItem
+                  value="ru-RU"
+                  data-testid={testId(TID_SETTINGS_LOCALE_SELECT_ITEM, "ru-RU")}
+                >
+                  {intl.formatMessage({ id: "settings.locale.ru-RU" })}
+                </SelectItem>
               </SelectContent>
             </Select>
           }

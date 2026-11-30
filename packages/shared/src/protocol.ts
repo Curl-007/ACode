@@ -78,8 +78,12 @@ export interface SystemInfo {
   platform: string;
 }
 
-/** 支持的语言 */
-export type Locale = "zh-CN" | "en-US";
+/** 支持的语言（顺序即设置页与侧栏语言菜单的展示顺序）。 */
+export const SUPPORTED_LOCALES = ["zh-CN", "en-US", "ja-JP", "ko-KR", "ru-RU"] as const;
+export type Locale = (typeof SUPPORTED_LOCALES)[number];
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+}
 
 /** 界面语言偏好；system 表示跟随当前运行端系统语言。 */
 export type LocalePreference = "system" | Locale;

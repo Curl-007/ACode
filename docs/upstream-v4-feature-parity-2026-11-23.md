@@ -293,6 +293,7 @@ core 638、desktop 528、shared 529）。新增测试 5 例：`imagePreviewEdito
 | 侧边面板全屏（首版：占满窗口 + 每 workspace 记忆） | 本批 | `packages/ui/specs/side-pane-full-view.md` / `sidePaneFullView.test.ts` 5 例。对话 tab 与浮动输入窗未做（需改壳层布局），见 spec §4 |
 | 工作流洞与补全可视化（脊线洞站 + 补全徽标） | `fec3a725`（溯源）+ 本批（UI） | `apps/acode-cli/specs/workflow-holes.md`「补全溯源」/ `workflow-holes.test.mjs` 新增 V 组 5 例；`packages/ui/specs/workflow-timeline-holes.md` / `workflowTimelineHoles.test.ts` 8 例。视觉收敛为洞站 + 徽标（无区域头/生长动画/虚线轨道），见 UI spec §4 |
 | 确认窗可调 run 设置（子代理模型 / 并发上界） | `60775537`（CLI）+ 本批（UI） | `apps/acode-cli/specs/workflow-confirmation-settings.md` / `workflow-confirmation-settings.test.mjs` 17 例；`packages/ui/specs/workflow-confirmation-settings.md` / `workflowAskSettings.test.ts` 7 例。上界用本机天花板（上游是默认并发），无 `model_bindings`，见 UI spec §4 |
+| 多语言 ja-JP / ko-KR / ru-RU | 本批 | `packages/ui/specs/multi-language.md` / `localeDictionaries.test.ts` 4 例。上游同名词典按键移植（占位符集一致才采用），约 1.2k 个 ACode 自有键暂用英文原文，见 spec §3 |
 
 ### 9.2 上游死代码（不补）
 
@@ -335,12 +336,12 @@ composer 用量状态栏（`v4/composer/usage-bar/` 16 文件）、对话状态�
   ~~欢迎页无可见窗控按钮~~、~~桌面端原生媒体控件不跟随应用主题~~、~~中文紧贴 URL 不可点~~、
   ~~归档管理页缺失~~、~~worktree 无用户可见的列表/清理~~、~~完成卡不能保存/重跑工作流~~、
   ~~工作流洞与补全在时间线上看不见~~、~~side-pane 不能全屏~~（首版：占满窗口）、
-  ~~确认窗里不能改 run 设置~~、多语言只有两语。
+  ~~确认窗里不能改 run 设置~~、~~多语言只有两语~~。
 - 其余差异是上游死代码、D 组红线，或本仓产品模型（远端 tab 形态、无营销面、无遥测）决定的不补项。
 - **已完成（2026-11-26/30）**：9.1 前十一项全部落地，见上方「已补」表（窗控/媒体、CJK URL、
   MCP 进度、归档管理、worktree 弹窗、悬停详情卡、模式图标、session fleet 工具卡、
   完成卡保存/重跑、洞与补全可视化、side-pane 全屏首版、确认窗可调 run 设置）。
-  剩余按成本从低到高：MCP App 卡片 / 插件 UI 宿主面 → 扩展日志面板等 → 多语言。三项已知的后续收口：
+  剩余按成本从低到高：MCP App 卡片 / 插件 UI 宿主面 → 扩展日志面板等。三项已知的后续收口：
   聊天区完成卡接「保存 / 再次运行」需要先把远端身份穿进 `ToolCallBlockRenderContext`
   （UI spec `workflow-run-save.md` §4.5）；洞可视化在聊天卡横向时间线上未接、且不画
   补全区域头与生长动画（UI spec `workflow-timeline-holes.md` §4）；side-pane 全屏没有

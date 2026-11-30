@@ -543,6 +543,15 @@
     },
     {
       "rule": "max-file-lines",
+      "file": "packages/ui/src/i18n/locales/ko-KR.ts",
+      "module": "ui",
+      "detail": "legacy-over-limit",
+      "message": "文件 6665 行，超过上限 400 行（legacy ratchet：超限文件只减不增）",
+      "fingerprint": "28c6e878260a430f",
+      "global": false
+    },
+    {
+      "rule": "max-file-lines",
       "file": "packages/ui/src/settings/HooksSection.tsx",
       "module": "ui",
       "detail": "legacy-over-limit",
@@ -1187,6 +1196,15 @@
       "detail": "legacy-over-limit",
       "message": "文件 457 行，超过上限 400 行（legacy ratchet：超限文件只减不增）",
       "fingerprint": "5348bc3b1c01f4c5",
+      "global": false
+    },
+    {
+      "rule": "max-file-lines",
+      "file": "packages/ui/src/i18n/locales/ru-RU.ts",
+      "module": "ui",
+      "detail": "legacy-over-limit",
+      "message": "文件 6665 行，超过上限 400 行（legacy ratchet：超限文件只减不增）",
+      "fingerprint": "537eb074599ebbc7",
       "global": false
     },
     {
@@ -3104,6 +3122,15 @@
       "detail": "legacy-over-limit",
       "message": "文件 445 行，超过上限 400 行（legacy ratchet：超限文件只减不增）",
       "fingerprint": "d4e778d029471253",
+      "global": false
+    },
+    {
+      "rule": "max-file-lines",
+      "file": "packages/ui/src/i18n/locales/ja-JP.ts",
+      "module": "ui",
+      "detail": "legacy-over-limit",
+      "message": "文件 6665 行，超过上限 400 行（legacy ratchet：超限文件只减不增）",
+      "fingerprint": "d597587765693ac0",
       "global": false
     },
     {

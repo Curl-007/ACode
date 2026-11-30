@@ -25,6 +25,9 @@ function startLocaleMessagesLoad(locale: Locale): LocaleMessagesResource {
   const loaders: Record<Locale, () => Promise<{ default: LocaleMessages }>> = {
     "zh-CN": () => import("./locales/zh-CN.js"),
     "en-US": () => import("./locales/en-US.js"),
+    "ja-JP": () => import("./locales/ja-JP.js"),
+    "ko-KR": () => import("./locales/ko-KR.js"),
+    "ru-RU": () => import("./locales/ru-RU.js"),
   };
   const resource: LocaleMessagesResource = {
     state: "pending",

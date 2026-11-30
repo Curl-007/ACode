@@ -37,8 +37,8 @@ export const appSettingsOccupationEnum = appSettingsOccupationSchema;
 
 const nonEmptyStringSchema = z.string().trim().min(1);
 
-export const localeSchema = z.enum(["zh-CN", "en-US"]);
-const localePreferenceSchema = z.enum(["system", "zh-CN", "en-US"]);
+export const localeSchema = z.enum(["zh-CN", "en-US", "ja-JP", "ko-KR", "ru-RU"]);
+const localePreferenceSchema = z.enum(["system", "zh-CN", "en-US", "ja-JP", "ko-KR", "ru-RU"]);
 const acodeInteractionBehaviorSchema = z.enum(["queue", "guide"]);
 // 动态工作流三档本地覆盖：缺席即「跟随 Host 决策链」，因此不给 default——
 // 写默认值会把某档冻结进用户配置，之后翻转缺省语义救不回来（同 officialServices 教训）。

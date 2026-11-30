@@ -3,11 +3,14 @@ import type { Locale } from "@acode/shared";
 import { TID_LOCALE_TOGGLE } from "@acode/shared";
 import { useACodeIntl } from "./IntlProvider.js";
 
-const LOCALE_CYCLE: Locale[] = ["zh-CN", "en-US"];
+const LOCALE_CYCLE: Locale[] = ["zh-CN", "en-US", "ja-JP", "ko-KR", "ru-RU"];
 
 const LOCALE_LABELS: Record<Locale, string> = {
   "zh-CN": "中",
   "en-US": "En",
+  "ja-JP": "日",
+  "ko-KR": "한",
+  "ru-RU": "Ру",
 };
 
 /**

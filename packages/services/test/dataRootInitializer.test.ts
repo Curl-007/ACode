@@ -123,8 +123,10 @@ test("unowned-adopt：存量 ACode 数据零改动接管（内容与 mtime 均�
     // 数据零改动：内容、mtime、v2 目录清单全部保持原样。
     assert.equal(readFileSync(settingsFile, "utf8"), '{"locale":"zh-CN"}');
     assert.equal(readFileSync(join(v2, "user-data.txt"), "utf8"), "precious");
-    assert.equal(statSync(settingsFile).mtimeMs, old.getTime());
-    assert.equal(statSync(join(v2, "user-data.txt")).mtimeMs, old.getTime());
+    // mtimeMs 取整后比较：Linux 文件系统保留纳秒精度，utimesSync(秒) 回读的 mtimeMs
+    // 带 .999 浮点尾数，严格相等在 CI Linux 假失败（WSL 全量实测）。
+    assert.equal(Math.round(statSync(settingsFile).mtimeMs), old.getTime());
+    assert.equal(Math.round(statSync(join(v2, "user-data.txt")).mtimeMs), old.getTime());
     assert.deepEqual(readdirSync(v2).sort(), ["setting.json", "user-data.txt"]);
     // 接管只新增归属文件一个文件。
     assert.deepEqual(

@@ -3,12 +3,15 @@
 // 完全访问的三态、会话范围检查、交互选项校验、stale 不发命令、CAS 切换与 unchanged。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalize } from "node:path";
+import { normalize, join } from "node:path";
+import { tmpdir } from "node:os";
 import { createPluginProjects } from "../src/extensions/pluginProjects.js";
 import { createSessionControls } from "../src/extensions/sessionControls.js";
 
 const nullLogger = { info() {}, warn() {}, debug() {}, error() {} };
-const dataPath = "/data/acme";
+// dataPath 放 tmpdir 下：根级 /data 在 CI Linux 容器不可写（EACCES，run 48798305153 实测；
+// Windows 本地把 /data 解析成当前盘符根目录恰好可写，掩盖了假设）。
+const dataPath = join(tmpdir(), "acode-plugin-projects-test", "acme");
 const workspace = normalize(`${dataPath}/workspace`);
 
 function project(overrides = {}) {

@@ -7,5 +7,10 @@
     "allowJs": true
   },
   "include": ["src"],
-  "references": [{ "path": "../session-control" }]
+  // contracts 在 apps/acode-cli 构建链上，tsc -b 不会自动先构建它；shared 消费其 dist 声明，
+  // 声明 references 让类型门禁级联构建（2026-12-11 release/1.1.1 验证补齐）。
+  "references": [
+    { "path": "../session-control" },
+    { "path": "../../apps/acode-cli/packages/contracts" }
+  ]
 }

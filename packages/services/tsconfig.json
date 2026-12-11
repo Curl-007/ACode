@@ -9,5 +9,12 @@
   "include": ["src"],
   // 之前没声明对 rpc 的工程引用，tsc 会把 rpc 当普通源码依赖重复检查，导致错误在多个消费者里反复出现。
   // 这里补上 references，让 services 直接消费 rpc 的声明产物。
-  "references": [{ "path": "../shared" }, { "path": "../rpc" }]
+  // contracts 属于 apps/acode-cli 的 turbo 构建链（turbo ^build 在 packages 类型门禁之后才跑），
+  // 而 services 以 node_modules 链接消费其 dist 声明；不声明 references 时 tsc -b 不会先构建它，
+  // 干净环境（CI/全新 install）下 typecheck 因 TS2307 假失败（2026-12-11 release/1.1.1 验证实测）。
+  "references": [
+    { "path": "../shared" },
+    { "path": "../rpc" },
+    { "path": "../../apps/acode-cli/packages/contracts" }
+  ]
 }

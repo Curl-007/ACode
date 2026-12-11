@@ -322,7 +322,7 @@
     "apps/acode-cli/packages/core/tests/guarded-subagent.test.ts": "cf86d332e2ed113f17ab5d330a897309265a1f04f5d60bba6a0c6652dc1c5321",
     "apps/acode-cli/packages/core/tests/guarded-user-interaction.test.ts": "0846bc895bcac831e59db20931298a63d3f1c422c70e2654badc79ebf90633e1",
     "apps/acode-cli/packages/core/tests/input-prediction-sidecar.test.ts": "cd59f57e3ef73e688bf0f063e2538fcf94e33c9d633719f5a8e11250478eb551",
-    "apps/acode-cli/packages/core/tests/memory-dream.test.ts": "0a0d53e150fe0feb13f1b4e87a3b268120949a5635ebec68c18137db1823d8a2",
+    "apps/acode-cli/packages/core/tests/memory-dream.test.ts": "0028f7cf9ae344c256c0081a0e34344da928a180c344e2a26236be8a3bdf4143",
     "apps/acode-cli/packages/debug/package.json": "a75751f22319ac039783809117a4b6364b4978472a51f364cad4d4271665ce2b",
     "apps/acode-cli/packages/design-plugin/hooks/design-rules": "d63c18d1dc92636beb8c26afe8de8bcbd7ed12728161a25e7508c93001713a52",
     "apps/acode-cli/packages/design-plugin/hooks/hooks.json": "7dbaa96213c0e1ae09cc1d1fddd2edf2a909788721ab8bbbfdcfb8add5c394a8",
@@ -26807,7 +26807,7 @@
         },
         {
           "file": "apps/acode-cli/packages/core/tests/memory-dream.test.ts",
-          "sha256": "0a0d53e150fe0feb13f1b4e87a3b268120949a5635ebec68c18137db1823d8a2"
+          "sha256": "0028f7cf9ae344c256c0081a0e34344da928a180c344e2a26236be8a3bdf4143"
         },
         {
           "file": "apps/acode-cli/tests/memory-dream-handler.test.mjs",

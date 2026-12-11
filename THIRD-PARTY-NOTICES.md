@@ -62,15 +62,17 @@ Original copyright, license and NOTICE text is retained below. Identical text is
 
 - @fiahfy/packbits@0.0.6 — MIT
 
-- @floating-ui/core@1.7.5 — MIT
+- @floating-ui/core@1.8.0 — MIT
 
-- @floating-ui/dom@1.7.6 — MIT
+- @floating-ui/dom@1.8.0 — MIT
 
 - @floating-ui/react-dom@2.1.8 — MIT
 
 - @floating-ui/react@0.27.19 — MIT
 
 - @floating-ui/utils@0.2.11 — MIT
+
+- @floating-ui/utils@0.2.12 — MIT
 
 - @hono/node-server@1.19.18 — MIT
 
@@ -215,6 +217,8 @@ Original copyright, license and NOTICE text is retained below. Identical text is
 - @modelcontextprotocol/client@2.3.1 — Apache-2.0
 
 - @modelcontextprotocol/core@2.3.1 — Apache-2.0
+
+- @modelcontextprotocol/ext-apps@2.0.0 — MIT
 
 - @modelcontextprotocol/server@2.4.0 — Apache-2.0
 
@@ -1712,6 +1716,100 @@ The original import revisions of copied components are not recorded in the curre
 
 - ZCode computer-use plugin SDK (MIT): apps/acode-cli/packages/acode-cua-plugin. License reference: zcode-plugins-official plugin marketplace, computer-use plugin v0.6.3 (@zcode/zcode-cua-plugin, MIT, author Z.ai); the upstream package ships no LICENSE file, so the pinned MIT text is reproduced verbatim from the video2code 0.6.0 plugin LICENSE of the same official marketplace (Copyright (c) 2026 Z.ai).. Original import revision: not recorded.
 
+- ZCode remote input prediction (Apache-2.0): packages/shared/src/acode-protocol-v4/input-prediction, packages/shared/test/inputPredictionContract.test.ts, packages/services/src/acode-agent/inputPredictionSwitch.ts, packages/services/test/inputPredictionSwitch.test.ts, apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/input-prediction-handler.ts, apps/acode-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts, apps/acode-cli/packages/core/tests/input-prediction-sidecar.test.ts, apps/acode-cli/tests/input-prediction-handler.test.mjs. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode conversation quote context (Apache-2.0): packages/shared/src/conversationSelection.ts, packages/shared/test/conversationQuotesContract.test.ts, apps/acode-cli/packages/core/src/runtime/helpers/conversation-quotes.ts, apps/acode-cli/packages/core/tests/conversation-quotes.test.ts, apps/acode-cli/tests/conversation-quotes-edit.test.mjs. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode context composition classifier (Apache-2.0): apps/acode-cli/packages/core/src/runtime/context-composition, apps/acode-cli/packages/core/tests/context-composition-classifier.test.ts, apps/acode-cli/tests/context-composition-snapshot.test.mjs. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode memory dream (Apache-2.0): apps/acode-cli/packages/core/src/memory/dream.ts, apps/acode-cli/packages/core/src/runtime/helpers/project-memory-dream.ts, apps/acode-cli/packages/core/tests/memory-dream.test.ts, apps/acode-cli/tests/memory-dream-handler.test.mjs. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode bash cmd readonly policy (Apache-2.0): apps/acode-cli/packages/core/src/tool/handlers/bash-cmd-readonly-policy.ts, apps/acode-cli/packages/core/tests/bash-cmd-readonly-policy.test.ts, apps/acode-cli/tests/memory-cmd-readonly.test.mjs. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- open-design design resources (Apache-2.0): apps/acode-cli/packages/design-plugin/skills/design/design-resources. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/LICENSE. Original import revision: not recorded.
+
+- html-ppt deck templates (MIT): apps/acode-cli/packages/design-plugin/skills/design/design-resources/LICENSE-html-ppt, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-course-module, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-hermes-cyber-terminal, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-pitch-deck. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt/LICENSE. Original import revision: not recorded.
+
+- Zara Zhang html-ppt deck templates (MIT): apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-8-bit-orbit, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-biennale-yellow, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-block-frame, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-bold-poster, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-broadside, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-capsule, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-cartesian, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-coral, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-creative-mode, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-daisy-days, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-editorial-tri-tone, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-grove, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-mat, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-monochrome, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-neo-grid-bold, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-peoples-platform, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-pin-and-paper, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-pink-script, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-playful, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-raw-grid, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-retro-windows, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-retro-zine, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-sakura-chroma, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-signal, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-soft-editorial, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-stencil-tablet, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-studio, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-vellum. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt-zhangzara-vellum/LICENSE. Original import revision: not recorded.
+
+- gstack design skills (MIT): apps/acode-cli/packages/design-plugin/skills/design/design-resources/skills/design-consultation, apps/acode-cli/packages/design-plugin/skills/design/design-resources/skills/design-review, apps/acode-cli/packages/design-plugin/skills/design/design-resources/skills/plan-design-review. License reference: https://raw.githubusercontent.com/garrytan/gstack/8bb6d652707615e6a13b20ab162bf00dad9c9392/LICENSE. Original import revision: not recorded.
+
+- brand-guidelines skill (Apache-2.0): apps/acode-cli/packages/design-plugin/skills/design/design-resources/skills/brand-guidelines. License reference: https://raw.githubusercontent.com/anthropics/skills/b9e19e6f44773509fbdd7001d77ff41a49a486c1/skills/brand-guidelines/LICENSE.txt. Original import revision: not recorded.
+
+- frontend-design skill (Apache-2.0): apps/acode-cli/packages/design-plugin/skills/design/design-resources/skills/frontend-design. License reference: https://raw.githubusercontent.com/anthropics/skills/5d25128289ff72bc9c7839ac3d245f4d57515447/skills/frontend-design/LICENSE.txt. Original import revision: not recorded.
+
+- taste-skill (MIT): apps/acode-cli/packages/design-plugin/skills/design/design-resources/skills/taste-skill, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-taste-brutalist, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/web-prototype-taste-brutalist, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/web-prototype-taste-editorial, apps/acode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/web-prototype-taste-soft. License reference: https://raw.githubusercontent.com/Leonxlnx/taste-skill/3c7017d636c3a4aad378433ea6d0cfa6c921da4a/LICENSE. Original import revision: not recorded.
+
+- ZCode design plugin (Apache-2.0): apps/acode-cli/packages/design-plugin/skills/design/SKILL.md, apps/acode-cli/packages/design-plugin/skills/design/references, apps/acode-cli/packages/design-plugin/skills/design/scripts, apps/acode-cli/packages/design-plugin/hooks, apps/acode-cli/packages/design-plugin/test. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode design-runtime and browser design mode (Apache-2.0): packages/design-runtime/src, packages/ui/src/browser-use/browserDesignProperties.ts, packages/ui/src/browser-use/BrowserDesignFields.tsx, packages/ui/src/browser-use/BrowserDesignInspector.tsx, packages/ui/src/browser-use/BrowserDesignInspectorParts.tsx, packages/ui/src/browser-use/BrowserDesignToolbar.tsx, packages/ui/src/browser-use/useBrowserDesignMode.ts, packages/ui/src/browser-use/useBrowserDesignChips.ts, packages/ui/src/browser-use/useBrowserDesignPanelActions.ts, packages/ui/src/browser-use/useBrowserDesignWriteSync.ts, packages/ui/src/browser-use/useBrowserDesignRuntime.ts, packages/ui/src/browser-use/useBrowserDesignSourceWriter.ts, packages/ui/src/browser-use/browserFileLiveReloadModel.ts, packages/ui/src/browser-use/useBrowserFileLiveReload.ts, packages/ui/src/browser-use/browserElementScreenshot.ts, packages/ui/src/browser-use/browserPageExport.ts, packages/ui/src/browser-use/useBrowserPageExport.ts, packages/ui/src/lib/webElementContext.ts, packages/ui/src/v4/composer/useWebElementContexts.ts, packages/ui/src/v4/composer/ElementMentionSyncPlugin.tsx, packages/ui/src/v4/composer/useContextImageAttachments.ts, packages/ui/src/settings/FileTreeHtmlOpenSetting.tsx, packages/desktop/src/main/desktopCaptureBrowserGuestPage.ts, packages/desktop/src/preload/embeddedBrowserDesignBridge.ts, packages/services/src/file/designSource.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode guarded collaboration mode (Apache-2.0): apps/acode-cli/packages/core/src/tool/handlers/guarded, apps/acode-cli/packages/core/tests/guarded-command.test.ts, apps/acode-cli/packages/core/tests/guarded-deletion.test.ts, apps/acode-cli/packages/core/tests/guarded-mode.test.ts, apps/acode-cli/packages/core/tests/guarded-approval.test.ts, apps/acode-cli/packages/core/tests/guarded-subagent.test.ts, apps/acode-cli/packages/core/tests/guarded-user-interaction.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode project storage and sqlite migrations (Apache-2.0): packages/shared/src/sqlite-migrations, packages/services/src/project-storage. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode project service and session data deletion (Apache-2.0): packages/services/src/project, packages/services/src/remote-projects, packages/shared/src/acode-protocol-v4/session-data, apps/acode-cli/packages/adapters/src/storage/session-data-files, apps/acode-cli/packages/adapters/src/storage/session-store/repositories/session-purge.ts, apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-data. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode managed worktree (Apache-2.0): packages/shared/src/managed-worktree, packages/shared/src/managed-worktree-types.ts, packages/services/src/git/managed-worktree, packages/services/src/managed-worktree-tasks, apps/acode-cli/packages/core/src/runtime/runtime-worktree-creation.ts, packages/ui/src/managed-worktrees. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode extension host (process + supervisor + window host services) B1-a (Apache-2.0): packages/shared/src/extension-host, packages/desktop/src/extension-host, packages/desktop/src/main/extensionHostSupervisor.ts, packages/desktop/src/main/extensionHostEnv.ts, packages/desktop/src/main/extensionHostLogBuffer.ts, packages/services/src/extensions. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode extension slots UI + context-inspector example B1-b (Apache-2.0): packages/ui/src/extension-slots, examples/plugins/context-inspector. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode context composition query/preview/pumps (A2b + B1-c) (Apache-2.0): packages/shared/src/acode-protocol-v4/context-composition, apps/acode-cli/packages/core/src/runtime/context-composition, apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/context-composition, packages/services/src/acode-agent/contextCompositionClient.ts, packages/services/src/extensions/contextPump.ts, packages/services/src/extensions/generationPump.ts, packages/services/src/extensions/modelsBackend.ts, packages/shared/src/extension-host/models.ts, packages/shared/src/extension-host/generation.ts, packages/shared/src/extension-host/workbench.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode session-control contracts + independent CLI owner (B3-a) (Apache-2.0): packages/session-control, apps/acode-cli/packages/bootstrap/src/cli-session-control, apps/acode-cli/packages/bootstrap/src/active-transcript. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode app-control Host service + input source wire (B3-b host layer) (Apache-2.0): packages/shared/src/app-control, packages/services/src/app-control, packages/services/src/acode-agent/extensionInputSourceSupport.ts, packages/shared/src/acode-protocol-v4/conversation-input-source.ts, packages/shared/src/acode-protocol-v4/command.ts, packages/shared/src/acode-protocol-v4/input-intent.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode app-control CLI binding + desktop navigation bridge (B3-c) (Apache-2.0): packages/shared/src/app-control/navigation.ts, packages/desktop/src/main/appControlNavigationWindow.ts, packages/desktop/src/host/appControlNavigationBridge.ts, packages/desktop/src/renderer/src/appControlNavigationRenderer.ts, packages/ui/src/app-shell/useAppControlNavigation.ts, apps/acode-cli/packages/bootstrap/src/session-control, apps/acode-cli/packages/core/src/tool/session-control. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode extension grants + sessions capabilities (B1-d protocol and service layer) (Apache-2.0): packages/shared/src/extension-host/grants.ts, packages/shared/src/extension-host/sessions.ts, packages/shared/src/extension-host/interactions.ts, packages/shared/src/extension-host/notifications.ts, packages/shared/src/extension-host/capabilities-sessions.ts, packages/services/src/extensions/grantsStore.ts, packages/services/src/extensions/grantsStoreContract.ts, packages/services/src/extensions/auditLog.ts, packages/services/src/extensions/sessionsBackend.ts, packages/services/src/extensions/sessionsAudit.ts, packages/services/src/extensions/capabilitySessions.ts, packages/services/src/extensions/windowHostExtensionsBackends.ts, packages/services/src/extensions/windowHostStaticInventory.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode MCP Apps protocol package (B5-a) (Apache-2.0): packages/shared/src/mcp-apps. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode channel mention protocol + bots group logic (B4-a) (Apache-2.0): packages/shared/src/channel-mention.ts, packages/services/src/bots. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode extension-host B1-d remainder: mention, sessionActions, plugin-host-queries, plugin-api, workbench capabilities (B1-d remainder) (Apache-2.0): packages/shared/src/extension-host/mention.ts, packages/shared/src/extension-host/sessionActions.ts, packages/shared/src/plugin-host-queries, packages/plugin-api/src, packages/services/src/extensions/draftRelay.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode MCP Apps sandbox + Gen UI (B5-b) (Apache-2.0): packages/desktop/src/main/pluginSandbox, packages/desktop/src/host/pluginSandbox, packages/desktop/src/preload/pluginSandbox.ts, packages/desktop/src/renderer/src/plugin-sandbox, packages/desktop/src/renderer/plugin-sandbox.html, packages/shared/src/gen-ui, packages/services/src/gen-ui, packages/ui/src/plugin-ui, packages/ui/src/gen-ui, packages/ui/src/hooks/useGenUi.ts, packages/desktop/src/main/pluginSandbox/hostRegisterRelay.ts, packages/desktop/src/main/pluginSandbox/windowRegisterRelay.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode project sidebar and project layer (B2) (Apache-2.0): packages/ui/src/project-sidebar, packages/ui/src/v4/windowControllerTaskListRegistry.ts, packages/ui/src/WorkspaceSidebar/legacyProjectsSection.tsx, packages/services/src/accessor.ts, packages/ui/src/WorkspaceSidebar.tsx. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode file menu save copy (Apache-2.0): packages/ui/src/workspace-file-tree/saveFileCopy.ts, packages/ui/src/workspace-file-tree/WorkspaceFileTreeSaveCopyItem.tsx, packages/ui/test/workspaceFileSaveCopy.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode conversation selection comment UI (Apache-2.0): packages/ui/src/selection-comment/textAnchor.ts, packages/ui/src/selection-comment/selectionText.ts, packages/ui/src/selection-comment/AnnotationNumber.tsx, packages/ui/src/selection-comment/SelectionCommentEditor.tsx, packages/ui/src/selection-comment/ConversationAnnotationMarks.tsx, packages/ui/src/selection-comment/annotationActions.ts, packages/ui/src/selection-comment/useSelectionCommentSupport.ts, packages/ui/src/lib/conversationSelectionAnnotations.ts, packages/ui/src/v4/selectionAnchoredPosition.ts, packages/ui/test/conversationSelectionAnnotations.test.ts, packages/ui/test/selectionCommentAnchors.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode settings search (Apache-2.0): packages/ui/src/settings-search/settingsNavigationSearch.ts, packages/ui/src/settings-search/settingsSearchIndex.ts, packages/ui/src/settings-search/SettingsSearch.tsx, packages/ui/src/settings-search/SettingsSearchTarget.tsx, packages/ui/test/settingsSearch.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode image preview editor (Apache-2.0): packages/ui/src/image-preview-editor/geometry.ts, packages/ui/src/image-preview-editor/annotations.tsx, packages/ui/src/image-preview-editor/ImageEditorToolbar.tsx, packages/ui/src/image-preview-editor/composerTarget.ts, packages/ui/src/image-preview-editor/contract.ts, packages/ui/src/image-preview-editor/useImageEditor.ts, packages/ui/src/image-preview-editor/useImageGestures.ts, packages/ui/src/image-preview-editor/ImagePreviewSurface.tsx, packages/ui/test/imagePreviewEditor.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode settings personalization (Apache-2.0): packages/ui/src/settings/PersonalizationSection.tsx, packages/services/src/setting/userInstructions.ts, packages/shared/src/userInstructions.ts, packages/ui/test/personalizationSection.test.ts, packages/services/test/userInstructions.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode MCP tool progress + overlay chrome + CJK bare URLs (Apache-2.0): packages/ui/src/DesktopOverlayWindowControls.tsx, packages/ui/src/nativeMediaControls.css, packages/ui/src/lib/markdownCjkBareUrl.ts, packages/ui/src/ToolCallBlocks/ToolCallProgressIndicator.tsx, apps/acode-cli/packages/core/src/mcp/tool-progress.ts, packages/ui/test/desktopChromeAndMedia.test.ts, packages/ui/test/markdownCjkBareUrl.test.ts, packages/ui/test/toolCallProgress.test.ts, apps/acode-cli/tests/mcp-tool-progress.test.mjs. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode task row hover details card (Apache-2.0): packages/ui/src/task-row-hover, packages/ui/test/taskRowHoverDetails.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode dynamic workflow mode icons (Apache-2.0): packages/ui/src/components/icons/dynamicWorkflowModeIcons.ts, packages/ui/test/dynamicWorkflowModeIcons.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode session tool cards (Apache-2.0): packages/ui/src/ToolCallBlocks/session, packages/ui/test/sessionToolCards.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode saved workflows from run (Apache-2.0): apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/saved-workflows-run.ts, apps/acode-cli/tests/saved-workflows-run.test.mjs. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode saved workflows from run (UI) (Apache-2.0): packages/ui/src/project-workflow, packages/ui/test/workflowRunSave.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode workflow timeline holes and fills (UI) (Apache-2.0): packages/ui/src/components/workflow-timeline/timeline-holes.ts, packages/ui/src/app-shell/WorkflowRunSpineParts.tsx, packages/ui/test/workflowTimelineHoles.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode side pane full view (first slice: maximize) (Apache-2.0): packages/ui/src/side-pane-full-view, packages/ui/test/sidePaneFullView.test.ts. License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode workflow confirmation-window settings (CLI) (not established): . License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode workflow confirmation-window settings (UI) (not established): . License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode UI locale dictionaries (ja/ko/ru) (not established): . License reference: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE. Original import revision: not recorded.
+
+- ZCode MCP App tool card (display.ui + mcp/readResource + sandbox card) (Apache-2.0): packages/ui/src/plugin-ui/adapters/pluginUiCardPage.ts, packages/ui/src/plugin-ui/adapters/useMcpAppCard.ts, packages/ui/src/plugin-ui/components/McpAppCard.tsx, packages/ui/src/plugin-ui/domain/readPluginUiPresentation.ts, packages/ui/test/mcpAppCard.test.ts, apps/acode-cli/packages/core/src/tool/executor/mcp-display-ui.ts, apps/acode-cli/packages/adapters/src/mcp/descriptor.ts, apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/mcp-resource-query.ts, packages/shared/src/acode-protocol-v4/mcp-resource.ts, apps/acode-cli/packages/contracts/src/tools/mcp-display-ui.ts, apps/acode-cli/tests/mcp-app-display.test.mjs. License reference: https://github.com/zai-org/ZCode/tree/a4b4445141eb7d3b3e99eada9292775383bfc44e. Original import revision: not recorded.
+
 Fig autocomplete source carries the repository's MIT license; the generated registry records npm @withfig/autocomplete@2.692.3 metadata as ISC. The original source MIT notice is retained below.
 
 ## Embedded native and WASM components
@@ -2684,15 +2782,17 @@ SOFTWARE.
 
 ### Notice 0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce
 
-- @floating-ui/core@1.7.5: LICENSE
+- @floating-ui/core@1.8.0: LICENSE
 
-- @floating-ui/dom@1.7.6: LICENSE
+- @floating-ui/dom@1.8.0: LICENSE
 
 - @floating-ui/react-dom@2.1.8: LICENSE
 
 - @floating-ui/react@0.27.19: LICENSE
 
 - @floating-ui/utils@0.2.11: LICENSE
+
+- @floating-ui/utils@0.2.12: LICENSE
 
 
 
@@ -3442,6 +3542,8 @@ SOFTWARE.
 - @modelcontextprotocol/client@2.3.1: LICENSE
 
 - @modelcontextprotocol/core@2.3.1: LICENSE
+
+- @modelcontextprotocol/ext-apps@2.0.0: LICENSE
 
 - @modelcontextprotocol/server@2.4.0: LICENSE
 
@@ -22740,6 +22842,8 @@ http://creativecommons.org/publicdomain/zero/1.0/
 
 - pdfjs-dist@5.4.296: LICENSE
 
+- frontend-design skill: https://raw.githubusercontent.com/anthropics/skills/5d25128289ff72bc9c7839ac3d245f4d57515447/skills/frontend-design/LICENSE.txt
+
 
 
 ````text
@@ -30453,6 +30557,842 @@ SOFTWARE.
 MIT License
 
 Copyright (c) 2026 Z.ai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+````
+
+### Notice fa36dc312bc4946b1c22dba3c726ad8d3052b353f81424e7b997dbb3d9b40a49
+
+- ZCode remote input prediction: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode conversation quote context: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode context composition classifier: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode memory dream: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode bash cmd readonly policy: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode design plugin: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode design-runtime and browser design mode: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode guarded collaboration mode: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode project storage and sqlite migrations: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode project service and session data deletion: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode managed worktree: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode extension host (process + supervisor + window host services) B1-a: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode extension slots UI + context-inspector example B1-b: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode context composition query/preview/pumps (A2b + B1-c): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode session-control contracts + independent CLI owner (B3-a): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode app-control Host service + input source wire (B3-b host layer): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode app-control CLI binding + desktop navigation bridge (B3-c): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode extension grants + sessions capabilities (B1-d protocol and service layer): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode MCP Apps protocol package (B5-a): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode channel mention protocol + bots group logic (B4-a): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode extension-host B1-d remainder: mention, sessionActions, plugin-host-queries, plugin-api, workbench capabilities (B1-d remainder): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode MCP Apps sandbox + Gen UI (B5-b): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode project sidebar and project layer (B2): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode file menu save copy: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode conversation selection comment UI: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode settings search: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode image preview editor: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode settings personalization: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode MCP tool progress + overlay chrome + CJK bare URLs: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode task row hover details card: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode dynamic workflow mode icons: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode session tool cards: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode saved workflows from run: https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode saved workflows from run (UI): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode workflow timeline holes and fills (UI): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode side pane full view (first slice: maximize): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode workflow confirmation-window settings (CLI): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode workflow confirmation-window settings (UI): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode UI locale dictionaries (ja/ko/ru): https://raw.githubusercontent.com/zai-org/ZCode/a4b4445141eb7d3b3e99eada9292775383bfc44e/LICENSE
+
+- ZCode MCP App tool card (display.ui + mcp/readResource + sandbox card): https://github.com/zai-org/ZCode/tree/a4b4445141eb7d3b3e99eada9292775383bfc44e
+
+
+
+````text
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 Z.AI Co., Ltd
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+````
+
+### Notice 9d95806a26532623360eb84bb17d298f394b55ef73fb4c0796d99b4319b2b0da
+
+- open-design design resources: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/LICENSE
+
+
+
+````text
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for describing the origin of the Work and
+      reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Support. While redistributing the Work or
+      Derivative Works thereof, You may choose to offer, and charge a
+      fee for, acceptance of support, warranty, indemnity, or other
+      liability obligations and/or rights consistent with this License.
+      However, in accepting such obligations, You may act only on Your
+      own behalf and on Your sole responsibility, not on behalf of any
+      other Contributor, and only if You agree to indemnify, defend,
+      and hold each Contributor harmless for any liability incurred by,
+      or claims asserted against, such Contributor by reason of your
+      accepting any such warranty or support.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 Open Design contributors
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+````
+
+### Notice a5ed4059e25a3ec35e439abd2623753d1f42d4aa4989ffb5c6b7a97b61f6a949
+
+- html-ppt deck templates: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt/LICENSE
+
+
+
+````text
+MIT License
+
+Copyright (c) 2026 lewis <sudolewis@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+````
+
+### Notice 6d3011c008b1b4290f4f5713d86550bcc4b57ab477d9ed5eb893c6a7042add57
+
+- Zara Zhang html-ppt deck templates: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt-zhangzara-vellum/LICENSE
+
+
+
+````text
+MIT License
+
+Copyright (c) 2026 Zara Zhang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+````
+
+### Notice e56fbb5b3d95756f3fa1cfefa24732ec79f18ece1ad08a4e79e00df57e8b198c
+
+- gstack design skills: https://raw.githubusercontent.com/garrytan/gstack/8bb6d652707615e6a13b20ab162bf00dad9c9392/LICENSE
+
+
+
+````text
+MIT License
+
+Copyright (c) 2026 Garry Tan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+````
+
+### Notice bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362
+
+- brand-guidelines skill: https://raw.githubusercontent.com/anthropics/skills/b9e19e6f44773509fbdd7001d77ff41a49a486c1/skills/brand-guidelines/LICENSE.txt
+
+
+
+````text
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 Anthropic, PBC.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+````
+
+### Notice 4575a543ab88dad12ccea7d97e563d0bce5b448b06072e65d3264497dad326df
+
+- taste-skill: https://raw.githubusercontent.com/Leonxlnx/taste-skill/3c7017d636c3a4aad378433ea6d0cfa6c921da4a/LICENSE
+
+
+
+````text
+MIT License
+
+Copyright (c) 2026 Leonxlnx
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

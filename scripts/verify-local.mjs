@@ -313,8 +313,17 @@ async function main() {
     return 0;
   }
   const scope = await resolveTestScope({ full: options.full });
+  // 知情放行通道：ledger 生成器仅在 CI Linux 可跑（Windows EMFILE，且台账纪律禁止
+  // 提交本机产物），触发 CI 重生成的首次推送又被 pre-push 的 ledger 硬拦截——回补
+  // 死锁（2026-12-11 release/1.1.1 实测）。ACODE_SKIP_LEDGER=1 仅跳过 ledger 一项
+  // （跳过≠通过，其余门禁照跑、失败仍阻断）；由 .husky/pre-push 在
+  // ACODE_PUSH_ALLOW_LEDGER_DRIFT=1 时设置，单跑本脚本一般无需手动设置。
+  let stages = buildStages(scope);
+  if (process.env.ACODE_SKIP_LEDGER === "1") {
+    stages = stages.filter((stage) => stage.id !== "ledger");
+  }
   if (options.list) {
-    for (const stage of buildStages(scope)) {
+    for (const stage of stages) {
       process.stdout.write(
         `${stage.id.padEnd(14)} ${stage.ci.run}${stage.ci.note ? `  # ${stage.ci.note}` : ""}\n`,
       );
@@ -323,7 +332,7 @@ async function main() {
   }
   process.stdout.write(`tests 范围：${scope.reason}\n\n`);
   return runStagedGate({
-    stages: buildStages(scope),
+    stages,
     only: options.only,
     // 串行是刻意的：本门禁的价值在于「便宜的先跑、第一处失败即停」，
     // 并行会让 4 分钟的 typecheck 与秒级的 lint 同时启动，失败信号被淹没。

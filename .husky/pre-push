@@ -7,4 +7,14 @@
 #
 # 失败必须阻断推送：不加 `|| true`、不做超时降级、不吞退出码。
 # 需要 CI 等价确证时手动跑 `pnpm verify:ci`（tests 全量）。
+#
+# 台账回补死锁的知情放行（2026-12-11）：ledger 生成器仅在 CI Linux 可跑（Windows
+# EMFILE + 台账纪律禁止提交本机产物），触发 CI 重生成的首次推送又被本钩子的
+# ledger 硬拦截——回补通道自锁。需要携带台账漂移推送（回补在途）时显式设置：
+#   ACODE_PUSH_ALLOW_LEDGER_DRIFT=1 git push
+# 仅跳过 ledger 一项（经 ACODE_SKIP_LEDGER 传递给 verify-local.mjs），其余门禁
+# 照跑、失败仍阻断；台账回补提交（inventory.json 落位）后 ledger 恢复绿色闭环。
+if [ "${ACODE_PUSH_ALLOW_LEDGER_DRIFT:-0}" = "1" ]; then
+  export ACODE_SKIP_LEDGER=1
+fi
 pnpm verify:pre-push

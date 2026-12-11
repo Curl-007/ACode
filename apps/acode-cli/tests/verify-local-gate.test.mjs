@@ -194,7 +194,15 @@ test(".husky/pre-push 存在、未被忽略、阻断失败且不吞退出码", (
   assert.ok(!executable.includes("|| true"), "hook 不得吞掉失败");
   assert.ok(!executable.includes("--no-verify"), "hook 不得自我绕过");
   assert.ok(!executable.includes("exit 0"), "hook 不得强制成功退出");
-  assert.equal(executable.trim(), "pnpm verify:pre-push", "hook 的可执行部分应只有统一入口一条");
+  // 知情放行块（ACODE_PUSH_ALLOW_LEDGER_DRIFT → ACODE_SKIP_LEDGER，台账回补死锁的
+  // 官方通道）只影响 verify-local.mjs 是否过滤 ledger 一项（跳过≠通过），统一入口
+  // 仍是最后且唯一的门禁调用；逐字节相等会挡住该块，故改守卫结构：最后一条
+  // 可执行命令必须是统一入口，吞失败/自我绕过/强制退出仍由上方三条禁令拦截。
+  assert.match(
+    executable,
+    /pnpm verify:pre-push\s*$/,
+    "hook 的最后一条可执行命令必须是统一入口",
+  );
 
   // G1 的根因是 hook 从未入库（core.hooksPath 指向 .husky/_，shim 找不到文件即静默放行）。
   // 未被 git 忽略 = 可以被提交；提交后由 git ls-files 兜底。

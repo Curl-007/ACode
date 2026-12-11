@@ -30,7 +30,7 @@ const WINDOWS_HOST = {
 const CMD_SELECTION = { dialect: "cmd", display: { name: "CMD" }, id: "cmd", path: CMD_PATH, source: "user-config" };
 
 /** 最小模型桩：首轮发一个 Bash 调用，次轮收尾；executeTool 记录被执行的命令。 */
-async function runWithBash(command, bashShellSelection) {
+async function runWithBash(command, bashShellSelection, paths = {}) {
   const executed = [];
   let calls = 0;
   const model = {
@@ -54,10 +54,10 @@ async function runWithBash(command, bashShellSelection) {
     maxTurns: 3,
     messages: [{ role: "user", content: "run" }],
     model,
-    rootDir: String.raw`C:\ws\memory`,
+    rootDir: paths.rootDir ?? String.raw`C:\ws\memory`,
     tools: [{ name: "Bash", description: "shell", inputSchema: { type: "object" } }],
-    workingDirectory: String.raw`C:\ws`,
-    workspaceRoot: String.raw`C:\ws`,
+    workingDirectory: paths.workingDirectory ?? String.raw`C:\ws`,
+    workspaceRoot: paths.workspaceRoot ?? String.raw`C:\ws`,
   });
   return { executed, result };
 }
@@ -96,7 +96,15 @@ test("POSIX legacy-shell 维持 Bash AST 判定（rm .md 在记忆目录内放�
   setCmdReadonlyHostForTest({ platform: "linux", env: { PATH: "/usr/bin:/bin" } });
   try {
     const legacy = { dialect: "legacy-shell", display: { name: "system shell" }, source: "legacy-fallback" };
-    const { executed } = await runWithBash("rm /ws/memory/fact.md", legacy);
+    // POSIX 场景的路径参数必须与命令同语义（绝对 POSIX 路径）：mixed 场景（POSIX host +
+    // Windows rootDir）在 Linux 的 posix 路径解析下 rootDir 是相对路径，containment 必然
+    // 失败——此前本地 Windows 全量测试凑巧走 win32 resolve 通过，CI Linux 暴露
+    // （run 48776814826）。
+    const { executed } = await runWithBash("rm /ws/memory/fact.md", legacy, {
+      rootDir: "/ws/memory",
+      workingDirectory: "/ws",
+      workspaceRoot: "/ws",
+    });
     assert.deepEqual(executed, ["rm /ws/memory/fact.md"]);
   } finally {
     setCmdReadonlyHostForTest(undefined);

@@ -811,7 +811,7 @@
     "apps/acode-cli/tests/input-prediction-handler.test.mjs": "eb26ca05ae7677ea166966b4d3533a1823c36eb4798af426a7f4b8fd3bc0d6c1",
     "apps/acode-cli/tests/mcp-app-display.test.mjs": "4a7a9cd8888e0748cd70bfe371d23d9762048b583a0c924266fd3e63cb8d3ea2",
     "apps/acode-cli/tests/mcp-tool-progress.test.mjs": "087f1a9dc0d923b1033aaf1bbdd43091ee5cadd543888550a13edbd4f7e6392d",
-    "apps/acode-cli/tests/memory-cmd-readonly.test.mjs": "97c5b3ed844ca28d1e54a19994e0ceb3dd57e53f1aa91aa993ab082e0cafbd8d",
+    "apps/acode-cli/tests/memory-cmd-readonly.test.mjs": "639b04148df8d3cc14fcbcc764665a5a738d5a22ac754ddd7d9861b17282e06e",
     "apps/acode-cli/tests/memory-dream-handler.test.mjs": "11795f3626f05905b660cb7c8af51d1f417f202eafde5d2f77ce173a26b1293b",
     "apps/acode-cli/tests/saved-workflows-run.test.mjs": "409464c2d2d3a4e948b90f1eed2db375e5ea706debec93b3e243ac49d7f14f8a",
     "apps/acode-cli/tools/prompt-trajectory/package.json": "c0b79b8c11694062afce19807a3e527541b3d262b77aae07b40479d5ee73346c",
@@ -26845,7 +26845,7 @@
         },
         {
           "file": "apps/acode-cli/tests/memory-cmd-readonly.test.mjs",
-          "sha256": "97c5b3ed844ca28d1e54a19994e0ceb3dd57e53f1aa91aa993ab082e0cafbd8d"
+          "sha256": "639b04148df8d3cc14fcbcc764665a5a738d5a22ac754ddd7d9861b17282e06e"
         }
       ]
     },

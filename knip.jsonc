@@ -367,6 +367,12 @@
   // Unused files（2026-10-14 A1 批次实测 7 项：src/*.ts + scripts/*.mjs，knip:gate 红）。
   "ignore": [
     ".agents/**",
+    // `.claude/**` 是本地 AI 工具目录（upstream-mirror 上游镜像、worktrees 工作树等），
+    // git 未跟踪（不进仓库、CI 全新 clone 不存在），但 knip 静态图会把它整树扫入，
+    // 在存在该目录的开发机上 knip:gate 因 Unused files 假失败（2026-12-11 release/1.1.1
+    // 验证实测 13471 项，全部来自该目录）。防御性 ignore，与 **/.acode/** 同理，
+    // 勿因「Remove from ignore」hint 移除。
+    ".claude/**",
     "**/.acode/**",
     "packages/ui/src/components/**",
     "cua-producer/**",

@@ -773,9 +773,7 @@
       "packages/services/src/managed-worktree-tasks/removal-gate.ts",
       "packages/services/src/managed-worktree-tasks/ports.ts",
       "packages/services/src/managed-worktree-tasks/contract.ts",
-      "packages/services/src/acode-agent/worktreeCwdSupport.ts",
       "apps/acode-cli/packages/core/src/runtime/runtime-worktree-creation.ts",
-      "apps/acode-cli/packages/bootstrap/src/acode-protocol-v4/session-release.ts",
       "packages/ui/src/managed-worktrees/contract.ts",
       "packages/ui/src/managed-worktrees/managedWorktreeContexts.ts",
       "packages/ui/src/managed-worktrees/managedWorktreeErrors.ts",
@@ -786,8 +784,7 @@
       "packages/ui/src/managed-worktrees/WorktreeCreatedMarker.tsx",
       "packages/ui/src/managed-worktrees/WorktreeComposerControls.tsx",
       "packages/ui/src/managed-worktrees/ForkDestinationMenu.tsx",
-      "packages/ui/src/managed-worktrees/ManagedWorktreeCreationView.tsx",
-      "packages/shared/src/test-ids-worktree.ts"
+      "packages/ui/src/managed-worktrees/ManagedWorktreeCreationView.tsx"
     ]
   },
   {
@@ -857,7 +854,8 @@
       "packages/services/src/extensions/generationPump.ts",
       "packages/services/src/extensions/modelsBackend.ts",
       "packages/shared/src/extension-host/models.ts",
-      "packages/shared/src/extension-host/generation.ts"
+      "packages/shared/src/extension-host/generation.ts",
+      "packages/shared/src/extension-host/workbench.ts"
     ],
     "scope": "Listed roots. Wiring edits in shared git.ts/acode-message-types/channels/acode-protocol-v4 (worktree-command/capabilities/command/rows/session-release/transport/index/workspace-runtime guarded parity), shared git-posture shapes/applyRead (R4-10 registered additions), contracts session-store-parts/session-event-*, core agent-runtime/types/internal-turn-methods/methods (session-fork/turn/timeline-persistence/config/events/index)/helpers/project-memory, adapters config-factory/config index, bootstrap create-app/v4-binder/server-operations/server/session-release/capabilities/cold-event-merge/transcript-hydration/product-projection/message-mapper/workspace/commands (types/session-mgmt/fork-edit-retry), services acodeAgent/acodeAgentService/worktreeCwdSupport/gitCommandProvider onOutput/terminal service/node.ts/accessor.ts/index.ts/project+remote-projects descriptor validators/rpc-argument-guards, client remoteServiceAccess, ui ConversationRowView (fork destination menu + worktreeCreated marker)/SessionPane (forkToWorktree + draft worktree first-send + creation overlay + handoff)/WorkspaceShellLayout (settlement handling + composer toggle/branch picker)/store acodeSessionStoreTypes+WorkspaceSlice (draftWorktree/handoff/viewWorktreeCreation)/i18n locales (73 keys x2, brand-renamed) are ACode integration seams; test suites are ACode-authored.",
     "license": "Apache-2.0",
@@ -905,7 +903,9 @@
       "packages/shared/src/app-control",
       "packages/services/src/app-control",
       "packages/services/src/acode-agent/extensionInputSourceSupport.ts",
-      "packages/shared/src/acode-protocol-v4/conversation-input-source.ts"
+      "packages/shared/src/acode-protocol-v4/conversation-input-source.ts",
+      "packages/shared/src/acode-protocol-v4/command.ts",
+      "packages/shared/src/acode-protocol-v4/input-intent.ts"
     ],
     "scope": "Listed roots. Wiring edits in shared capabilities/index, contracts session-shared/session.port, bootstrap capabilities/command/input-intent/event-normalizer/session handlers, core input-intent-persistence, services acodeAgent/acodeAgentService/connectionScope/node are ACode integration seams; tests are ACode-authored.",
     "license": "Apache-2.0",
@@ -1093,7 +1093,8 @@
       "packages/ui/src/project-sidebar",
       "packages/ui/src/v4/windowControllerTaskListRegistry.ts",
       "packages/ui/src/WorkspaceSidebar/legacyProjectsSection.tsx",
-      "packages/services/src/accessor.ts"
+      "packages/services/src/accessor.ts",
+      "packages/ui/src/WorkspaceSidebar.tsx"
     ],
     "scope": "Listed roots and their contracts. The windowProjectDirectory optional service group in the service accessor, the navigation-commit emitter in acodeSessionStoreNavigation, the setActiveTaskId commit notification and the Controller directory/source revision counters are ACode integration seams. Tests are ACode-authored (node:test) covering project order and archive grouping, grouped projection and group keys, archived-task cleanup rules, first-commit gating, reference-stability comparisons and Controller revision separation. No telemetry or official-platform integration. 2026-11-26 UI additions: project row/menu components, task rows, project editor and folder trust dialog, the projects section body, the legacy workspace-flat fallback section, the project.* i18n key set (zh-CN + en-US parity test), and — added 2026-11-26 — the archive management view (ArchiveManagement + ArchiveGroupCard + useArchiveManagement + the single remoteHostLabel helper extracted from upstream RemoteHostSection) with its archives.* i18n key subset.",
     "license": "Apache-2.0",
@@ -1379,13 +1380,13 @@
     "provenance": "Imported 2026-11-30 from zai-org/ZCode v4.0.0 (main a4b44451). Ports the timeline hole layer of ui/src/components/workflow-timeline/timeline-holes.ts, timeline-model.ts (station hole/fill fields), WorkflowTimelineFills.tsx, WorkflowHoleParts.tsx and app-shell/WorkflowRunFillFrames.tsx into packages/ui/src/components/workflow-timeline/timeline-holes.ts and timeline-types.ts: a run's holes and fill membership become stations and head badges on the side-pane spine. ACode deviations (spec packages/ui/specs/workflow-timeline-holes.md §4): holes are not minted as analyzer phases (station position is synthesized from line/column), fill regions are shown as per-station badges instead of overlays with growth animation, arcs/bands are dropped when stations are inserted, and the chat-card horizontal timeline is not wired in this batch.",
     "roots": [
       "packages/ui/src/components/workflow-timeline/timeline-holes.ts",
+      "packages/ui/src/app-shell/WorkflowRunSpineParts.tsx",
       "packages/ui/test/workflowTimelineHoles.test.ts"
     ],
     "scope": "Listed roots. The TimelineStation/TimelineModel type block was moved verbatim from timeline-model.ts to timeline-types.ts (a max-lines split of ACode's own file; only the hole/fill fields are new), the StationBadges slot in WorkflowRunSpineParts.tsx and the withTimelineHoles mount in WorkflowRunSidePane.tsx are ACode integration seams, and the phase listing rename in WorkflowRunPhaseList.tsx is a two-token edit. No telemetry or official-platform integration.",
     "license": "Apache-2.0",
     "modifiedFiles": [
       "packages/ui/src/components/workflow-timeline/timeline-holes.ts",
-      "packages/ui/src/components/workflow-timeline/timeline-types.ts",
       "packages/ui/src/app-shell/WorkflowRunSpineParts.tsx",
       "packages/ui/test/workflowTimelineHoles.test.ts"
     ]

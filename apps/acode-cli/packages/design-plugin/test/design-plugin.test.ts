@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -92,7 +93,14 @@ describe("design 官方插件内容与加载", () => {
     let total = 0;
     for (const [file, kb] of Object.entries(limits)) {
       const text = read(file);
-      const bytes = Buffer.byteLength(text, "utf8");
+      // 文件内修改声明（"Modified by ACode: ..."，Apache-2.0 4(b) 合规标记，
+      // third-party/copied-components.json 的 modifiedFiles 义务）不占技能 prompt
+      // 体量预算：体量按剔除声明行后计（2026-12-11 release/1.1.1 合规修复）。
+      const body = text
+        .split("\n")
+        .filter((line) => !line.includes("Modified by ACode:"))
+        .join("\n");
+      const bytes = Buffer.byteLength(body, "utf8");
       total += bytes;
       expect(bytes, file).toBeLessThanOrEqual(kb * 1024);
       const lines = text.split("\n").length;

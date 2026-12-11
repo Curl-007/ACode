@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // 脊线上的洞与补全（spec: packages/ui/specs/workflow-timeline-holes.md）。
 // 洞层是纯函数：站位、状态、补全归属、轨道重建全部可穷举断言。
 import assert from "node:assert/strict";

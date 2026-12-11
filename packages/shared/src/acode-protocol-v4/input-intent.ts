@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // CLI admission 后的自包含输入事实。
 // queue / guide / runtime / transcript 只能携带同一个 intent，不允许各层重建字段。
 import { z } from "zod";

@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 import type { DesignCssVariable, DesignTweakControl } from "./contract.js";
 
 // 设计相关的纯计算：颜色解析、CSS 变量 → 面板控件。

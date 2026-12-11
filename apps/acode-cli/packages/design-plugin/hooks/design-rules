@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 # SessionStart: adds a short pointer to the design skill, so design requests load the skill instead of
 # being answered from scratch when the skill description alone does not trigger it. The workflow itself
 # stays in skills/design/SKILL.md and is read only when the skill loads, not in every session.

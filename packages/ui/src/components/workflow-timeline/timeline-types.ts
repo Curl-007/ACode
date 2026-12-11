@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 /**
  * 时间线模型的公开类型（从 timeline-model.ts 拆出：那里顶到 400 行门，且声明与构造是两块
  * 可以分开读的东西）。`timeline-model.ts` 原样再导出这里的每一个名字，渲染层的既有两个

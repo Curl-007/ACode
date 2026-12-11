@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 import type {
   DesignCssVariable,
   DesignInteractionMode,

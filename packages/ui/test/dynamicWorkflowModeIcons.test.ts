@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // 动态工作流三档模式图标（spec: packages/ui/specs/dynamic-workflow-mode-icons.md）。
 // 用 renderToStaticMarkup 断言实际产出的 SVG 形状，而不是读组件内部结构。
 import assert from "node:assert/strict";

@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // 设计运行时与宿主之间的数据形状（docs/browser-use/2026-11-03-browser-design-mode-spec.md）。
 // 页面侧脚本、宿主 hook、提示词拼装都只依赖这里的类型；不含宿主或 React 依赖。
 

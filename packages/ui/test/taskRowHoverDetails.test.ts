@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // 会话行悬停详情卡（spec: packages/ui/specs/task-row-hover-details.md）。
 // 纯函数直测 + 挂载点与 i18n 的源码级守护。
 import assert from "node:assert/strict";

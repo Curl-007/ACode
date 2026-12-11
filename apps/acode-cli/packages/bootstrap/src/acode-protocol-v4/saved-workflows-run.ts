@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // 从一次 run 出发的两个 v4 方法（上游 v4.0.0 `saved-workflows-run.ts` 同形）：
 //   v4/workflows/forRun —— 这次 run 对应哪个已保存工作流（+ 它跑过的实参）
 //   v4/workflows/save   —— 把这次 run 跑过的脚本存成定义

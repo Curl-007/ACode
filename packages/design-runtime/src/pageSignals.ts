@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 import type { DesignPageSignals } from "./contract.js";
 
 // 读设计稿信号：data-acode-design 标记、:root / html 规则里声明的 CSS 变量名、data-variant 方案、section.slide。

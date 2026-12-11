@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // 侧边面板全屏（spec: packages/ui/specs/side-pane-full-view.md）。
 // 状态规则与记忆读写是纯函数/纯读写；界面接线用源码事实钉住（本仓无 React 组件测试设施）。
 import assert from "node:assert/strict";

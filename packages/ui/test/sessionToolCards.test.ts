@@ -1,3 +1,4 @@
+// Modified by ACode: ported from zai-org/ZCode v4.0.0 with local modifications.
 // 会话工具卡（spec: packages/ui/specs/session-tool-cards.md）。
 // 双形状读取是核心正确性来源：ACode 两族同名工具输出字段不同，只读一种就会退化成空卡。
 import assert from "node:assert/strict";

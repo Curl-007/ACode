@@ -3,6 +3,7 @@
 // 集成执行用例按 ACode 桩件约定重写（无 createTestAgentRuntime 基建）。
 // Modified by ACode: test runner rewritten to node:test; lock/timing/path tests use real tmp dirs.
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -84,10 +85,19 @@ describe("dream lock", () => {
     const memoryRoot = await temporaryDirectory();
     // 模拟竞争：拿锁后立即把锁内容改成别的 pid，再拿锁应读到他人 pid（新鲜+活）拒绝。
     await acquireDreamLock({ memoryRoot, nowMs: NOW, pid: process.pid });
-    await writeFile(join(memoryRoot, ".consolidate-lock"), String(process.pid + 2), "utf8");
-    const now = Date.now();
-    await utimes(join(memoryRoot, ".consolidate-lock"), now / 1000, now / 1000);
-    assert.equal(await acquireDreamLock({ memoryRoot, pid: process.pid }), null);
+    // 他人 pid 必须确定存活：spawn 短命子进程取真实 pid。不能假设 process.pid + 2
+    // 恰好是活进程——isLiveProcess 用 kill(pid, 0) 探活，CI Linux 容器 pid 空间稀疏时
+    // pid+2 常无人持有 → 走「死主可抢」分支返回 priorMtimeMs，断言 null 失败
+    // （run 48786771450 实测；Windows 本地凑巧 pid+2 活，掩盖了假设）。
+    const other = spawn(process.execPath, ["-e", "setTimeout(() => {}, 10000)"], { stdio: "ignore" });
+    try {
+      await writeFile(join(memoryRoot, ".consolidate-lock"), String(other.pid), "utf8");
+      const now = Date.now();
+      await utimes(join(memoryRoot, ".consolidate-lock"), now / 1000, now / 1000);
+      assert.equal(await acquireDreamLock({ memoryRoot, pid: process.pid }), null);
+    } finally {
+      other.kill();
+    }
   });
 
   it("失败恢复：priorMtime=0 删锁；否则回拨 mtime", async () => {
